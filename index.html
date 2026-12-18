@@ -138,8 +138,8 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     </div>
 
     <div class="test-box">
-     <h3>🧪 تست خرید (دمو)</h3>
-     <p>با کلیک، مینی‌اپ بسته می‌شه و به چت ربات می‌ری. اونجا مقدار رو وارد کن.</p>
+     <h3>🧪 تست خرید ماعو(دمو)</h3>
+     <p>با کلیک، به ربات هدایت می‌شی تا مقدار رو وارد کنی.</p>
      <button id="buyBtn">ثبت خرید تستی</button>
      <div class="test-msg" id="testMsg"></div>
     </div>
@@ -314,6 +314,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 
 <script>
 const API = "https://botmewrush-production.up.railway.app";
+const BOT_USERNAME = "MeowCrushBot";
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
@@ -371,9 +372,21 @@ buyBtn.addEventListener('click', ()=>{
  try{
    tg.ready();
    tg.expand();
+   // ۱) ارسال داده به ربات
    tg.sendData('/buy');
-   testMsg.textContent = '✅ ارسال شد، در حال بستن مینی‌اپ...';
-   setTimeout(()=>{ try{ tg.close(); }catch(e){} }, 300);
+   testMsg.textContent = '✅ ارسال شد، در حال هدایت به ربات...';
+   // ۲) هدایت به ربات
+   setTimeout(()=>{
+     try{
+       window.location.href = `tg://resolve?domain=${BOT_USERNAME}`;
+     }catch(e){
+       window.open(`https://t.me/${BOT_USERNAME}`, '_blank');
+     }
+   }, 200);
+   // ۳) بستن مینی‌اپ
+   setTimeout(()=>{
+     try{ tg.close(); }catch(e){}
+   }, 600);
  }catch(e){
    console.warn("sendData error:", e);
    testMsg.textContent = '❌ خطا در ارسال';
@@ -384,4 +397,4 @@ fetchBalance();
 setInterval(fetchBalance, 3000);
 </script>
 </body>
-</html>
+ </html>
