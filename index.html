@@ -80,8 +80,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .nav-item.active{background:var(--nav-active);border:1px solid var(--nav-active-border)}
 .nav-item.active:after{content:"";position:absolute;bottom:6px;width:24px;height:3px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 @media(min-width:520px){.app{padding-top:24px}.panel{min-height:760px}}
-
-/* ===== باکس تست ===== */
 .test-box{margin-top:22px;border:1px dashed var(--accent);border-radius:22px;padding:16px;background:var(--card);text-align:center}
 .test-box h3{margin:0 0 6px;font-size:15px}
 .test-box p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.7}
@@ -119,7 +117,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  </header>
 
  <main class="panel">
-  <!-- ========== پروفایل ========== -->
   <section class="page active" id="profile">
    <div class="profile">
     <div class="avatar">
@@ -137,13 +134,12 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     <div class="rule"></div>
     <div class="stats">
      <div class="stat"><small>سطح</small><strong>25 ⭐</strong></div>
-     <div class="stat"><small>موجودی عامیوپوینت</small><strong id="balanceDisplay">0 🪙</strong></div>
+     <div class="stat"><small>موجودی میوپوینت</small><strong id="balanceDisplay">0 🪙</strong></div>
     </div>
 
-    <!-- باکس تست خرید (فقط دکمه) -->
     <div class="test-box">
      <h3>🧪 تست خرید (دمو)</h3>
-     <p>با کلیک روی دکمه، مینی‌اپ بسته می‌شه و به چت ربات می‌ری. اونجا مقدار رو وارد کن.</p>
+     <p>با کلیک، مینی‌اپ بسته می‌شه و به چت ربات می‌ری. اونجا مقدار رو وارد کن.</p>
      <button id="buyBtn">ثبت خرید تستی</button>
      <div class="test-msg" id="testMsg"></div>
     </div>
@@ -152,12 +148,11 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
    </div>
   </section>
 
-  <!-- ========== بازی‌ها ========== -->
   <section class="page" id="games">
    <h1 class="section-title">بازی‌ها</h1>
-   <p class="sub">یک بازی انتخاب کنعا و سرگرم شو</p>
+   <p class="sub">یک بازی انتخاب کن و سرگرم شو</p>
    <div class="rule"></div>
-   <div class="grid" aria-label="بازی‌ها">
+   <div class="grid">
     <button class="game" aria-label="تاس شانس">
      <svg viewBox="0 0 64 64" fill="none">
        <rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
@@ -213,7 +208,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
    <p class="notice">بازی‌ها در این پیش‌نمایش نمایشی هستند و هنوز عملکردی به آن‌ها متصل نشده است.</p>
   </section>
 
-  <!-- ========== فروشگاه ========== -->
   <section class="page" id="shop">
    <h1 class="section-title">فروشگاه میووی</h1>
    <p class="sub">پک‌های امتیاز مجازی</p>
@@ -278,7 +272,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  </main>
 </div>
 
-<!-- ========== ناوبری ========== -->
 <nav class="nav-wrap" aria-label="منوی اصلی">
  <div class="nav">
   <button class="nav-item active" data-page="profile" onclick="showPage('profile')" aria-label="پروفایل">
@@ -320,17 +313,14 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 </nav>
 
 <script>
-/* ===== آدرس سرور Railway ===== */
-const API = "https://botmewrush-production.up.railway.app"; // ← این رو عوض کن
+const API = "https://botmewrush-production.up.railway.app";
 
-/* ===== سوییچ صفحات ===== */
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ===== تم روز/شب ===== */
 const root = document.documentElement;
 const sun = document.getElementById('iconSun');
 const moon = document.getElementById('iconMoon');
@@ -345,18 +335,53 @@ document.getElementById('themeToggle').addEventListener('click', ()=>{
 });
 applyTheme('day');
 
-/* ===== آیدی کاربر ===== */
 function getUserId(){
  const tg = window.Telegram?.WebApp;
  if(tg?.initDataUnsafe?.user?.id) return String(tg.initDataUnsafe.user.id);
- let uid = localStorage.getItem('meowie_test_uid');
- if(!uid){ uid = 'test-' + Math.random().toString(36).slice(2,8); localStorage.setItem('meowie_test_uid', uid); }
- return uid;
+ return "NO_TG";
 }
 
-/* ===== موجودی ===== */
 function renderBalance(b){
  const fmt = (b || 0).toLocaleString('fa-IR');
  document.getElementById('balanceDisplay').textContent = fmt + ' 🪙';
  const shopEl = document.getElementById('balanceDisplayShop');
- if(shopEl) shopEl.text
+ if(shopEl) shopEl.textContent = fmt;
+}
+
+async function fetchBalance(){
+ const uid = getUserId();
+ try{
+   const r = await fetch(`${API}/api/balance/${encodeURIComponent(uid)}`);
+   const j = await r.json();
+   renderBalance(j.balance);
+ }catch(e){
+   console.warn("fetchBalance error:", e);
+ }
+}
+
+const buyBtn = document.getElementById('buyBtn');
+const testMsg = document.getElementById('testMsg');
+
+buyBtn.addEventListener('click', ()=>{
+ const tg = window.Telegram?.WebApp;
+ if(!tg || typeof tg.sendData !== 'function'){
+   testMsg.textContent = '⚠️ این دکمه فقط داخل تلگرام کار می‌کنه';
+   return;
+ }
+ try{
+   tg.ready();
+   tg.expand();
+   tg.sendData('/buy');
+   testMsg.textContent = '✅ ارسال شد، در حال بستن مینی‌اپ...';
+   setTimeout(()=>{ try{ tg.close(); }catch(e){} }, 300);
+ }catch(e){
+   console.warn("sendData error:", e);
+   testMsg.textContent = '❌ خطا در ارسال';
+ }
+});
+
+fetchBalance();
+setInterval(fetchBalance, 3000);
+</script>
+</body>
+</html>
