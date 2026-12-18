@@ -138,7 +138,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     </div>
 
     <div class="test-box">
-     <h3>🧪 تست خرید ماعو(دمو)</h3>
+     <h3>🧪 تست خرید (دمو)</h3>
      <p>با کلیک، به ربات هدایت می‌شی تا مقدار رو وارد کنی.</p>
      <button id="buyBtn">ثبت خرید تستی</button>
      <div class="test-msg" id="testMsg"></div>
@@ -363,33 +363,38 @@ async function fetchBalance(){
 const buyBtn = document.getElementById('buyBtn');
 const testMsg = document.getElementById('testMsg');
 
-buyBtn.addEventListener('click', ()=>{
+buyBtn.addEventListener('click', async ()=>{
  const tg = window.Telegram?.WebApp;
- if(!tg || typeof tg.sendData !== 'function'){
+ if(!tg || !tg.initDataUnsafe?.user?.id){
    testMsg.textContent = '⚠️ این دکمه فقط داخل تلگرام کار می‌کنه';
    return;
  }
+ const uid = String(tg.initDataUnsafe.user.id);
  try{
-   tg.ready();
-   tg.expand();
-   // ۱) ارسال داده به ربات
-   tg.sendData('/buy');
-   testMsg.textContent = '✅ ارسال شد، در حال هدایت به ربات...';
-   // ۲) هدایت به ربات
+   const r = await fetch(`${API}/api/request-buy`, {
+     method: 'POST',
+     headers: {'Content-Type':'application/json'},
+     body: JSON.stringify({user_id: uid})
+   });
+   const j = await r.json();
+   testMsg.textContent = j.ok
+     ? '✅ به ربات پیام دادیم، در حال هدایت...'
+     : '⚠️ یه خرید باز داری! برو تو ربات تکمیلش کن.';
+
    setTimeout(()=>{
      try{
-       window.location.href = `tg://resolve?domain=${BOT_USERNAME}`;
+       if(typeof tg.openTelegramLink === 'function'){
+         tg.openTelegramLink(`https://t.me/${BOT_USERNAME}`);
+       } else {
+         window.location.href = `tg://resolve?domain=${BOT_USERNAME}`;
+       }
      }catch(e){
        window.open(`https://t.me/${BOT_USERNAME}`, '_blank');
      }
-   }, 200);
-   // ۳) بستن مینی‌اپ
-   setTimeout(()=>{
-     try{ tg.close(); }catch(e){}
-   }, 600);
+   }, 400);
  }catch(e){
-   console.warn("sendData error:", e);
-   testMsg.textContent = '❌ خطا در ارسال';
+   console.warn("request-buy error:", e);
+   testMsg.textContent = '❌ خطا در ارتباط با سرور';
  }
 });
 
@@ -397,4 +402,4 @@ fetchBalance();
 setInterval(fetchBalance, 3000);
 </script>
 </body>
- </html>
+</html>
