@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f8f3fa">
+<title>Meowie • مینی‌اپ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root[data-theme="day"]{
+ --bg1:#faf7fb;--bg2:#f3edf7;
+ --panel:#ffffff;--card:#fffafd;--line:#f4dce9;
+ --ink:#292536;--muted:#9993a5;
+ --accent:#d49a13;--accent2:#ef8fb6;
+ --nav-bg:#ffffff;--nav-active:#fff0f5;--nav-active-border:#f1b8d0;
+ --nav-icon:#80798e;--nav-icon-active:#d49a13;
+ --shadow:0 12px 34px rgba(89,55,90,.08);
+ --rule:linear-gradient(90deg,transparent,#ee79ad,#f0b52c,#ee79ad,transparent);
+}
+:root[data-theme="night"]{
+ --bg1:#2a2f45;--bg2:#151824;
+ --panel:#232739;--card:#2a2f45;--line:#3a4060;
+ --ink:#eef0f7;--muted:#9aa0b8;
+ --accent:#e6b422;--accent2:#c94f7c;
+ --nav-bg:#232739;--nav-active:#2f3552;--nav-active-border:#e6b422;
+ --nav-icon:#9aa0b8;--nav-icon-active:#e6b422;
+ --shadow:0 12px 34px rgba(0,0,0,.35);
+ --rule:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent),transparent);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s ease,color .3s ease}
+.app{width:min(100%,520px);margin:auto;padding:16px 16px 112px}
+.top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 12px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.brand svg{width:28px;height:28px}
+.top-actions{display:flex;gap:10px}
+.round{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.round svg{width:22px;height:22px}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:34px;box-shadow:var(--shadow);min-height:calc(100dvh - 220px);padding:26px 22px 30px;position:relative;overflow:hidden;transition:background .3s ease,border-color .3s ease}
+.page{display:none;animation:fade .22s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.profile{text-align:center;padding-top:20px}
+.avatar{width:142px;height:142px;margin:10px auto 18px;border-radius:42px;display:grid;place-items:center;
+ background:var(--card);border:5px solid var(--panel);box-shadow:0 8px 22px #b58da533,0 0 0 2px var(--line)}
+.avatar svg{width:84px;height:84px}
+.name{font-size:27px;font-weight:800;margin:8px 0}
+.handle{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 18px;color:var(--muted);font-size:14px}
+.rule{height:3px;width:78%;margin:28px auto;background:var(--rule);border-radius:9px}
+.stats{border:1px solid var(--line);border-radius:27px;background:var(--card);display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:18px 10px;margin-top:8px}
+.stat{display:flex;flex-direction:column;gap:7px;align-items:center}
+.stat+.stat{border-right:1px solid var(--line)}
+.stat small{font-size:13px;color:var(--muted)}
+.stat strong{font-size:23px;color:var(--accent)}
+.primary{border:0;border-radius:18px;background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff;font-weight:800;padding:14px 22px;font-size:15px;box-shadow:0 7px 16px #e88eb433;cursor:pointer}
+:root[data-theme="night"] .primary{background:linear-gradient(100deg,var(--accent),#f0cf5a);color:#1a1d2b}
+.primary:active{transform:scale(.97)}
+.section-title{text-align:center;font-size:23px;font-weight:800;margin:8px 0 7px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 25px}
+.balance-card{border:1px solid var(--line);border-radius:25px;padding:18px;background:var(--card);display:flex;align-items:center;justify-content:space-between;margin:22px 0}
+.balance-card svg{width:44px;height:44px}
+.balance-card strong{font-size:25px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.game{height:112px;border:1px solid var(--line);border-radius:25px;background:var(--card);display:grid;place-items:center;box-shadow:0 5px 14px #71516b0a;cursor:pointer}
+.game svg{width:52px;height:52px}
+.pack-list{display:grid;gap:13px;margin-top:22px}
+.pack{border:1px solid var(--line);border-radius:23px;padding:15px;display:flex;align-items:center;gap:13px;background:var(--card)}
+.pack-icon{width:55px;height:55px;border-radius:18px;background:var(--panel);display:grid;place-items:center}
+.pack-icon svg{width:32px;height:32px}
+.pack-info{flex:1}
+.pack-info b{display:block;font-size:15px;margin-bottom:6px}
+.pack-info small{color:var(--muted);font-size:12px}
+.pack strong{color:var(--accent);font-size:17px;white-space:nowrap}
+.notice{font-size:12px;color:var(--muted);line-height:1.9;text-align:center;margin:24px 4px 0}
+.nav-wrap{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:min(calc(100% - 32px),488px);z-index:5}
+.nav{height:82px;background:var(--nav-bg);border:1.5px solid var(--line);border-radius:30px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:5px}
+.nav-item{border:0;background:transparent;border-radius:23px;display:flex;align-items:center;justify-content:center;color:var(--nav-icon);position:relative;padding:0;cursor:pointer}
+.nav-item svg{width:44px;height:44px;transition:transform .15s ease}
+.nav-item:active svg{transform:scale(.92)}
+.nav-item.active{background:var(--nav-active);border:1px solid var(--nav-active-border)}
+.nav-item.active:after{content:"";position:absolute;bottom:6px;width:24px;height:3px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+@media(min-width:520px){.app{padding-top:24px}.panel{min-height:760px}}
+
+/* ===== باکس تست ===== */
+.test-box{margin-top:22px;border:1px dashed var(--accent);border-radius:22px;padding:16px;background:var(--card);text-align:center}
+.test-box h3{margin:0 0 6px;font-size:15px}
+.test-box p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.7}
+.test-box button{width:100%;border:0;border-radius:14px;background:var(--accent);color:#1a1d2b;font-weight:800;padding:13px;font-size:14px;cursor:pointer}
+.test-box button:active{transform:scale(.98)}
+.test-msg{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8;min-height:16px}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand">
+   <svg viewBox="0 0 64 64" fill="none">
+     <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
+     <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
+     <circle cx="32" cy="34" r="18" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+     <circle cx="25" cy="32" r="2.4" fill="var(--ink)"/>
+     <circle cx="39" cy="32" r="2.4" fill="var(--ink)"/>
+     <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   </svg>
+   Meowie
+  </div>
+  <div class="top-actions">
+   <button class="round" id="themeToggle" aria-label="تغییر حالت شب و روز">
+    <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+    </svg>
+    <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+    </svg>
+   </button>
+   <button class="round" aria-label="بیشتر">⋮</button>
+  </div>
+ </header>
+
+ <main class="panel">
+  <!-- ========== پروفایل ========== -->
+  <section class="page active" id="profile">
+   <div class="profile">
+    <div class="avatar">
+     <svg viewBox="0 0 64 64" fill="none">
+       <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
+       <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
+       <circle cx="32" cy="34" r="18" fill="var(--panel)" stroke="var(--accent)" stroke-width="2.5"/>
+       <circle cx="25" cy="32" r="2.6" fill="var(--ink)"/>
+       <circle cx="39" cy="32" r="2.6" fill="var(--ink)"/>
+       <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+     </svg>
+    </div>
+    <div class="name">کاربر میووی</div>
+    <div class="handle">@MeowiePlayer</div>
+    <div class="rule"></div>
+    <div class="stats">
+     <div class="stat"><small>سطح</small><strong>25 ⭐</strong></div>
+     <div class="stat"><small>موجودی میوپوینت</small><strong id="balanceDisplay">0 🪙</strong></div>
+    </div>
+
+    <!-- باکس تست خرید (فقط دکمه) -->
+    <div class="test-box">
+     <h3>🧪 تست خرید (دمو)</h3>
+     <p>با کلیک روی دکمه، مینی‌اپ بسته می‌شه و به چت ربات می‌ری. اونجا مقدار رو وارد کن.</p>
+     <button id="buyBtn">ثبت خرید تستی</button>
+     <div class="test-msg" id="testMsg"></div>
+    </div>
+
+    <div style="margin-top:27px"><button class="primary" onclick="showPage('shop')">＋ افزایش موجودی</button></div>
+   </div>
+  </section>
+
+  <!-- ========== بازی‌ها ========== -->
+  <section class="page" id="games">
+   <h1 class="section-title">بازی‌ها</h1>
+   <p class="sub">یک بازی انتخاب کن و سرگرم شو</p>
+   <div class="rule"></div>
+   <div class="grid" aria-label="بازی‌ها">
+    <button class="game" aria-label="تاس شانس">
+     <svg viewBox="0 0 64 64" fill="none">
+       <rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+       <circle cx="22" cy="22" r="3" fill="var(--accent)"/>
+       <circle cx="42" cy="22" r="3" fill="var(--accent)"/>
+       <circle cx="32" cy="32" r="3.4" fill="var(--accent2)"/>
+       <circle cx="22" cy="42" r="3" fill="var(--accent)"/>
+       <circle cx="42" cy="42" r="3" fill="var(--accent)"/>
+     </svg>
+    </button>
+    <button class="game" aria-label="پنجه گربه">
+     <svg viewBox="0 0 64 64" fill="none">
+       <circle cx="32" cy="42" r="11" fill="var(--accent2)"/>
+       <circle cx="16" cy="26" r="6" fill="var(--accent)"/>
+       <circle cx="28" cy="18" r="6" fill="var(--accent)"/>
+       <circle cx="40" cy="18" r="6" fill="var(--accent)"/>
+       <circle cx="52" cy="26" r="6" fill="var(--accent)"/>
+     </svg>
+    </button>
+    <button class="game" aria-label="کارت شانس">
+     <svg viewBox="0 0 64 64" fill="none">
+       <rect x="14" y="10" width="36" height="44" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+       <path d="M32 20 L35 28 L43 28 L36 33 L39 41 L32 36 L25 41 L28 33 L21 28 L29 28 Z" fill="var(--accent)"/>
+     </svg>
+    </button>
+    <button class="game" aria-label="جعبه هدیه">
+     <svg viewBox="0 0 64 64" fill="none">
+       <rect x="12" y="26" width="40" height="26" rx="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+       <rect x="16" y="20" width="32" height="8" rx="3" fill="var(--accent2)"/>
+       <line x1="32" y1="20" x2="32" y2="52" stroke="var(--accent)" stroke-width="2.5"/>
+       <path d="M32 20 Q22 8 18 16 Q22 22 32 20 Z" fill="var(--accent)"/>
+       <path d="M32 20 Q42 8 46 16 Q42 22 32 20 Z" fill="var(--accent)"/>
+     </svg>
+    </button>
+    <button class="game" aria-label="توپ کاموا">
+     <svg viewBox="0 0 64 64" fill="none">
+       <circle cx="32" cy="32" r="20" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+       <path d="M14 30 Q32 20 50 30" stroke="var(--accent2)" stroke-width="2.2" fill="none"/>
+       <path d="M16 38 Q32 30 48 38" stroke="var(--accent)" stroke-width="2.2" fill="none"/>
+       <path d="M22 46 Q32 40 42 46" stroke="var(--accent2)" stroke-width="2.2" fill="none"/>
+     </svg>
+    </button>
+    <button class="game" aria-label="چرخ رولت">
+     <svg viewBox="0 0 64 64" fill="none">
+       <circle cx="32" cy="32" r="20" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+       <path d="M32 32 L32 12 A20 20 0 0 1 49.3 22 Z" fill="var(--accent2)"/>
+       <path d="M32 32 L49.3 42 A20 20 0 0 1 32 52 Z" fill="var(--accent)"/>
+       <path d="M32 32 L14.7 42 A20 20 0 0 1 14.7 22 Z" fill="#4f8fc9"/>
+       <circle cx="32" cy="32" r="3.5" fill="var(--ink)"/>
+     </svg>
+    </button>
+   </div>
+   <p class="notice">بازی‌ها در این پیش‌نمایش نمایشی هستند و هنوز عملکردی به آن‌ها متصل نشده است.</p>
+  </section>
+
+  <!-- ========== فروشگاه ========== -->
+  <section class="page" id="shop">
+   <h1 class="section-title">فروشگاه میووی</h1>
+   <p class="sub">پک‌های امتیاز مجازی</p>
+   <div class="rule"></div>
+   <div class="balance-card">
+    <svg viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="27" fill="var(--accent)" opacity=".35"/>
+      <circle cx="32" cy="32" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>
+      <circle cx="32" cy="32" r="19" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/>
+      <circle cx="32" cy="40" r="7" fill="var(--accent2)"/>
+      <circle cx="21" cy="30" r="3.8" fill="var(--accent)"/>
+      <circle cx="28" cy="23" r="3.8" fill="var(--accent)"/>
+      <circle cx="36" cy="23" r="3.8" fill="var(--accent)"/>
+      <circle cx="43" cy="30" r="3.8" fill="var(--accent)"/>
+      <path d="M46 14 L47.5 18 L51.5 19.5 L47.5 21 L46 25 L44.5 21 L40.5 19.5 L44.5 18 Z" fill="#fff"/>
+    </svg>
+    <div style="text-align:left"><small style="color:var(--muted)">موجودی فعلی</small><br><strong id="balanceDisplayShop">0</strong></div>
+   </div>
+   <div class="pack-list">
+    <div class="pack">
+      <div class="pack-icon">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="16" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+          <circle cx="26" cy="28" r="2.2" fill="var(--accent)"/>
+          <circle cx="38" cy="28" r="2.2" fill="var(--accent)"/>
+          <path d="M26 38 Q32 42 38 38" stroke="var(--accent2)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="pack-info"><b>پک پنجه‌ای</b><small>۱۰۰۰ میوپوینت مجازی</small></div>
+      <strong>1,000</strong>
+    </div>
+    <div class="pack">
+      <div class="pack-icon">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="16" fill="var(--card)" stroke="var(--accent2)" stroke-width="2.5"/>
+          <path d="M24 22 L22 12 L30 17 Z" fill="var(--accent2)"/>
+          <path d="M40 22 L42 12 L34 17 Z" fill="var(--accent2)"/>
+          <circle cx="26" cy="30" r="2.2" fill="var(--ink)"/>
+          <circle cx="38" cy="30" r="2.2" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <div class="pack-info"><b>پک صورتی</b><small>۵۰۰۰ میوپوینت مجازی</small></div>
+      <strong>5,000</strong>
+    </div>
+    <div class="pack">
+      <div class="pack-icon">
+        <svg viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="16" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+          <path d="M24 22 L22 12 L30 17 Z" fill="var(--accent)"/>
+          <path d="M40 22 L42 12 L34 17 Z" fill="var(--accent)"/>
+          <path d="M24 28 L32 22 L40 28 L32 34 Z" fill="var(--accent)"/>
+          <circle cx="26" cy="38" r="2" fill="var(--ink)"/>
+          <circle cx="38" cy="38" r="2" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <div class="pack-info"><b>پک سلطنتی</b><small>۱۵۰۰۰ میوپوینت مجازی</small></div>
+      <strong>15,000</strong>
+    </div>
+   </div>
+   <p class="notice">این پک‌ها صرفاً نمونه‌های نمایشی برای طراحی فروشگاه هستند؛ پرداخت یا خرید واقعی در این نسخه وجود ندارد.</p>
+  </section>
+ </main>
+</div>
+
+<!-- ========== ناوبری ========== -->
+<nav class="nav-wrap" aria-label="منوی اصلی">
+ <div class="nav">
+  <button class="nav-item active" data-page="profile" onclick="showPage('profile')" aria-label="پروفایل">
+   <svg viewBox="0 0 64 64" fill="none">
+     <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
+     <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
+     <circle cx="32" cy="34" r="18" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+     <circle cx="25" cy="32" r="2.6" fill="var(--ink)"/>
+     <circle cx="39" cy="32" r="2.6" fill="var(--ink)"/>
+     <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   </svg>
+  </button>
+
+  <button class="nav-item" data-page="games" onclick="showPage('games')" aria-label="بازی‌ها">
+   <svg viewBox="0 0 64 64" fill="none">
+     <rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
+     <circle cx="22" cy="22" r="3" fill="var(--accent)"/>
+     <circle cx="42" cy="22" r="3" fill="var(--accent)"/>
+     <circle cx="32" cy="32" r="3.6" fill="var(--accent2)"/>
+     <circle cx="22" cy="42" r="3" fill="var(--accent)"/>
+     <circle cx="42" cy="42" r="3" fill="var(--accent)"/>
+   </svg>
+  </button>
+
+  <button class="nav-item" data-page="shop" onclick="showPage('shop')" aria-label="فروشگاه">
+   <svg viewBox="0 0 64 64" fill="none">
+     <circle cx="32" cy="32" r="27" fill="var(--accent)" opacity=".35"/>
+     <circle cx="32" cy="32" r="24" fill="var(--card)" stroke="var(--accent)" stroke-width="3"/>
+     <circle cx="32" cy="32" r="19" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/>
+     <circle cx="32" cy="40" r="7" fill="var(--accent2)"/>
+     <circle cx="21" cy="30" r="3.8" fill="var(--accent)"/>
+     <circle cx="28" cy="23" r="3.8" fill="var(--accent)"/>
+     <circle cx="36" cy="23" r="3.8" fill="var(--accent)"/>
+     <circle cx="43" cy="30" r="3.8" fill="var(--accent)"/>
+     <path d="M46 14 L47.5 18 L51.5 19.5 L47.5 21 L46 25 L44.5 21 L40.5 19.5 L44.5 18 Z" fill="#fff"/>
+   </svg>
+  </button>
+ </div>
+</nav>
+
+<script>
+/* ===== آدرس سرور Railway ===== */
+const API = "https://botmewrush-production.up.railway.app"; // ← این رو عوض کن
+
+/* ===== سوییچ صفحات ===== */
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ===== تم روز/شب ===== */
+const root = document.documentElement;
+const sun = document.getElementById('iconSun');
+const moon = document.getElementById('iconMoon');
+function applyTheme(theme){
+ root.setAttribute('data-theme', theme);
+ if(theme === 'day'){ sun.style.display='block'; moon.style.display='none'; }
+ else { sun.style.display='none'; moon.style.display='block'; }
+ document.querySelector('meta[name="theme-color"]').setAttribute('content', theme==='day' ? '#f8f3fa' : '#1f2233');
+}
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+ applyTheme(root.getAttribute('data-theme') === 'day' ? 'night' : 'day');
+});
+applyTheme('day');
+
+/* ===== آیدی کاربر ===== */
+function getUserId(){
+ const tg = window.Telegram?.WebApp;
+ if(tg?.initDataUnsafe?.user?.id) return String(tg.initDataUnsafe.user.id);
+ let uid = localStorage.getItem('meowie_test_uid');
+ if(!uid){ uid = 'test-' + Math.random().toString(36).slice(2,8); localStorage.setItem('meowie_test_uid', uid); }
+ return uid;
+}
+
+/* ===== موجودی ===== */
+function renderBalance(b){
+ const fmt = (b || 0).toLocaleString('fa-IR');
+ document.getElementById('balanceDisplay').textContent = fmt + ' 🪙';
+ const shopEl = document.getElementById('balanceDisplayShop');
+ if(shopEl) shopEl.text
