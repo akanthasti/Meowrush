@@ -80,12 +80,18 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .nav-item.active{background:var(--nav-active);border:1px solid var(--nav-active-border)}
 .nav-item.active:after{content:"";position:absolute;bottom:6px;width:24px;height:3px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 @media(min-width:520px){.app{padding-top:24px}.panel{min-height:760px}}
-.test-box{margin-top:22px;border:1px dashed var(--accent);border-radius:22px;padding:16px;background:var(--card);text-align:center}
-.test-box h3{margin:0 0 6px;font-size:15px}
-.test-box p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.7}
-.test-box button{width:100%;border:0;border-radius:14px;background:var(--accent);color:#1a1d2b;font-weight:800;padding:13px;font-size:14px;cursor:pointer}
-.test-box button:active{transform:scale(.98)}
-.test-msg{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8;min-height:16px}
+
+/* ===== صفحه ثبت شماره حساب ===== */
+.onboard{position:fixed;inset:0;background:var(--panel);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.onboard.show{display:flex}
+.onboard-box{width:min(100%,420px);text-align:center}
+.onboard-box h2{font-size:20px;margin:0 0 8px}
+.onboard-box p{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 18px}
+.onboard-box input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;outline:none;text-align:center;letter-spacing:1px;font-family:inherit;margin-bottom:12px}
+.onboard-box input:focus{border-color:var(--accent)}
+.onboard-box button{width:100%;border:0;border-radius:16px;background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff;font-weight:800;padding:14px;font-size:15px;cursor:pointer}
+:root[data-theme="night"] .onboard-box button{background:linear-gradient(100deg,var(--accent),#f0cf5a);color:#1a1d2b}
+.onboard-msg{font-size:12px;color:var(--accent2);margin-top:10px;min-height:18px}
 </style>
 </head>
 <body>
@@ -137,14 +143,13 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
      <div class="stat"><small>موجودی میوپوینت</small><strong id="balanceDisplay">0 🪙</strong></div>
     </div>
 
-    <div class="test-box">
-     <h3>🧪 تست خرید (دمو)</h3>
-     <p>با کلیک، به ربات هدایت می‌شی تا مقدار رو وارد کنی.</p>
-     <button id="buyBtn">ثبت خرید تستی</button>
-     <div class="test-msg" id="testMsg"></div>
+    <div style="margin-top:27px">
+     <button class="primary" onclick="showPage('shop')">＋ افزایش موجودی</button>
+     <div style="margin-top:10px;font-size:12px;color:var(--muted)">
+       شماره‌حساب ثبت‌شده: <span id="accountDisplay">—</span>
+       <button id="changeAccountBtn" style="border:0;background:transparent;color:var(--accent);cursor:pointer;font-family:inherit;font-size:12px;text-decoration:underline;margin-right:6px">تغییر</button>
+     </div>
     </div>
-
-    <div style="margin-top:27px"><button class="primary" onclick="showPage('shop')">＋ افزایش موجودی</button></div>
    </div>
   </section>
 
@@ -265,9 +270,9 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
       </div>
       <div class="pack-info"><b>پک سلطنتی</b><small>۱۵۰۰۰ میوپوینت مجازی</small></div>
       <strong>15,000</strong>
-    </div>
+     </div>
    </div>
-   <p class="notice">این پک‌ها صرفاً نمونه‌های نمایشی برای طراحی فروشگاه هستند؛ پرداخت یا خرید واقعی در این نسخه وجود ندارد.</p>
+   <p class="notice">این پک‌ها صرفاً نمونه‌های نمایشی هستند.</p>
   </section>
  </main>
 </div>
@@ -284,7 +289,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
      <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
    </svg>
   </button>
-
   <button class="nav-item" data-page="games" onclick="showPage('games')" aria-label="بازی‌ها">
    <svg viewBox="0 0 64 64" fill="none">
      <rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>
@@ -295,7 +299,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
      <circle cx="42" cy="42" r="3" fill="var(--accent)"/>
    </svg>
   </button>
-
   <button class="nav-item" data-page="shop" onclick="showPage('shop')" aria-label="فروشگاه">
    <svg viewBox="0 0 64 64" fill="none">
      <circle cx="32" cy="32" r="27" fill="var(--accent)" opacity=".35"/>
@@ -312,9 +315,29 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  </div>
 </nav>
 
+<!-- ===== صفحه اجباری ثبت شماره حساب ===== -->
+<div class="onboard" id="onboard">
+ <div class="onboard-box">
+  <div class="avatar" style="margin:0 auto 16px">
+   <svg viewBox="0 0 64 64" fill="none">
+     <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
+     <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
+     <circle cx="32" cy="34" r="18" fill="var(--panel)" stroke="var(--accent)" stroke-width="2.5"/>
+     <circle cx="25" cy="32" r="2.6" fill="var(--ink)"/>
+     <circle cx="39" cy="32" r="2.6" fill="var(--ink)"/>
+     <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <h2 id="onboardTitle">ثبت شماره‌حساب میویی</h2>
+  <p id="onboardDesc">برای استفاده از مینی‌اپ، لطفاً شماره‌حساب میویی خودت رو وارد کن.</p>
+  <input id="onboardInput" type="tel" inputmode="numeric" placeholder="شماره حساب (فقط عدد)">
+  <button id="onboardBtn">تایید</button>
+  <div class="onboard-msg" id="onboardMsg"></div>
+ </div>
+</div>
+
 <script>
 const API = "https://botmewrush-production.up.railway.app";
-const BOT_USERNAME = "MeowCrushBot";
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
@@ -360,46 +383,93 @@ async function fetchBalance(){
  }
 }
 
-const buyBtn = document.getElementById('buyBtn');
-const testMsg = document.getElementById('testMsg');
+/* ===== شماره حساب ===== */
+const onboard = document.getElementById('onboard');
+const onboardInput = document.getElementById('onboardInput');
+const onboardBtn = document.getElementById('onboardBtn');
+const onboardMsg = document.getElementById('onboardMsg');
+const onboardTitle = document.getElementById('onboardTitle');
+const onboardDesc = document.getElementById('onboardDesc');
+const accountDisplay = document.getElementById('accountDisplay');
 
-buyBtn.addEventListener('click', async ()=>{
- const tg = window.Telegram?.WebApp;
- if(!tg || !tg.initDataUnsafe?.user?.id){
-   testMsg.textContent = '⚠️ این دکمه فقط داخل تلگرام کار می‌کنه';
+let onboardMode = "first"; // first | change
+
+async function fetchAccount(){
+ const uid = getUserId();
+ try{
+   const r = await fetch(`${API}/api/account/${encodeURIComponent(uid)}`);
+   const j = await r.json();
+   if(j.card){
+     accountDisplay.textContent = j.card;
+     return j.card;
+   } else {
+     accountDisplay.textContent = "—";
+     return null;
+   }
+ }catch(e){
+   console.warn("fetchAccount error:", e);
+   return null;
+ }
+}
+
+function showOnboard(mode){
+ onboardMode = mode;
+ if(mode === "first"){
+   onboardTitle.textContent = "ثبت شماره‌حساب میویی";
+   onboardDesc.textContent = "برای استفاده از مینی‌اپ، لطفاً شماره‌حساب میویی خودت رو وارد کن.";
+   onboardInput.value = "";
+ } else {
+   onboardTitle.textContent = "تغییر شماره‌حساب میویی";
+   onboardDesc.textContent = "شماره‌حساب جدید رو وارد کن.";
+   onboardInput.value = accountDisplay.textContent !== "—" ? accountDisplay.textContent : "";
+ }
+ onboardMsg.textContent = "";
+ onboard.classList.add('show');
+}
+
+onboardBtn.addEventListener('click', async ()=>{
+ const card = onboardInput.value.trim();
+ if(!/^\d{10,}$/.test(card)){
+   onboardMsg.textContent = "⚠️ شماره‌حساب باید فقط عدد و حداقل ۱۰ رقم باشد.";
    return;
  }
- const uid = String(tg.initDataUnsafe.user.id);
+ const uid = getUserId();
+ onboardBtn.disabled = true;
+ onboardMsg.textContent = "در حال ذخیره...";
  try{
-   const r = await fetch(`${API}/api/request-buy`, {
+   const r = await fetch(`${API}/api/account`, {
      method: 'POST',
      headers: {'Content-Type':'application/json'},
-     body: JSON.stringify({user_id: uid})
+     body: JSON.stringify({user_id: uid, card})
    });
    const j = await r.json();
-   testMsg.textContent = j.ok
-     ? '✅ به ربات پیام دادیم، در حال هدایت...'
-     : '⚠️ یه خرید باز داری! برو تو ربات تکمیلش کن.';
-
-   setTimeout(()=>{
-     try{
-       if(typeof tg.openTelegramLink === 'function'){
-         tg.openTelegramLink(`https://t.me/${BOT_USERNAME}`);
-       } else {
-         window.location.href = `tg://resolve?domain=${BOT_USERNAME}`;
-       }
-     }catch(e){
-       window.open(`https://t.me/${BOT_USERNAME}`, '_blank');
-     }
-   }, 400);
+   if(j.ok){
+     accountDisplay.textContent = card;
+     onboard.classList.remove('show');
+     onboardBtn.disabled = false;
+     onboardMsg.textContent = "";
+   } else {
+     onboardMsg.textContent = "❌ خطا در ذخیره";
+     onboardBtn.disabled = false;
+   }
  }catch(e){
-   console.warn("request-buy error:", e);
-   testMsg.textContent = '❌ خطا در ارتباط با سرور';
+   onboardMsg.textContent = "❌ خطا در ارتباط";
+   onboardBtn.disabled = false;
  }
 });
 
-fetchBalance();
-setInterval(fetchBalance, 3000);
+document.getElementById('changeAccountBtn').addEventListener('click', ()=> showOnboard("change"));
+
+async function init(){
+ const card = await fetchAccount();
+ if(!card){
+   showOnboard("first");
+ }
+ fetchBalance();
+ setInterval(fetchBalance, 5000);
+}
+
+init();
 </script>
 </body>
-</html>
+        </html>
