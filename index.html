@@ -41,9 +41,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .page.active{display:block}
 @keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
 .profile{text-align:center;padding-top:20px}
-.avatar{width:142px;height:142px;margin:10px auto 18px;border-radius:42px;display:grid;place-items:center;
- background:var(--card);border:5px solid var(--panel);box-shadow:0 8px 22px #b58da533,0 0 0 2px var(--line)}
-.avatar svg{width:84px;height:84px}
 .name{font-size:27px;font-weight:800;margin:8px 0}
 .handle{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 18px;color:var(--muted);font-size:14px}
 .rule{height:3px;width:78%;margin:28px auto;background:var(--rule);border-radius:9px}
@@ -81,7 +78,43 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .nav-item.active:after{content:"";position:absolute;bottom:6px;width:24px;height:3px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 @media(min-width:520px){.app{padding-top:24px}.panel{min-height:760px}}
 
-/* ===== صفحه ثبت شماره حساب ===== */
+/* ===== قاب پروفایل ===== */
+.avatar-frame{
+ position:relative;
+ width:190px;
+ height:190px;
+ margin:10px auto 14px;
+}
+.avatar-circle{
+ position:absolute;
+ top:50%;left:50%;
+ width:58%;
+ height:58%;
+ transform:translate(-50%,-50%);
+ border-radius:50%;
+ overflow:hidden;
+ background:linear-gradient(180deg,var(--card),var(--panel));
+ z-index:1;
+ display:grid;
+ place-items:center;
+}
+.avatar-circle img{
+ width:100%;height:100%;object-fit:cover;display:block;
+}
+.avatar-default{
+ width:100%;height:100%;display:block;
+}
+.avatar-frame-img{
+ position:absolute;
+ inset:0;
+ width:100%;height:100%;
+ object-fit:contain;
+ pointer-events:none;
+ z-index:2;
+ filter:drop-shadow(0 6px 16px rgba(120,50,180,.28));
+}
+
+/* ===== صفحه اجباری ثبت شماره حساب ===== */
 .onboard{position:fixed;inset:0;background:var(--panel);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
 .onboard.show{display:flex}
 .onboard-box{width:min(100%,420px);text-align:center}
@@ -125,18 +158,19 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  <main class="panel">
   <section class="page active" id="profile">
    <div class="profile">
-    <div class="avatar">
-     <svg viewBox="0 0 64 64" fill="none">
-       <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
-       <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
-       <circle cx="32" cy="34" r="18" fill="var(--panel)" stroke="var(--accent)" stroke-width="2.5"/>
-       <circle cx="25" cy="32" r="2.6" fill="var(--ink)"/>
-       <circle cx="39" cy="32" r="2.6" fill="var(--ink)"/>
-       <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-     </svg>
+    <div class="avatar-frame">
+     <div class="avatar-circle">
+       <img id="profilePhoto" alt="profile" style="display:none">
+       <svg id="defaultAvatar" class="avatar-default" viewBox="0 0 64 64">
+         <rect width="64" height="64" fill="var(--card)"/>
+         <circle cx="32" cy="24" r="11" fill="var(--muted)"/>
+         <path d="M10 60 Q32 40 54 60 Z" fill="var(--muted)"/>
+       </svg>
+     </div>
+     <img class="avatar-frame-img" src="frame.webp" alt="frame">
     </div>
-    <div class="name">کاربر میووی</div>
-    <div class="handle">@MeowiePlayer</div>
+    <div class="name" id="profileName">کاربر میووی</div>
+    <div class="handle" id="profileHandle">@MeowiePlayer</div>
     <div class="rule"></div>
     <div class="stats">
      <div class="stat"><small>سطح</small><strong>25 ⭐</strong></div>
@@ -315,19 +349,8 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  </div>
 </nav>
 
-<!-- ===== صفحه اجباری ثبت شماره حساب ===== -->
 <div class="onboard" id="onboard">
  <div class="onboard-box">
-  <div class="avatar" style="margin:0 auto 16px">
-   <svg viewBox="0 0 64 64" fill="none">
-     <path d="M14 22 L12 8 L24 16 Z" fill="var(--accent)"/>
-     <path d="M50 22 L52 8 L40 16 Z" fill="var(--accent)"/>
-     <circle cx="32" cy="34" r="18" fill="var(--panel)" stroke="var(--accent)" stroke-width="2.5"/>
-     <circle cx="25" cy="32" r="2.6" fill="var(--ink)"/>
-     <circle cx="39" cy="32" r="2.6" fill="var(--ink)"/>
-     <path d="M28 40 Q32 44 36 40" stroke="var(--accent2)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-   </svg>
-  </div>
   <h2 id="onboardTitle">ثبت شماره‌حساب میویی</h2>
   <p id="onboardDesc">برای استفاده از مینی‌اپ، لطفاً شماره‌حساب میویی خودت رو وارد کن.</p>
   <input id="onboardInput" type="tel" inputmode="numeric" placeholder="شماره حساب (فقط عدد)">
@@ -365,6 +388,33 @@ function getUserId(){
  return "NO_TG";
 }
 
+function setProfilePhoto(){
+ const tg = window.Telegram?.WebApp;
+ const img = document.getElementById('profilePhoto');
+ const fallback = document.getElementById('defaultAvatar');
+ const url = tg?.initDataUnsafe?.user?.photo_url;
+ if(url){
+   img.src = url;
+   img.style.display = 'block';
+   fallback.style.display = 'none';
+   img.onerror = ()=>{ img.style.display='none'; fallback.style.display='block'; };
+ } else {
+   img.style.display = 'none';
+   fallback.style.display = 'block';
+ }
+}
+
+function setProfileName(){
+ const tg = window.Telegram?.WebApp;
+ const u = tg?.initDataUnsafe?.user;
+ if(u?.first_name){
+   document.getElementById('profileName').textContent = (u.first_name + ' ' + (u.last_name||'')).trim();
+ }
+ if(u?.username){
+   document.getElementById('profileHandle').textContent = '@' + u.username;
+ }
+}
+
 function renderBalance(b){
  const fmt = (b || 0).toLocaleString('fa-IR');
  document.getElementById('balanceDisplay').textContent = fmt + ' 🪙';
@@ -378,12 +428,9 @@ async function fetchBalance(){
    const r = await fetch(`${API}/api/balance/${encodeURIComponent(uid)}`);
    const j = await r.json();
    renderBalance(j.balance);
- }catch(e){
-   console.warn("fetchBalance error:", e);
- }
+ }catch(e){ console.warn("fetchBalance error:", e); }
 }
 
-/* ===== شماره حساب ===== */
 const onboard = document.getElementById('onboard');
 const onboardInput = document.getElementById('onboardInput');
 const onboardBtn = document.getElementById('onboardBtn');
@@ -392,7 +439,7 @@ const onboardTitle = document.getElementById('onboardTitle');
 const onboardDesc = document.getElementById('onboardDesc');
 const accountDisplay = document.getElementById('accountDisplay');
 
-let onboardMode = "first"; // first | change
+let onboardMode = "first";
 
 async function fetchAccount(){
  const uid = getUserId();
@@ -406,10 +453,7 @@ async function fetchAccount(){
      accountDisplay.textContent = "—";
      return null;
    }
- }catch(e){
-   console.warn("fetchAccount error:", e);
-   return null;
- }
+ }catch(e){ console.warn("fetchAccount error:", e); return null; }
 }
 
 function showOnboard(mode){
@@ -461,15 +505,14 @@ onboardBtn.addEventListener('click', async ()=>{
 document.getElementById('changeAccountBtn').addEventListener('click', ()=> showOnboard("change"));
 
 async function init(){
+ setProfilePhoto();
+ setProfileName();
  const card = await fetchAccount();
- if(!card){
-   showOnboard("first");
- }
+ if(!card) showOnboard("first");
  fetchBalance();
  setInterval(fetchBalance, 5000);
 }
-
 init();
 </script>
 </body>
-        </html>
+</html>
