@@ -35,15 +35,7 @@
 html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s ease,color .3s ease}
 .app{width:min(100%,520px);margin:auto;padding:0 0 112px}
-
-.topbar{
- position:sticky;top:0;z-index:6;
- background:linear-gradient(180deg,var(--bg1),rgba(0,0,0,0));
- backdrop-filter:blur(10px);
- padding:14px 16px 10px;
- display:flex;align-items:center;justify-content:space-between;gap:10px;
- border-bottom:1px solid var(--line);
-}
+.topbar{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,var(--bg1),rgba(0,0,0,0));backdrop-filter:blur(10px);padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
 .user-box{display:flex;align-items:center;gap:10px;min-width:0}
 .avatar-mini{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:var(--card2);border:1.5px solid var(--line2);display:grid;place-items:center}
 .avatar-mini img{width:100%;height:100%;object-fit:cover;display:block}
@@ -62,18 +54,28 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .icon-btn svg{width:18px;height:18px}
 .icon-btn:active{transform:scale(.94)}
 
-.panel{background:var(--panel);border:1.5px solid var(--line);min-height:calc(100dvh - 190px);padding:20px 16px 34px;transition:background .3s ease,border-color .3s ease}
+.panel{background:var(--panel);border:1.5px solid var(--line);min-height:calc(100dvh - 190px);padding:20px 16px 34px}
 .page{display:none;animation:fade .22s ease}
 .page.active{display:block}
 @keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
 
 .section-title{font-size:21px;font-weight:800;margin:4px 0 6px;text-align:right}
 .sub{color:var(--muted);font-size:12.5px;margin:0 0 18px;text-align:right;line-height:1.8}
-.rule{height:3px;width:100%;margin:16px 0;background:var(--rule);border-radius:9px;opacity:.8}
+
+.account-bar{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ background:var(--card);border:1px solid var(--line);border-radius:16px;
+ padding:10px 12px;margin-bottom:14px;
+}
+.account-bar .label{font-size:11px;color:var(--muted)}
+.account-bar .num{font-size:13px;font-weight:800;direction:ltr;text-align:left}
+.account-bar button{
+ border:1px solid var(--line2);border-radius:10px;background:var(--card2);
+ color:var(--accent2);font-weight:800;font-size:12px;padding:6px 10px;cursor:pointer;font-family:inherit;
+}
 
 .list{display:grid;gap:12px}
-.card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;display:flex;align-items:center;gap:13px;box-shadow:0 5px 14px rgba(0,0,0,.12)}
-:root[data-theme="day"] .card{box-shadow:0 5px 14px #71516b0a}
+.card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;display:flex;align-items:center;gap:13px}
 .card-icon{width:52px;height:52px;border-radius:16px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
 .card-icon svg{width:30px;height:30px}
 .card-body{flex:1;min-width:0;text-align:right}
@@ -95,24 +97,29 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .balance-card svg{width:44px;height:44px}
 .balance-card strong{font-size:24px;color:var(--accent)}
 
-.history-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;margin-bottom:14px}
-.history-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-.history-head b{font-size:14.5px}
-.history-head .badge{font-size:11px;color:var(--accent2);background:var(--accent-soft);padding:4px 10px;border-radius:20px;font-weight:700}
-.history-head .badge.gold{color:var(--accent);background:rgba(240,181,44,.14)}
-.history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:13px}
+.withdraw-btn{width:100%;border:0;border-radius:18px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;padding:15px;font-size:15px;cursor:pointer;font-family:inherit;margin-bottom:16px;box-shadow:0 8px 20px rgba(167,139,250,.25)}
+:root[data-theme="day"] .withdraw-btn{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
+.withdraw-btn:active{transform:scale(.97)}
+
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{
+ flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);
+ border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;
+ cursor:pointer;font-family:inherit;
+}
+.tab.active{background:var(--accent-soft);color:var(--accent2);border-color:var(--line2)}
+
+.history-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:6px 14px}
+.history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px dashed var(--line);font-size:13px}
 .history-row:last-child{border-bottom:0}
-.history-row .t{color:var(--muted);font-size:11.5px}
-.history-row .amt{font-weight:800;white-space:nowrap}
+.history-row .t{color:var(--muted);font-size:11px;margin-top:3px}
+.history-row .amt{font-weight:800;white-space:nowrap;direction:ltr;text-align:left}
 .history-row .amt.plus{color:#5ed39a}
 .history-row .amt.minus{color:#ff7a8a}
 .history-row .status{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
 .history-row .status.pending{color:#f0b52c;background:rgba(240,181,44,.15)}
 .history-row .status.paid{color:#5ed39a;background:rgba(94,211,154,.15)}
 .history-empty{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 6px;line-height:1.9}
-.withdraw-btn{width:100%;border:0;border-radius:18px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;padding:15px;font-size:15px;cursor:pointer;font-family:inherit;margin-bottom:18px;box-shadow:0 8px 20px rgba(167,139,250,.25)}
-:root[data-theme="day"] .withdraw-btn{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-.withdraw-btn:active{transform:scale(.97)}
 
 .notice{font-size:11.5px;color:var(--muted);line-height:1.9;text-align:center;margin:20px 4px 0}
 
@@ -138,7 +145,21 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .modal.show{display:flex}
 .modal-box{width:min(100%,400px);background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:22px}
 .modal-box h2{font-size:18px;margin:0 0 6px;text-align:center}
-.modal-box p{font-size:12px;color:var(--muted);text-align:center;line-height:1.8;margin:0 0 16px}
+.modal-box p{font-size:12px;color:var(--muted);text-align:center;line-height:1.8;margin:0 0 14px}
+.modal-box .info-row{
+ display:flex;align-items:center;justify-content:space-between;
+ background:var(--card);border:1px solid var(--line);border-radius:14px;
+ padding:10px 14px;margin-bottom:10px;font-size:13px;
+}
+.modal-box .info-row .k{color:var(--muted);font-size:12px}
+.modal-box .info-row .v{font-weight:800;direction:ltr}
+.modal-box .card-box{
+ background:var(--card2);border:1px dashed var(--line2);border-radius:14px;
+ padding:10px 12px;margin-bottom:12px;text-align:center;
+ font-size:13px;direction:ltr;font-weight:800;color:var(--ink);
+ user-select:none;
+}
+.modal-box .card-box small{display:block;color:var(--muted);font-size:11px;direction:rtl;font-weight:400;margin-bottom:4px}
 .modal-box input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;outline:none;text-align:center;font-family:inherit;margin-bottom:10px}
 .modal-box input:focus{border-color:var(--accent)}
 .modal-btns{display:flex;gap:10px;margin-top:6px}
@@ -189,6 +210,15 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
   <section class="page active" id="profile">
    <h1 class="section-title">بازی‌ها</h1>
    <p class="sub">یک بازی انتخاب کن و سرگرم شو</p>
+
+   <div class="account-bar">
+    <div>
+     <div class="label">شماره‌حساب میویی</div>
+     <div class="num" id="accountBarNum">—</div>
+    </div>
+    <button id="changeAccountBtn">تغییر</button>
+   </div>
+
    <div class="list">
     <button class="game" aria-label="تاس شانس">
      <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="22" cy="22" r="3" fill="var(--accent)"/><circle cx="42" cy="22" r="3" fill="var(--accent)"/><circle cx="32" cy="32" r="3.4" fill="var(--accent2)"/><circle cx="22" cy="42" r="3" fill="var(--accent)"/><circle cx="42" cy="42" r="3" fill="var(--accent)"/></svg></div>
@@ -230,23 +260,14 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 
    <button class="withdraw-btn" id="withdrawBtn">برداشت</button>
 
-   <div class="history-card">
-    <div class="history-head">
-     <b>تاریخچه شارژ</b>
-     <span class="badge gold">شارژ</span>
-    </div>
-    <div id="chargeHistory">
-     <div class="history-empty">هنوز سابقه شارژی ثبت نشده است.</div>
-    </div>
+   <div class="tabs">
+    <button class="tab active" data-range="today" id="tabToday">تاریخچه امروز</button>
+    <button class="tab" data-range="7" id="tabWeek">تاریخچه ۷ روز گذشته</button>
    </div>
 
    <div class="history-card">
-    <div class="history-head">
-     <b>تاریخچه برداشت</b>
-     <span class="badge">برداشت</span>
-    </div>
-    <div id="withdrawHistory">
-     <div class="history-empty">هنوز سابقه برداشتی ثبت نشده است.</div>
+    <div id="historyList">
+     <div class="history-empty">هنوز سابقه‌ای ثبت نشده است.</div>
     </div>
    </div>
   </section>
@@ -309,7 +330,19 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  <div class="modal-box">
   <h2>برداشت میوپوینت</h2>
   <p>مقدار برداشت را وارد کن.<br>حداقل ۱,۰۰۰,۰۰۰ و حداکثر ۵۰,۰۰۰,۰۰۰ میوپوینت.</p>
+
+  <div class="info-row">
+   <span class="k">موجودی شما</span>
+   <span class="v" id="withdrawBalance">0</span>
+  </div>
+
+  <div class="card-box">
+   <small>شماره کارت ثبت‌شده</small>
+   <span id="withdrawCard">—</span>
+  </div>
+
   <input id="withdrawInput" type="tel" inputmode="numeric" placeholder="مقدار (فقط عدد)">
+
   <div class="modal-btns">
    <button class="cancel" id="withdrawCancel">لغو</button>
    <button class="confirm" id="withdrawConfirm">ثبت درخواست</button>
@@ -372,12 +405,17 @@ function setProfileName(){
  }
 }
 
+let currentBalance = 0;
+
 function renderBalance(b){
- const fmt = (b || 0).toLocaleString('fa-IR');
+ currentBalance = b || 0;
+ const fmt = currentBalance.toLocaleString('fa-IR');
  const shopEl = document.getElementById('balanceDisplayShop');
  if(shopEl) shopEl.textContent = fmt;
  const topEl = document.getElementById('topBalance');
  if(topEl) topEl.textContent = fmt + ' 🪙';
+ const wb = document.getElementById('withdrawBalance');
+ if(wb) wb.textContent = fmt + ' 🪙';
 }
 
 async function fetchBalance(){
@@ -389,15 +427,17 @@ async function fetchBalance(){
  }catch(e){ console.warn("fetchBalance error:", e); }
 }
 
+/* ===== شماره حساب ===== */
 const onboard = document.getElementById('onboard');
 const onboardInput = document.getElementById('onboardInput');
 const onboardBtn = document.getElementById('onboardBtn');
 const onboardMsg = document.getElementById('onboardMsg');
 const onboardTitle = document.getElementById('onboardTitle');
 const onboardDesc = document.getElementById('onboardDesc');
-const accountDisplay = document.getElementById('accountDisplay');
+const accountBarNum = document.getElementById('accountBarNum');
+const withdrawCard = document.getElementById('withdrawCard');
 
-let onboardMode = "first";
+let currentCard = null;
 
 async function fetchAccount(){
  const uid = getUserId();
@@ -405,17 +445,20 @@ async function fetchAccount(){
    const r = await fetch(`${API}/api/account/${encodeURIComponent(uid)}`);
    const j = await r.json();
    if(j.card){
-     if(accountDisplay) accountDisplay.textContent = j.card;
+     currentCard = j.card;
+     accountBarNum.textContent = j.card;
+     withdrawCard.textContent = j.card;
      return j.card;
    } else {
-     if(accountDisplay) accountDisplay.textContent = "—";
+     currentCard = null;
+     accountBarNum.textContent = "—";
+     withdrawCard.textContent = "—";
      return null;
    }
  }catch(e){ console.warn("fetchAccount error:", e); return null; }
 }
 
 function showOnboard(mode){
- onboardMode = mode;
  if(mode === "first"){
    onboardTitle.textContent = "ثبت شماره‌حساب میویی";
    onboardDesc.textContent = "برای استفاده از مینی‌اپ، لطفاً شماره‌حساب میویی خودت رو وارد کن.";
@@ -423,7 +466,7 @@ function showOnboard(mode){
  } else {
    onboardTitle.textContent = "تغییر شماره‌حساب میویی";
    onboardDesc.textContent = "شماره‌حساب جدید رو وارد کن.";
-   onboardInput.value = (accountDisplay && accountDisplay.textContent !== "—") ? accountDisplay.textContent : "";
+   onboardInput.value = currentCard || "";
  }
  onboardMsg.textContent = "";
  onboard.classList.add('show');
@@ -446,7 +489,9 @@ onboardBtn.addEventListener('click', async ()=>{
    });
    const j = await r.json();
    if(j.ok){
-     if(accountDisplay) accountDisplay.textContent = card;
+     currentCard = card;
+     accountBarNum.textContent = card;
+     withdrawCard.textContent = card;
      onboard.classList.remove('show');
      onboardBtn.disabled = false;
      onboardMsg.textContent = "";
@@ -460,13 +505,69 @@ onboardBtn.addEventListener('click', async ()=>{
  }
 });
 
-const changeBtn = document.getElementById('changeAccountBtn');
-if(changeBtn) changeBtn.addEventListener('click', ()=> showOnboard("change"));
+document.getElementById('changeAccountBtn').addEventListener('click', ()=> showOnboard("change"));
+
+/* ===== سوابق ===== */
+let historyData = { charge: [], withdraw: [] };
+let currentRange = "today";
+
+function toFaDigits(s){
+ return String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
 
 function fmtTime(ts){
  const d = new Date(ts * 1000);
  const p = n => String(n).padStart(2, '0');
- return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+ return toFaDigits(`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`);
+}
+
+function startOfToday(){
+ const d = new Date();
+ d.setHours(0,0,0,0);
+ return Math.floor(d.getTime()/1000);
+}
+
+function buildCombined(range){
+ const now = Math.floor(Date.now()/1000);
+ let cutoff;
+ if(range === "today") cutoff = startOfToday();
+ else cutoff = now - 7*24*3600;
+
+ const all = [];
+ historyData.charge.forEach(h => all.push({...h, type: "charge"}));
+ historyData.withdraw.forEach(h => all.push({...h, type: "withdraw"}));
+ return all.filter(h => (h.time||0) >= cutoff).sort((a,b)=> b.time - a.time);
+}
+
+function renderHistory(){
+ const list = buildCombined(currentRange);
+ const el = document.getElementById('historyList');
+ if(!list.length){
+   el.innerHTML = `<div class="history-empty">${currentRange === "today" ? "امروز هنوز تراکنشی نداری." : "در ۷ روز گذشته تراکنشی نداری."}</div>`;
+   return;
+ }
+ el.innerHTML = list.map(h => {
+   if(h.type === "charge"){
+     return `
+       <div class="history-row">
+         <div>
+           <div class="amt plus">+${toFaDigits(h.amount.toLocaleString('en-US'))}</div>
+           <div class="t">${fmtTime(h.time)}</div>
+         </div>
+         <div class="t">شارژ</div>
+       </div>`;
+   } else {
+     const st = h.status === 'pending' ? 'در انتظار' : 'پرداخت شد';
+     return `
+       <div class="history-row">
+         <div>
+           <div class="amt minus">-${toFaDigits(h.amount.toLocaleString('en-US'))}</div>
+           <div class="t">${fmtTime(h.time)}</div>
+         </div>
+         <div class="status ${h.status}">${st}</div>
+       </div>`;
+   }
+ }).join('');
 }
 
 async function fetchHistory(){
@@ -474,50 +575,37 @@ async function fetchHistory(){
  try{
    const r = await fetch(`${API}/api/history/${encodeURIComponent(uid)}`);
    const j = await r.json();
-   renderHistory(j);
+   historyData = { charge: j.charge || [], withdraw: j.withdraw || [] };
+   renderHistory();
  }catch(e){ console.warn("fetchHistory error:", e); }
 }
 
-function renderHistory(j){
- const chargeEl = document.getElementById('chargeHistory');
- const withdrawEl = document.getElementById('withdrawHistory');
+document.getElementById('tabToday').addEventListener('click', ()=>{
+ currentRange = "today";
+ document.getElementById('tabToday').classList.add('active');
+ document.getElementById('tabWeek').classList.remove('active');
+ renderHistory();
+});
+document.getElementById('tabWeek').addEventListener('click', ()=>{
+ currentRange = "7";
+ document.getElementById('tabWeek').classList.add('active');
+ document.getElementById('tabToday').classList.remove('active');
+ renderHistory();
+});
 
- if(!j.charge || j.charge.length === 0){
-   chargeEl.innerHTML = '<div class="history-empty">هنوز سابقه شارژی ثبت نشده است.</div>';
- } else {
-   chargeEl.innerHTML = j.charge.slice().reverse().map(h => `
-     <div class="history-row">
-       <div>
-         <div class="amt plus">+${h.amount.toLocaleString('fa-IR')}</div>
-         <div class="t">${fmtTime(h.time)}</div>
-       </div>
-       <div class="t">${h.card || ''}</div>
-     </div>
-   `).join('');
- }
-
- if(!j.withdraw || j.withdraw.length === 0){
-   withdrawEl.innerHTML = '<div class="history-empty">هنوز سابقه برداشتی ثبت نشده است.</div>';
- } else {
-   withdrawEl.innerHTML = j.withdraw.slice().reverse().map(h => `
-     <div class="history-row">
-       <div>
-         <div class="amt minus">-${h.amount.toLocaleString('fa-IR')}</div>
-         <div class="t">${fmtTime(h.time)}</div>
-       </div>
-       <div class="status ${h.status}">${h.status === 'pending' ? 'در انتظار' : 'پرداخت شده'}</div>
-     </div>
-   `).join('');
- }
-}
-
+/* ===== مودال برداشت ===== */
 const withdrawModal = document.getElementById('withdrawModal');
 const withdrawInput = document.getElementById('withdrawInput');
 const withdrawConfirm = document.getElementById('withdrawConfirm');
 const withdrawCancel = document.getElementById('withdrawCancel');
 const withdrawMsg = document.getElementById('withdrawMsg');
 
-document.getElementById('withdrawBtn').addEventListener('click', ()=>{
+document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
+ if(!currentCard){
+   showOnboard("first");
+   return;
+ }
+ await fetchBalance();
  withdrawInput.value = '';
  withdrawMsg.textContent = '';
  withdrawModal.classList.add('show');
@@ -538,6 +626,10 @@ withdrawConfirm.addEventListener('click', async ()=>{
  }
  if(amount > 50_000_000){
    withdrawMsg.textContent = "⚠️ حداکثر مبلغ برداشت ۵۰,۰۰۰,۰۰۰ میوپوینت است.";
+   return;
+ }
+ if(amount > currentBalance){
+   withdrawMsg.textContent = "⚠️ موجودی کافی نیست.";
    return;
  }
 
