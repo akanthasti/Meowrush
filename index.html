@@ -181,8 +181,12 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .slider-value{font-size:22px;font-weight:800;text-align:center;margin-top:14px;color:var(--accent)}
 .slider-value.danger{color:#ff5c6c}
 .slider-value .unit{font-size:12px;color:var(--muted);font-weight:400;margin-right:4px}
-.round-btn{display:none;margin:10px auto 0;border:1px dashed var(--line2);background:var(--card);color:var(--accent2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
-.round-btn.show{display:block}
+
+.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.amount-input-row input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:800;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:1px}
+.amount-input-row input:focus{border-color:var(--accent)}
+.amount-input-row input.danger{border-color:#ff5c6c;color:#ff5c6c}
+.amount-input-row .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -357,7 +361,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  <div class="modal-box">
   <button class="modal-close" id="withdrawClose">✕</button>
   <h2>برداشت میوپوینت</h2>
-  <p>مقدار برداشت را با کشیدن دایره انتخاب کن.</p>
+  <p>مقدار برداشت را با کشیدن دایره انتخاب کن یا دستی وارد کن.</p>
 
   <div class="info-row">
    <span class="k">موجودی شما</span>
@@ -375,7 +379,10 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     <div class="slider-thumb" id="sliderThumb"></div>
    </div>
    <div class="slider-value" id="sliderValue">۰</div>
-   <button class="round-btn" id="roundBtn">رند کردن</button>
+   <div class="amount-input-row">
+    <input id="amountInput" type="tel" inputmode="numeric" placeholder="مبلغ دلخواه" autocomplete="off">
+    <span class="unit">🪙</span>
+   </div>
   </div>
 
   <div class="modal-btns">
@@ -657,27 +664,41 @@ const sliderTrack = document.getElementById('sliderTrack');
 const sliderFill = document.getElementById('sliderFill');
 const sliderThumb = document.getElementById('sliderThumb');
 const sliderValue = document.getElementById('sliderValue');
-const roundBtn = document.getElementById('roundBtn');
+const amountInput = document.getElementById('amountInput');
 
 const MIN_WITHDRAW = 1_000_000;
 let sliderPercent = 1;
 let sliderAmount = MIN_WITHDRAW;
-let sliderRounded = false;
+let manualEdit = false;
 
-function computeAmount(percent){
- if(!currentBalance || currentBalance < MIN_WITHDRAW) return 0;
- if(percent >= 100) return currentBalance;
- const max = currentBalance;
- const min = MIN_WITHDRAW;
- const val = min + (max - min) * ((percent - 1) / 99);
- return Math.round(val);
+/* پله‌ی حرکت داینامیک بر اساس موجودی */
+function getStep(){
+ const b = currentBalance || 0;
+ if(b <= 10_000_000) return 500_000;
+ if(b <= 50_000_000) return 1_000_000;
+ if(b <= 200_000_000) return 5_000_000;
+ return 10_000_000;
 }
 
-function roundAmount(v){
- if(v <= 0) return 0;
- if(v >= 10_000_000) return Math.floor(v / 1_000_000) * 1_000_000;
- if(v >= 1_000_000) return Math.floor(v / 100_000) * 100_000;
- return v;
+/* محاسبه‌ی مبلغ از روی درصد اسلایدر، با پله‌ی داینامیک */
+function computeAmount(percent){
+ const b = currentBalance || 0;
+ if(b < MIN_WITHDRAW) return 0;
+ if(percent >= 100) return b;
+ const step = getStep();
+ const raw = MIN_WITHDRAW + (b - MIN_WITHDRAW) * ((percent - 1) / 99);
+ const snapped = Math.round(raw / step) * step;
+ if(snapped < MIN_WITHDRAW) return MIN_WITHDRAW;
+ if(snapped > b) return b;
+ return snapped;
+}
+
+function amountToPercent(amount){
+ const b = currentBalance || 0;
+ if(b <= MIN_WITHDRAW) return 100;
+ if(amount >= b) return 100;
+ if(amount <= MIN_WITHDRAW) return 1;
+ return Math.round(1 + ((amount - MIN_WITHDRAW) / (b - MIN_WITHDRAW)) * 99);
 }
 
 function updateSliderUI(){
@@ -693,88 +714,44 @@ function updateSliderUI(){
    sliderWrap.classList.add('danger');
    sliderValue.classList.add('danger');
    sliderThumb.classList.add('danger');
+   amountInput.classList.add('danger');
    sliderValue.innerHTML = `موجودی کمتر از حداقل برداشت (${toFaDigits("1,000,000")} 🪙)`;
-   roundBtn.classList.remove('show');
+   amountInput.value = "";
+   amountInput.disabled = true;
    sliderAmount = 0;
-   sliderRounded = false;
    return;
  }
  sliderWrap.classList.remove('danger');
  sliderValue.classList.remove('danger');
  sliderThumb.classList.remove('danger');
+ amountInput.classList.remove('danger');
+ amountInput.disabled = false;
 
  if(isMax){
    sliderAmount = currentBalance;
-   sliderRounded = false;
    sliderValue.innerHTML = `کل موجودی`;
-   roundBtn.classList.remove('show');
-   return;
- }
-
- if(sliderRounded){
-   sliderValue.innerHTML = `${toFaDigits(sliderAmount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
-   roundBtn.classList.remove('show');
-   return;
- }
-
- let amount = computeAmount(pct);
- sliderAmount = amount;
-
- sliderValue.innerHTML = `${toFaDigits(amount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
-
- if(amount > 0 && amount !== roundAmount(amount)){
-   roundBtn.classList.add('show');
  } else {
-   roundBtn.classList.remove('show');
+   if(!manualEdit){
+     const amount = computeAmount(pct);
+     sliderAmount = amount;
+   }
+   sliderValue.innerHTML = `${toFaDigits(sliderAmount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
+ }
+
+ if(document.activeElement !== amountInput){
+   amountInput.value = sliderAmount ? String(sliderAmount) : "";
  }
 }
-
-roundBtn.addEventListener('click', ()=>{
- const r = roundAmount(sliderAmount);
- if(r > 0){
-   sliderAmount = r;
-   sliderRounded = true;
-   sliderValue.innerHTML = `${toFaDigits(r.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
- }
- roundBtn.classList.remove('show');
-});
 
 let activePointerId = null;
 
-function nearestRound(value, step){
- return Math.round(value / step) * step;
-}
-
-function getSnapStep(amount){
- if(amount >= 10_000_000) return 500_000;
- if(amount >= 5_000_000) return 250_000;
- if(amount >= 1_000_000) return 100_000;
- return 50_000;
-}
-
 function setPercentFromClientX(clientX){
- sliderRounded = false;
+ manualEdit = false;
  const rect = sliderTrack.getBoundingClientRect();
  let p = ((rect.right - clientX) / rect.width) * 100;
  p = Math.max(0, Math.min(100, p));
  sliderPercent = Math.max(1, Math.min(100, Math.round(p)));
-
- let amount = computeAmount(sliderPercent);
- const step = getSnapStep(amount);
- const rounded = nearestRound(amount, step);
-
- if(Math.abs(amount - rounded) <= step * 0.60){
-   const max = currentBalance;
-   const min = MIN_WITHDRAW;
-   if(rounded >= max){
-     sliderPercent = 100;
-   } else if(rounded <= min){
-     sliderPercent = 1;
-   } else {
-     const ratio = (rounded - min) / (max - min);
-     sliderPercent = Math.round(1 + ratio * 99);
-   }
- }
+ sliderAmount = computeAmount(sliderPercent);
  requestAnimationFrame(updateSliderUI);
 }
 
@@ -804,6 +781,40 @@ sliderTrack.addEventListener('pointercancel', endDrag);
 sliderTrack.addEventListener('lostpointercapture', endDrag);
 sliderTrack.addEventListener('touchstart', (e)=> e.preventDefault(), {passive:false});
 
+/* ورودی دستی */
+amountInput.addEventListener('input', ()=>{
+ let raw = amountInput.value.replace(/[^\d]/g, "");
+ amountInput.value = raw;
+ if(raw === ""){
+   manualEdit = false;
+   return;
+ }
+ let val = parseInt(raw, 10);
+ if(isNaN(val)) return;
+ if(val > currentBalance) val = currentBalance;
+ if(val < 0) val = 0;
+ sliderAmount = val;
+ manualEdit = true;
+ sliderPercent = amountToPercent(val);
+ const pct = sliderPercent;
+ sliderFill.style.width = pct + '%';
+ sliderThumb.style.right = (pct - 1) + '%';
+ if(val >= currentBalance){
+   sliderValue.innerHTML = `کل موجودی`;
+ } else {
+   sliderValue.innerHTML = `${toFaDigits(val.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
+ }
+});
+
+amountInput.addEventListener('blur', ()=>{
+ if(amountInput.value === ""){
+   manualEdit = false;
+   sliderPercent = 1;
+   sliderAmount = computeAmount(1);
+ }
+ updateSliderUI();
+});
+
 document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
  if(!currentCard){
    showOnboard("first");
@@ -811,8 +822,10 @@ document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
  }
  await fetchBalance();
  sliderPercent = 1;
- sliderRounded = false;
+ manualEdit = false;
+ sliderAmount = computeAmount(1);
  withdrawMsg.textContent = "";
+ amountInput.value = "";
  updateSliderUI();
  withdrawModal.classList.add('show');
 });
