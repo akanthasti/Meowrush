@@ -170,7 +170,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 :root[data-theme="day"] .modal-btns .confirm{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
 .modal-msg{font-size:12px;color:var(--accent2);text-align:center;margin-top:10px;min-height:18px}
 
-/* ===== دیالوگ شارژ ===== */
 .charge-box{text-align:center}
 .charge-box h2{margin-top:2px}
 .charge-box .charge-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:6px 0 14px}
@@ -182,13 +181,26 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 /* ===== اسلایدر برداشت ===== */
 .slider-wrap{margin:16px 0 8px}
 .slider-track{
- position:relative;height:8px;border-radius:8px;background:var(--card2);border:1px solid var(--line);
+ position:relative;height:10px;border-radius:10px;background:var(--card2);
+ border:1px solid var(--line);
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ cursor:pointer;
 }
-.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--accent2),#c4b5fd);transition:left .05s linear}
+.slider-fill{
+ position:absolute;top:0;right:0;bottom:0;border-radius:10px;
+ background:linear-gradient(90deg,var(--accent2),#c4b5fd);
+}
 :root[data-theme="day"] .slider-fill{background:linear-gradient(90deg,var(--accent2),#f4b4ca)}
 .slider-thumb{
- position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;
- background:#fff;border:3px solid var(--accent2);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;z-index:2;
+ position:absolute;top:50%;transform:translate(50%,-50%);
+ width:28px;height:28px;border-radius:50%;
+ background:#fff;border:3px solid var(--accent2);
+ box-shadow:0 4px 12px rgba(0,0,0,.25);
+ z-index:2;
+ touch-action:none;
+ pointer-events:none;
 }
 .slider-thumb.danger{border-color:#ff5c6c}
 .slider-wrap.danger .slider-fill{background:#ff5c6c}
@@ -481,7 +493,6 @@ async function fetchBalance(){
  }catch(e){ console.warn("fetchBalance error:", e); }
 }
 
-/* ===== شماره حساب ===== */
 const onboard = document.getElementById('onboard');
 const onboardInput = document.getElementById('onboardInput');
 const onboardBtn = document.getElementById('onboardBtn');
@@ -561,7 +572,6 @@ onboardBtn.addEventListener('click', async ()=>{
 
 document.getElementById('changeAccountBtn').addEventListener('click', ()=> showOnboard("change"));
 
-/* ===== سوابق ===== */
 let historyData = { charge: [], withdraw: [] };
 let currentRange = "today";
 
@@ -647,7 +657,6 @@ document.getElementById('tabWeek').addEventListener('click', ()=>{
  renderHistory();
 });
 
-/* ===== دیالوگ شارژ ===== */
 const chargeModal = document.getElementById('chargeModal');
 const chargeMsg = document.getElementById('chargeMsg');
 document.getElementById('chargeCardNum').textContent = CHARGE_CARD;
@@ -667,7 +676,6 @@ document.getElementById('chargeCopyBtn').addEventListener('click', async ()=>{
  setTimeout(()=>{ chargeModal.classList.remove('show'); }, 400);
 });
 
-/* ===== اسلایدر برداشت ===== */
 const withdrawModal = document.getElementById('withdrawModal');
 const withdrawClose = document.getElementById('withdrawClose');
 const withdrawConfirm = document.getElementById('withdrawConfirm');
@@ -681,9 +689,8 @@ const sliderValue = document.getElementById('sliderValue');
 const roundBtn = document.getElementById('roundBtn');
 
 const MIN_WITHDRAW = 1_000_000;
-let sliderPercent = 1;   // 1..100
+let sliderPercent = 1;
 let sliderAmount = MIN_WITHDRAW;
-let dragging = false;
 
 function computeAmount(percent){
  if(!currentBalance || currentBalance < MIN_WITHDRAW) return 0;
@@ -703,8 +710,7 @@ function roundAmount(v){
 
 function updateSliderUI(){
  const pct = sliderPercent;
- const fillWidth = pct; // 1..100 %
- sliderFill.style.width = fillWidth + '%';
+ sliderFill.style.width = pct + '%';
  sliderThumb.style.right = (pct - 1) + '%';
  sliderThumb.style.left = 'auto';
 
@@ -734,7 +740,6 @@ function updateSliderUI(){
 
  sliderValue.innerHTML = `${toFaDigits(amount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
 
- // دکمه رند کردن
  if(amount > 0 && amount !== roundAmount(amount)){
    roundBtn.classList.add('show');
  } else {
@@ -751,38 +756,42 @@ roundBtn.addEventListener('click', ()=>{
  roundBtn.classList.remove('show');
 });
 
-function setPercentFromEvent(ev){
+let activePointerId = null;
+
+function setPercentFromClientX(clientX){
  const rect = sliderTrack.getBoundingClientRect();
- const x = (ev.touches ? ev.touches[0].clientX : ev.clientX);
- // RTL: لبه راست = 0% ، لبه چپ = 100%
- let p = ((rect.right - x) / rect.width) * 100;
+ let p = ((rect.right - clientX) / rect.width) * 100;
  p = Math.max(0, Math.min(100, p));
- p = Math.max(1, Math.round(p));
- sliderPercent = p;
+ sliderPercent = Math.max(1, Math.min(100, Math.round(p)));
+ requestAnimationFrame(updateSliderUI);
+}
+
+sliderTrack.addEventListener('pointerdown', (e)=>{
+ e.preventDefault();
+ activePointerId = e.pointerId;
+ try{ sliderTrack.setPointerCapture(e.pointerId); }catch(_){}
+ setPercentFromClientX(e.clientX);
+});
+
+sliderTrack.addEventListener('pointermove', (e)=>{
+ if(activePointerId === null || e.pointerId !== activePointerId) return;
+ e.preventDefault();
+ setPercentFromClientX(e.clientX);
+}, {passive:false});
+
+function endDrag(e){
+ if(activePointerId === null) return;
+ if(e && e.pointerId !== activePointerId) return;
+ try{ sliderTrack.releasePointerCapture(activePointerId); }catch(_){}
+ activePointerId = null;
  updateSliderUI();
 }
 
-sliderThumb.addEventListener('pointerdown', (e)=>{
- dragging = true;
- sliderThumb.setPointerCapture(e.pointerId);
- e.preventDefault();
-});
-sliderThumb.addEventListener('pointermove', (e)=>{
- if(!dragging) return;
- setPercentFromEvent(e);
-});
-sliderThumb.addEventListener('pointerup', (e)=>{
- dragging = false;
- try{ sliderThumb.releasePointerCapture(e.pointerId); }catch(_){}
- updateSliderUI();
-});
-sliderThumb.addEventListener('pointercancel', ()=>{
- dragging = false;
- updateSliderUI();
-});
-sliderTrack.addEventListener('pointerdown', (e)=>{
- setPercentFromEvent(e);
-});
+sliderTrack.addEventListener('pointerup', endDrag);
+sliderTrack.addEventListener('pointercancel', endDrag);
+sliderTrack.addEventListener('lostpointercapture', endDrag);
+
+sliderTrack.addEventListener('touchstart', (e)=> e.preventDefault(), {passive:false});
 
 document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
  if(!currentCard){
