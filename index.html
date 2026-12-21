@@ -83,15 +83,21 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .card-body small{color:var(--muted);font-size:11.5px;line-height:1.7;display:block}
 .card-value{color:var(--accent);font-size:16px;font-weight:800;white-space:nowrap}
 
-.game{width:100%;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;display:flex;align-items:center;gap:13px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:right;transition:border-color .2s ease,transform .12s ease}
+/* کاور بازی‌ها عریض‌تر */
+.game{
+ width:100%;border:1px solid var(--line);border-radius:22px;background:var(--card);
+ padding:26px 22px;display:flex;align-items:center;gap:18px;
+ cursor:pointer;font-family:inherit;color:var(--ink);text-align:right;
+ transition:border-color .2s ease,transform .12s ease;
+}
 .game:active{transform:scale(.985)}
 .game:hover{border-color:var(--line2)}
-.game-icon{width:52px;height:52px;border-radius:16px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
-.game-icon svg{width:30px;height:30px}
+.game-icon{width:64px;height:64px;border-radius:18px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
+.game-icon svg{width:38px;height:38px}
 .game-body{flex:1;min-width:0}
-.game-body b{display:block;font-size:14.5px;margin-bottom:4px}
-.game-body small{color:var(--muted);font-size:11.5px;line-height:1.7}
-.chev{color:var(--muted);font-size:18px;flex:0 0 auto;line-height:1}
+.game-body b{display:block;font-size:16px;margin-bottom:6px}
+.game-body small{color:var(--muted);font-size:12.5px;line-height:1.8}
+.chev{color:var(--muted);font-size:22px;flex:0 0 auto;line-height:1}
 
 .balance-card{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--card);display:flex;align-items:center;justify-content:space-between;margin:16px 0}
 .balance-card svg{width:44px;height:44px}
@@ -102,11 +108,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .withdraw-btn:active{transform:scale(.97)}
 
 .tabs{display:flex;gap:8px;margin-bottom:12px}
-.tab{
- flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);
- border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;
- cursor:pointer;font-family:inherit;
-}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
 .tab.active{background:var(--accent-soft);color:var(--accent2);border-color:var(--line2)}
 
 .history-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:6px 14px}
@@ -147,19 +149,10 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .modal-close{position:absolute;top:14px;left:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1;padding:0}
 .modal-box h2{font-size:18px;margin:0 0 6px;text-align:center}
 .modal-box p{font-size:12px;color:var(--muted);text-align:center;line-height:1.8;margin:0 0 14px}
-.modal-box .info-row{
- display:flex;align-items:center;justify-content:space-between;
- background:var(--card);border:1px solid var(--line);border-radius:14px;
- padding:10px 14px;margin-bottom:10px;font-size:13px;
-}
+.modal-box .info-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13px}
 .modal-box .info-row .k{color:var(--muted);font-size:12px}
 .modal-box .info-row .v{font-weight:800;direction:ltr}
-.modal-box .card-box{
- background:var(--card2);border:1px dashed var(--line2);border-radius:14px;
- padding:10px 12px;margin-bottom:12px;text-align:center;
- font-size:13px;direction:ltr;font-weight:800;color:var(--ink);
- user-select:none;
-}
+.modal-box .card-box{background:var(--card2);border:1px dashed var(--line2);border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:center;font-size:13px;direction:ltr;font-weight:800;color:var(--ink);user-select:none}
 .modal-box .card-box small{display:block;color:var(--muted);font-size:11px;direction:rtl;font-weight:400;margin-bottom:4px}
 .modal-box input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;outline:none;text-align:center;font-family:inherit;margin-bottom:10px}
 .modal-box input:focus{border-color:var(--accent)}
@@ -178,39 +171,17 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .charge-box .card-row button{border:0;border-radius:10px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;font-size:12px;padding:8px 12px;cursor:pointer;font-family:inherit}
 :root[data-theme="day"] .charge-box .card-row button{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
 
-/* ===== اسلایدر برداشت ===== */
 .slider-wrap{margin:16px 0 8px}
-.slider-track{
- position:relative;height:10px;border-radius:10px;background:var(--card2);
- border:1px solid var(--line);
- touch-action:none;
- user-select:none;
- -webkit-user-select:none;
- cursor:pointer;
-}
-.slider-fill{
- position:absolute;top:0;right:0;bottom:0;border-radius:10px;
- background:linear-gradient(90deg,var(--accent2),#c4b5fd);
-}
+.slider-track{position:relative;height:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#c4b5fd)}
 :root[data-theme="day"] .slider-fill{background:linear-gradient(90deg,var(--accent2),#f4b4ca)}
-.slider-thumb{
- position:absolute;top:50%;transform:translate(50%,-50%);
- width:28px;height:28px;border-radius:50%;
- background:#fff;border:3px solid var(--accent2);
- box-shadow:0 4px 12px rgba(0,0,0,.25);
- z-index:2;
- touch-action:none;
- pointer-events:none;
-}
+.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--accent2);box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;touch-action:none;pointer-events:none}
 .slider-thumb.danger{border-color:#ff5c6c}
 .slider-wrap.danger .slider-fill{background:#ff5c6c}
 .slider-value{font-size:22px;font-weight:800;text-align:center;margin-top:14px;color:var(--accent)}
 .slider-value.danger{color:#ff5c6c}
 .slider-value .unit{font-size:12px;color:var(--muted);font-weight:400;margin-right:4px}
-.round-btn{
- display:none;margin:10px auto 0;border:1px dashed var(--line2);background:var(--card);
- color:var(--accent2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;
-}
+.round-btn{display:none;margin:10px auto 0;border:1px dashed var(--line2);background:var(--card);color:var(--accent2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
 .round-btn.show{display:block}
 </style>
 </head>
@@ -723,6 +694,7 @@ function updateSliderUI(){
    sliderThumb.classList.add('danger');
    sliderValue.innerHTML = `موجودی کمتر از حداقل برداشت (${toFaDigits("1,000,000")} 🪙)`;
    roundBtn.classList.remove('show');
+   sliderAmount = 0;
    return;
  }
  sliderWrap.classList.remove('danger');
@@ -758,11 +730,39 @@ roundBtn.addEventListener('click', ()=>{
 
 let activePointerId = null;
 
+function nearestRound(value, step){
+ return Math.round(value / step) * step;
+}
+
+function getSnapStep(amount){
+ if(amount >= 10_000_000) return 500_000;
+ if(amount >= 5_000_000) return 250_000;
+ if(amount >= 1_000_000) return 100_000;
+ return 50_000;
+}
+
 function setPercentFromClientX(clientX){
  const rect = sliderTrack.getBoundingClientRect();
  let p = ((rect.right - clientX) / rect.width) * 100;
  p = Math.max(0, Math.min(100, p));
  sliderPercent = Math.max(1, Math.min(100, Math.round(p)));
+
+ let amount = computeAmount(sliderPercent);
+ const step = getSnapStep(amount);
+ const rounded = nearestRound(amount, step);
+
+ if(Math.abs(amount - rounded) <= step * 0.60){
+   const max = currentBalance;
+   const min = MIN_WITHDRAW;
+   if(rounded >= max){
+     sliderPercent = 100;
+   } else if(rounded <= min){
+     sliderPercent = 1;
+   } else {
+     const ratio = (rounded - min) / (max - min);
+     sliderPercent = Math.round(1 + ratio * 99);
+   }
+ }
  requestAnimationFrame(updateSliderUI);
 }
 
@@ -790,7 +790,6 @@ function endDrag(e){
 sliderTrack.addEventListener('pointerup', endDrag);
 sliderTrack.addEventListener('pointercancel', endDrag);
 sliderTrack.addEventListener('lostpointercapture', endDrag);
-
 sliderTrack.addEventListener('touchstart', (e)=> e.preventDefault(), {passive:false});
 
 document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
