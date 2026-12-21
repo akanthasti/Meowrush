@@ -41,7 +41,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .avatar-mini img{width:100%;height:100%;object-fit:cover;display:block}
 .user-meta{min-width:0}
 .user-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.user-handle{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;margin-top:2px}
+.user-handle{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;margin-top:2px;direction:ltr;unicode-bidi:plaintext;text-align:right}
 .top-left{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .balance-box{text-align:left;line-height:1.35}
 .balance-box small{display:block;font-size:10.5px;color:var(--muted)}
@@ -65,7 +65,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .account-bar{
  display:flex;align-items:center;justify-content:space-between;gap:10px;
  background:var(--card);border:1px solid var(--line);border-radius:16px;
- padding:10px 12px;margin-bottom:14px;
+ padding:10px 12px;margin-top:4px;margin-bottom:14px;
 }
 .account-bar .label{font-size:11px;color:var(--muted)}
 .account-bar .num{font-size:13px;font-weight:800;direction:ltr;text-align:left}
@@ -143,7 +143,8 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.show{display:flex}
-.modal-box{width:min(100%,400px);background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:22px}
+.modal-box{width:min(100%,400px);background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:22px;position:relative}
+.modal-close{position:absolute;top:14px;left:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1;padding:0}
 .modal-box h2{font-size:18px;margin:0 0 6px;text-align:center}
 .modal-box p{font-size:12px;color:var(--muted);text-align:center;line-height:1.8;margin:0 0 14px}
 .modal-box .info-row{
@@ -168,6 +169,37 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 .modal-btns .confirm{background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b}
 :root[data-theme="day"] .modal-btns .confirm{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
 .modal-msg{font-size:12px;color:var(--accent2);text-align:center;margin-top:10px;min-height:18px}
+
+/* ===== دیالوگ شارژ ===== */
+.charge-box{text-align:center}
+.charge-box h2{margin-top:2px}
+.charge-box .charge-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:6px 0 14px}
+.charge-box .card-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;direction:ltr}
+.charge-box .card-row .num{flex:1;font-size:16px;font-weight:800;letter-spacing:1px;text-align:left}
+.charge-box .card-row button{border:0;border-radius:10px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;font-size:12px;padding:8px 12px;cursor:pointer;font-family:inherit}
+:root[data-theme="day"] .charge-box .card-row button{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
+
+/* ===== اسلایدر برداشت ===== */
+.slider-wrap{margin:16px 0 8px}
+.slider-track{
+ position:relative;height:8px;border-radius:8px;background:var(--card2);border:1px solid var(--line);
+}
+.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--accent2),#c4b5fd);transition:left .05s linear}
+:root[data-theme="day"] .slider-fill{background:linear-gradient(90deg,var(--accent2),#f4b4ca)}
+.slider-thumb{
+ position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;
+ background:#fff;border:3px solid var(--accent2);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;z-index:2;
+}
+.slider-thumb.danger{border-color:#ff5c6c}
+.slider-wrap.danger .slider-fill{background:#ff5c6c}
+.slider-value{font-size:22px;font-weight:800;text-align:center;margin-top:14px;color:var(--accent)}
+.slider-value.danger{color:#ff5c6c}
+.slider-value .unit{font-size:12px;color:var(--muted);font-weight:400;margin-right:4px}
+.round-btn{
+ display:none;margin:10px auto 0;border:1px dashed var(--line2);background:var(--card);
+ color:var(--accent2);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;
+}
+.round-btn.show{display:block}
 </style>
 </head>
 <body>
@@ -193,7 +225,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     <small>موجودی</small>
     <strong id="topBalance">0</strong>
    </div>
-   <button class="top-btn accent" onclick="showPage('shop')">+ شارژ</button>
+   <button class="top-btn accent" id="openChargeBtn">+ شارژ</button>
    <button class="icon-btn" id="themeToggle" aria-label="تغییر حالت شب و روز">
     <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none">
       <circle cx="12" cy="12" r="4"/>
@@ -208,12 +240,9 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 
  <main class="panel">
   <section class="page active" id="profile">
-   <h1 class="section-title">بازی‌ها</h1>
-   <p class="sub">یک بازی انتخاب کن و سرگرم شو</p>
-
    <div class="account-bar">
     <div>
-     <div class="label">شماره‌حساب میویی</div>
+     <div class="label">شماره حساب</div>
      <div class="num" id="accountBarNum">—</div>
     </div>
     <button id="changeAccountBtn">تغییر</button>
@@ -326,10 +355,26 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
  </div>
 </div>
 
+<div class="modal" id="chargeModal">
+ <div class="modal-box charge-box">
+  <button class="modal-close" id="chargeClose">✕</button>
+  <h2>شارژ حساب</h2>
+  <p class="charge-desc">
+   برای شارژ حساب، تو یک گروه میویی بنویس <b>«میو بانک»</b> و به این شماره‌حساب پرداخت کن:
+  </p>
+  <div class="card-row">
+   <div class="num" id="chargeCardNum">599715692345</div>
+   <button id="chargeCopyBtn">کپی</button>
+  </div>
+  <div class="modal-msg" id="chargeMsg"></div>
+ </div>
+</div>
+
 <div class="modal" id="withdrawModal">
  <div class="modal-box">
+  <button class="modal-close" id="withdrawClose">✕</button>
   <h2>برداشت میوپوینت</h2>
-  <p>مقدار برداشت را وارد کن.<br>حداقل ۱,۰۰۰,۰۰۰ و حداکثر ۵۰,۰۰۰,۰۰۰ میوپوینت.</p>
+  <p>مقدار برداشت را با کشیدن دایره انتخاب کن.</p>
 
   <div class="info-row">
    <span class="k">موجودی شما</span>
@@ -341,7 +386,14 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
    <span id="withdrawCard">—</span>
   </div>
 
-  <input id="withdrawInput" type="tel" inputmode="numeric" placeholder="مقدار (فقط عدد)">
+  <div class="slider-wrap" id="sliderWrap">
+   <div class="slider-track" id="sliderTrack">
+    <div class="slider-fill" id="sliderFill"></div>
+    <div class="slider-thumb" id="sliderThumb"></div>
+   </div>
+   <div class="slider-value" id="sliderValue">۰</div>
+   <button class="round-btn" id="roundBtn">رند کردن</button>
+  </div>
 
   <div class="modal-btns">
    <button class="cancel" id="withdrawCancel">لغو</button>
@@ -353,6 +405,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
 
 <script>
 const API = "https://botmewrush-production.up.railway.app";
+const CHARGE_CARD = "599715692345";
 
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
@@ -416,6 +469,7 @@ function renderBalance(b){
  if(topEl) topEl.textContent = fmt + ' 🪙';
  const wb = document.getElementById('withdrawBalance');
  if(wb) wb.textContent = fmt + ' 🪙';
+ updateSliderUI();
 }
 
 async function fetchBalance(){
@@ -593,12 +647,142 @@ document.getElementById('tabWeek').addEventListener('click', ()=>{
  renderHistory();
 });
 
-/* ===== مودال برداشت ===== */
+/* ===== دیالوگ شارژ ===== */
+const chargeModal = document.getElementById('chargeModal');
+const chargeMsg = document.getElementById('chargeMsg');
+document.getElementById('chargeCardNum').textContent = CHARGE_CARD;
+
+document.getElementById('openChargeBtn').addEventListener('click', ()=>{
+ chargeMsg.textContent = "";
+ chargeModal.classList.add('show');
+});
+document.getElementById('chargeClose').addEventListener('click', ()=> chargeModal.classList.remove('show'));
+document.getElementById('chargeCopyBtn').addEventListener('click', async ()=>{
+ try{
+   await navigator.clipboard.writeText(CHARGE_CARD);
+   chargeMsg.textContent = "✅ کپی شد";
+ }catch(e){
+   chargeMsg.textContent = "❌ خطا در کپی";
+ }
+ setTimeout(()=>{ chargeModal.classList.remove('show'); }, 400);
+});
+
+/* ===== اسلایدر برداشت ===== */
 const withdrawModal = document.getElementById('withdrawModal');
-const withdrawInput = document.getElementById('withdrawInput');
+const withdrawClose = document.getElementById('withdrawClose');
 const withdrawConfirm = document.getElementById('withdrawConfirm');
 const withdrawCancel = document.getElementById('withdrawCancel');
 const withdrawMsg = document.getElementById('withdrawMsg');
+const sliderWrap = document.getElementById('sliderWrap');
+const sliderTrack = document.getElementById('sliderTrack');
+const sliderFill = document.getElementById('sliderFill');
+const sliderThumb = document.getElementById('sliderThumb');
+const sliderValue = document.getElementById('sliderValue');
+const roundBtn = document.getElementById('roundBtn');
+
+const MIN_WITHDRAW = 1_000_000;
+let sliderPercent = 1;   // 1..100
+let sliderAmount = MIN_WITHDRAW;
+let dragging = false;
+
+function computeAmount(percent){
+ if(!currentBalance || currentBalance < MIN_WITHDRAW) return 0;
+ if(percent >= 100) return currentBalance;
+ const max = currentBalance;
+ const min = MIN_WITHDRAW;
+ const val = min + (max - min) * ((percent - 1) / 99);
+ return Math.round(val);
+}
+
+function roundAmount(v){
+ if(v <= 0) return 0;
+ if(v >= 10_000_000) return Math.floor(v / 1_000_000) * 1_000_000;
+ if(v >= 1_000_000) return Math.floor(v / 100_000) * 100_000;
+ return v;
+}
+
+function updateSliderUI(){
+ const pct = sliderPercent;
+ const fillWidth = pct; // 1..100 %
+ sliderFill.style.width = fillWidth + '%';
+ sliderThumb.style.right = (pct - 1) + '%';
+ sliderThumb.style.left = 'auto';
+
+ const lowBalance = (currentBalance < MIN_WITHDRAW);
+ const isMax = (pct >= 100);
+
+ if(lowBalance){
+   sliderWrap.classList.add('danger');
+   sliderValue.classList.add('danger');
+   sliderThumb.classList.add('danger');
+   sliderValue.innerHTML = `موجودی کمتر از حداقل برداشت (${toFaDigits("1,000,000")} 🪙)`;
+   roundBtn.classList.remove('show');
+   return;
+ }
+ sliderWrap.classList.remove('danger');
+ sliderValue.classList.remove('danger');
+ sliderThumb.classList.remove('danger');
+
+ let amount = computeAmount(pct);
+ sliderAmount = amount;
+
+ if(isMax){
+   sliderValue.innerHTML = `کل موجودی`;
+   roundBtn.classList.remove('show');
+   return;
+ }
+
+ sliderValue.innerHTML = `${toFaDigits(amount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
+
+ // دکمه رند کردن
+ if(amount > 0 && amount !== roundAmount(amount)){
+   roundBtn.classList.add('show');
+ } else {
+   roundBtn.classList.remove('show');
+ }
+}
+
+roundBtn.addEventListener('click', ()=>{
+ const r = roundAmount(sliderAmount);
+ if(r > 0){
+   sliderAmount = r;
+   sliderValue.innerHTML = `${toFaDigits(r.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
+ }
+ roundBtn.classList.remove('show');
+});
+
+function setPercentFromEvent(ev){
+ const rect = sliderTrack.getBoundingClientRect();
+ const x = (ev.touches ? ev.touches[0].clientX : ev.clientX);
+ // RTL: لبه راست = 0% ، لبه چپ = 100%
+ let p = ((rect.right - x) / rect.width) * 100;
+ p = Math.max(0, Math.min(100, p));
+ p = Math.max(1, Math.round(p));
+ sliderPercent = p;
+ updateSliderUI();
+}
+
+sliderThumb.addEventListener('pointerdown', (e)=>{
+ dragging = true;
+ sliderThumb.setPointerCapture(e.pointerId);
+ e.preventDefault();
+});
+sliderThumb.addEventListener('pointermove', (e)=>{
+ if(!dragging) return;
+ setPercentFromEvent(e);
+});
+sliderThumb.addEventListener('pointerup', (e)=>{
+ dragging = false;
+ try{ sliderThumb.releasePointerCapture(e.pointerId); }catch(_){}
+ updateSliderUI();
+});
+sliderThumb.addEventListener('pointercancel', ()=>{
+ dragging = false;
+ updateSliderUI();
+});
+sliderTrack.addEventListener('pointerdown', (e)=>{
+ setPercentFromEvent(e);
+});
 
 document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
  if(!currentCard){
@@ -606,26 +790,22 @@ document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
    return;
  }
  await fetchBalance();
- withdrawInput.value = '';
- withdrawMsg.textContent = '';
+ sliderPercent = 1;
+ withdrawMsg.textContent = "";
+ updateSliderUI();
  withdrawModal.classList.add('show');
 });
+withdrawClose.addEventListener('click', ()=> withdrawModal.classList.remove('show'));
 withdrawCancel.addEventListener('click', ()=> withdrawModal.classList.remove('show'));
 
 withdrawConfirm.addEventListener('click', async ()=>{
- const raw = withdrawInput.value.trim();
- const amount = parseInt(raw, 10);
-
- if(!raw || isNaN(amount)){
-   withdrawMsg.textContent = "⚠️ مقدار معتبر وارد کن.";
+ if(currentBalance < MIN_WITHDRAW){
+   withdrawMsg.textContent = `⚠️ حداقل مبلغ برداشت ${toFaDigits("1,000,000")} میوپوینت است.`;
    return;
  }
- if(amount < 1_000_000){
-   withdrawMsg.textContent = "⚠️ حداقل مبلغ برداشت ۱,۰۰۰,۰۰۰ میوپوینت است.";
-   return;
- }
- if(amount > 50_000_000){
-   withdrawMsg.textContent = "⚠️ حداکثر مبلغ برداشت ۵۰,۰۰۰,۰۰۰ میوپوینت است.";
+ const amount = sliderAmount;
+ if(amount < MIN_WITHDRAW){
+   withdrawMsg.textContent = "⚠️ مقدار معتبر نیست.";
    return;
  }
  if(amount > currentBalance){
