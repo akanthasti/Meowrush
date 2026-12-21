@@ -662,6 +662,7 @@ const roundBtn = document.getElementById('roundBtn');
 const MIN_WITHDRAW = 1_000_000;
 let sliderPercent = 1;
 let sliderAmount = MIN_WITHDRAW;
+let sliderRounded = false;
 
 function computeAmount(percent){
  if(!currentBalance || currentBalance < MIN_WITHDRAW) return 0;
@@ -695,20 +696,29 @@ function updateSliderUI(){
    sliderValue.innerHTML = `موجودی کمتر از حداقل برداشت (${toFaDigits("1,000,000")} 🪙)`;
    roundBtn.classList.remove('show');
    sliderAmount = 0;
+   sliderRounded = false;
    return;
  }
  sliderWrap.classList.remove('danger');
  sliderValue.classList.remove('danger');
  sliderThumb.classList.remove('danger');
 
- let amount = computeAmount(pct);
- sliderAmount = amount;
-
  if(isMax){
+   sliderAmount = currentBalance;
+   sliderRounded = false;
    sliderValue.innerHTML = `کل موجودی`;
    roundBtn.classList.remove('show');
    return;
  }
+
+ if(sliderRounded){
+   sliderValue.innerHTML = `${toFaDigits(sliderAmount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
+   roundBtn.classList.remove('show');
+   return;
+ }
+
+ let amount = computeAmount(pct);
+ sliderAmount = amount;
 
  sliderValue.innerHTML = `${toFaDigits(amount.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
 
@@ -723,6 +733,7 @@ roundBtn.addEventListener('click', ()=>{
  const r = roundAmount(sliderAmount);
  if(r > 0){
    sliderAmount = r;
+   sliderRounded = true;
    sliderValue.innerHTML = `${toFaDigits(r.toLocaleString('en-US'))} <span class="unit">🪙</span>`;
  }
  roundBtn.classList.remove('show');
@@ -742,6 +753,7 @@ function getSnapStep(amount){
 }
 
 function setPercentFromClientX(clientX){
+ sliderRounded = false;
  const rect = sliderTrack.getBoundingClientRect();
  let p = ((rect.right - clientX) / rect.width) * 100;
  p = Math.max(0, Math.min(100, p));
@@ -799,6 +811,7 @@ document.getElementById('withdrawBtn').addEventListener('click', async ()=>{
  }
  await fetchBalance();
  sliderPercent = 1;
+ sliderRounded = false;
  withdrawMsg.textContent = "";
  updateSliderUI();
  withdrawModal.classList.add('show');
