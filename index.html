@@ -961,7 +961,11 @@ withdrawConfirm.addEventListener('click', async ()=>{
 document.querySelectorAll('.game-banner').forEach(btn=>{
  btn.addEventListener('click', ()=>{
    const game = btn.getAttribute('data-open-game');
-   console.log("Open game:", game);
+   if(game === 'crash'){
+     window.location.href = 'crush.html';
+   } else {
+     console.log("Open game:", game);
+   }
  });
 });
 
