@@ -6,188 +6,7 @@
 <meta name="theme-color" content="#0f1220">
 <title>Meowie • مینی‌اپ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-:root[data-theme="night"]{
- --bg1:#0f1220;--bg2:#131728;
- --panel:#171b2e;--card:#1e2338;--card2:#242a42;
- --line:#2c3352;--line2:#3a4170;
- --ink:#eef0f7;--muted:#9aa0b8;
- --accent:#f0b52c;--accent2:#a78bfa;
- --accent-soft:rgba(167,139,250,.16);
- --nav-bg:#171b2e;--nav-active:#242a42;--nav-active-border:#4a4f7a;
- --nav-icon:#8b91ab;--nav-icon-active:#c7b8ff;
- --shadow:0 12px 34px rgba(0,0,0,.38);
- --rule:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent),transparent);
-}
-:root[data-theme="day"]{
- --bg1:#faf7fb;--bg2:#f3edf7;
- --panel:#ffffff;--card:#fffafd;--card2:#fdf3f8;
- --line:#f4dce9;--line2:#e9c8db;
- --ink:#292536;--muted:#9993a5;
- --accent:#d49a13;--accent2:#ef8fb6;
- --accent-soft:rgba(239,143,182,.14);
- --nav-bg:#ffffff;--nav-active:#fff0f5;--nav-active-border:#f1b8d0;
- --nav-icon:#80798e;--nav-icon-active:#d49a13;
- --shadow:0 12px 34px rgba(89,55,90,.08);
- --rule:linear-gradient(90deg,transparent,#ee79ad,#f0b52c,#ee79ad,transparent);
-}
-*{box-sizing:border-box}
-html,body{max-width:100%;overflow-x:hidden}
-body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s ease,color .3s ease}
-.app{width:min(100%,520px);margin:auto;padding:0 0 112px}
-.topbar{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,var(--bg1),rgba(0,0,0,0));backdrop-filter:blur(10px);padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
-.user-box{display:flex;align-items:center;gap:10px;min-width:0}
-.avatar-mini{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:var(--card2);border:1.5px solid var(--line2);display:grid;place-items:center}
-.avatar-mini img{width:100%;height:100%;object-fit:cover;display:block}
-.user-meta{min-width:0}
-.user-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.user-handle{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;margin-top:2px;direction:ltr;unicode-bidi:plaintext;text-align:right}
-.top-left{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.balance-box{text-align:left;line-height:1.35}
-.balance-box small{display:block;font-size:10.5px;color:var(--muted)}
-.balance-box strong{display:block;font-size:14px;color:var(--ink);white-space:nowrap}
-.top-btn{border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.top-btn:active{transform:scale(.96)}
-.top-btn.accent{background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;border-color:transparent}
-:root[data-theme="day"] .top-btn.accent{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
-.icon-btn svg{width:18px;height:18px}
-.icon-btn:active{transform:scale(.94)}
-
-.panel{background:var(--panel);border:1.5px solid var(--line);min-height:calc(100dvh - 190px);padding:20px 16px 34px}
-.page{display:none;animation:fade .22s ease}
-.page.active{display:block}
-@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
-
-.section-title{font-size:21px;font-weight:800;margin:4px 0 6px;text-align:right}
-.sub{color:var(--muted);font-size:12.5px;margin:0 0 18px;text-align:right;line-height:1.8}
-
-.account-bar{
- display:flex;align-items:center;justify-content:space-between;gap:10px;
- background:var(--card);border:1px solid var(--line);border-radius:16px;
- padding:10px 12px;margin-top:4px;margin-bottom:14px;
-}
-.account-bar .label{font-size:11px;color:var(--muted)}
-.account-bar .num{font-size:13px;font-weight:800;direction:ltr;text-align:left}
-.account-bar button{
- border:1px solid var(--line2);border-radius:10px;background:var(--card2);
- color:var(--accent2);font-weight:800;font-size:12px;padding:6px 10px;cursor:pointer;font-family:inherit;
-}
-
-.list{display:grid;gap:12px}
-.card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px;display:flex;align-items:center;gap:13px}
-.card-icon{width:52px;height:52px;border-radius:16px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
-.card-icon svg{width:30px;height:30px}
-.card-body{flex:1;min-width:0;text-align:right}
-.card-body b{display:block;font-size:14.5px;margin-bottom:4px}
-.card-body small{color:var(--muted);font-size:11.5px;line-height:1.7;display:block}
-.card-value{color:var(--accent);font-size:16px;font-weight:800;white-space:nowrap}
-
-/* کاور بازی‌ها عریض‌تر */
-.game{
- width:100%;border:1px solid var(--line);border-radius:22px;background:var(--card);
- padding:26px 22px;display:flex;align-items:center;gap:18px;
- cursor:pointer;font-family:inherit;color:var(--ink);text-align:right;
- transition:border-color .2s ease,transform .12s ease;
-}
-.game:active{transform:scale(.985)}
-.game:hover{border-color:var(--line2)}
-.game-icon{width:64px;height:64px;border-radius:18px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
-.game-icon svg{width:38px;height:38px}
-.game-body{flex:1;min-width:0}
-.game-body b{display:block;font-size:16px;margin-bottom:6px}
-.game-body small{color:var(--muted);font-size:12.5px;line-height:1.8}
-.chev{color:var(--muted);font-size:22px;flex:0 0 auto;line-height:1}
-
-.balance-card{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--card);display:flex;align-items:center;justify-content:space-between;margin:16px 0}
-.balance-card svg{width:44px;height:44px}
-.balance-card strong{font-size:24px;color:var(--accent)}
-
-.withdraw-btn{width:100%;border:0;border-radius:18px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;padding:15px;font-size:15px;cursor:pointer;font-family:inherit;margin-bottom:16px;box-shadow:0 8px 20px rgba(167,139,250,.25)}
-:root[data-theme="day"] .withdraw-btn{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-.withdraw-btn:active{transform:scale(.97)}
-
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
-.tab.active{background:var(--accent-soft);color:var(--accent2);border-color:var(--line2)}
-
-.history-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:6px 14px}
-.history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px dashed var(--line);font-size:13px}
-.history-row:last-child{border-bottom:0}
-.history-row .t{color:var(--muted);font-size:11px;margin-top:3px}
-.history-row .amt{font-weight:800;white-space:nowrap;direction:ltr;text-align:left}
-.history-row .amt.plus{color:#5ed39a}
-.history-row .amt.minus{color:#ff7a8a}
-.history-row .status{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
-.history-row .status.pending{color:#f0b52c;background:rgba(240,181,44,.15)}
-.history-row .status.paid{color:#5ed39a;background:rgba(94,211,154,.15)}
-.history-empty{text-align:center;color:var(--muted);font-size:12.5px;padding:18px 6px;line-height:1.9}
-
-.notice{font-size:11.5px;color:var(--muted);line-height:1.9;text-align:center;margin:20px 4px 0}
-
-.nav-wrap{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:8;padding:8px 12px 12px;background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg2) 45%)}
-.nav{height:70px;background:var(--nav-bg);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);padding:7px;gap:4px}
-.nav-item{border:0;background:transparent;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--nav-icon);position:relative;padding:0;cursor:pointer;font-family:inherit;font-size:10px;font-weight:700}
-.nav-item svg{width:24px;height:24px;transition:transform .15s ease}
-.nav-item:active svg{transform:scale(.9)}
-.nav-item.active{background:var(--nav-active);border:1px solid var(--nav-active-border);color:var(--nav-icon-active)}
-
-.onboard{position:fixed;inset:0;background:var(--panel);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
-.onboard.show{display:flex}
-.onboard-box{width:min(100%,420px);text-align:center}
-.onboard-box h2{font-size:20px;margin:0 0 8px}
-.onboard-box p{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 18px}
-.onboard-box input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;outline:none;text-align:center;letter-spacing:1px;font-family:inherit;margin-bottom:12px}
-.onboard-box input:focus{border-color:var(--accent)}
-.onboard-box button{width:100%;border:0;border-radius:16px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;padding:14px;font-size:15px;cursor:pointer;font-family:inherit}
-:root[data-theme="day"] .onboard-box button{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-.onboard-msg{font-size:12px;color:var(--accent2);margin-top:10px;min-height:18px}
-
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
-.modal.show{display:flex}
-.modal-box{width:min(100%,400px);background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:22px;position:relative}
-.modal-close{position:absolute;top:14px;left:14px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1;padding:0}
-.modal-box h2{font-size:18px;margin:0 0 6px;text-align:center}
-.modal-box p{font-size:12px;color:var(--muted);text-align:center;line-height:1.8;margin:0 0 14px}
-.modal-box .info-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13px}
-.modal-box .info-row .k{color:var(--muted);font-size:12px}
-.modal-box .info-row .v{font-weight:800;direction:ltr}
-.modal-box .card-box{background:var(--card2);border:1px dashed var(--line2);border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:center;font-size:13px;direction:ltr;font-weight:800;color:var(--ink);user-select:none}
-.modal-box .card-box small{display:block;color:var(--muted);font-size:11px;direction:rtl;font-weight:400;margin-bottom:4px}
-.modal-box input{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;outline:none;text-align:center;font-family:inherit;margin-bottom:10px}
-.modal-box input:focus{border-color:var(--accent)}
-.modal-btns{display:flex;gap:10px;margin-top:6px}
-.modal-btns button{flex:1;border:0;border-radius:16px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
-.modal-btns .cancel{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.modal-btns .confirm{background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b}
-:root[data-theme="day"] .modal-btns .confirm{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-.modal-msg{font-size:12px;color:var(--accent2);text-align:center;margin-top:10px;min-height:18px}
-
-.charge-box{text-align:center}
-.charge-box h2{margin-top:2px}
-.charge-box .charge-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:6px 0 14px}
-.charge-box .card-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;direction:ltr}
-.charge-box .card-row .num{flex:1;font-size:16px;font-weight:800;letter-spacing:1px;text-align:left}
-.charge-box .card-row button{border:0;border-radius:10px;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;font-weight:800;font-size:12px;padding:8px 12px;cursor:pointer;font-family:inherit}
-:root[data-theme="day"] .charge-box .card-row button{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
-
-.slider-wrap{margin:16px 0 8px}
-.slider-track{position:relative;height:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#c4b5fd)}
-:root[data-theme="day"] .slider-fill{background:linear-gradient(90deg,var(--accent2),#f4b4ca)}
-.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--accent2);box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;touch-action:none;pointer-events:none}
-.slider-thumb.danger{border-color:#ff5c6c}
-.slider-wrap.danger .slider-fill{background:#ff5c6c}
-.slider-value{font-size:22px;font-weight:800;text-align:center;margin-top:14px;color:var(--accent)}
-.slider-value.danger{color:#ff5c6c}
-.slider-value .unit{font-size:12px;color:var(--muted);font-weight:400;margin-right:4px}
-
-.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:12px}
-.amount-input-row input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:800;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:1px}
-.amount-input-row input:focus{border-color:var(--accent)}
-.amount-input-row input.danger{border-color:#ff5c6c;color:#ff5c6c}
-.amount-input-row .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
@@ -235,37 +54,301 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);f
     <button id="changeAccountBtn">تغییر</button>
    </div>
 
-   <div class="list">
-    <button class="game" aria-label="تاس شانس">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="12" width="40" height="40" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="22" cy="22" r="3" fill="var(--accent)"/><circle cx="42" cy="22" r="3" fill="var(--accent)"/><circle cx="32" cy="32" r="3.4" fill="var(--accent2)"/><circle cx="22" cy="42" r="3" fill="var(--accent)"/><circle cx="42" cy="42" r="3" fill="var(--accent)"/></svg></div>
-     <div class="game-body"><b>تاس شانس</b><small>بیا و شانست رو با تاس امتحان کن</small></div>
-     <span class="chev">‹</span>
+   <div class="games-grid">
+
+    <button class="game-banner" data-game="crash" data-color="gold" data-open-game="crash" aria-label="انفجار">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <radialGradient id="crSphere" cx="35%" cy="30%" r="75%">
+         <stop offset="0%" stop-color="#fff6d6"/>
+         <stop offset="35%" stop-color="#f0b52c"/>
+         <stop offset="75%" stop-color="#b06a10"/>
+         <stop offset="100%" stop-color="#4a2500"/>
+        </radialGradient>
+        <linearGradient id="crRing" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#f0b52c"/>
+         <stop offset="50%" stop-color="#ffe6a8"/>
+         <stop offset="100%" stop-color="#8a5a10"/>
+        </linearGradient>
+        <radialGradient id="crFire" cx="50%" cy="50%" r="55%">
+         <stop offset="0%" stop-color="#fff7c2"/>
+         <stop offset="40%" stop-color="#ffb636"/>
+         <stop offset="80%" stop-color="#ff5b1a"/>
+         <stop offset="100%" stop-color="rgba(255,60,0,0)"/>
+        </radialGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="url(#crRing)" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>
+       <circle cx="60" cy="60" r="44" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="2 6" opacity=".75"/>
+       <circle cx="34" cy="82" r="22" fill="url(#crFire)"/>
+       <circle cx="30" cy="86" r="12" fill="#ffd44a"/>
+       <circle cx="66" cy="58" r="28" fill="url(#crSphere)" stroke="#ffe6a8" stroke-width="1.2"/>
+       <ellipse cx="66" cy="58" rx="28" ry="10" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+       <ellipse cx="66" cy="58" rx="10" ry="28" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+       <path d="M44 48 Q66 34 88 48" stroke="rgba(255,255,255,.55)" stroke-width="1.4" fill="none"/>
+       <ellipse cx="56" cy="46" rx="9" ry="5" fill="#fff" opacity=".65"/>
+       <circle cx="20" cy="30" r="1.6" fill="#ffe6a8"/>
+       <circle cx="100" cy="24" r="1.4" fill="#a78bfa"/>
+       <circle cx="104" cy="90" r="1.8" fill="#f0b52c"/>
+       <circle cx="16" cy="60" r="1.2" fill="#fff"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">انفجار</div>
+      <div class="title-en">CRASH</div>
+      <div class="tagline">ضریب رو دنبال کن و قبل از انفجار برداشت کن</div>
+     </div>
+     <span class="badge">HOT 🔥</span>
+     <div class="corner-accent"></div>
     </button>
-    <button class="game" aria-label="پنجه گربه">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="42" r="11" fill="var(--accent2)"/><circle cx="16" cy="26" r="6" fill="var(--accent)"/><circle cx="28" cy="18" r="6" fill="var(--accent)"/><circle cx="40" cy="18" r="6" fill="var(--accent)"/><circle cx="52" cy="26" r="6" fill="var(--accent)"/></svg></div>
-     <div class="game-body"><b>پنجه گربه</b><small>پنجه بزن و شانست رو ببین</small></div>
-     <span class="chev">‹</span>
+
+    <button class="game-banner" data-game="dice" data-color="violet" data-open-game="dice" aria-label="تاس شانس">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <linearGradient id="diceG1" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#fff3c8"/>
+         <stop offset="50%" stop-color="#f0b52c"/>
+         <stop offset="100%" stop-color="#a86a10"/>
+        </linearGradient>
+        <linearGradient id="diceG2" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#c7b8ff"/>
+         <stop offset="50%" stop-color="#a78bfa"/>
+         <stop offset="100%" stop-color="#5b3fb8"/>
+        </linearGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="3 7" opacity=".8"/>
+       <g transform="translate(30 34)">
+        <rect x="0" y="0" width="52" height="52" rx="10" fill="url(#diceG1)" stroke="#fff3c8" stroke-width="1.2"/>
+        <rect x="4" y="4" width="44" height="44" rx="7" fill="none" stroke="rgba(255,255,255,.35)"/>
+        <circle cx="14" cy="14" r="4" fill="#3a1f00"/>
+        <circle cx="38" cy="14" r="4" fill="#3a1f00"/>
+        <circle cx="26" cy="26" r="4.4" fill="#a78bfa" stroke="#3a1f00" stroke-width="1"/>
+        <circle cx="14" cy="38" r="4" fill="#3a1f00"/>
+        <circle cx="38" cy="38" r="4" fill="#3a1f00"/>
+       </g>
+       <g transform="translate(68 56) rotate(18)">
+        <rect x="0" y="0" width="34" height="34" rx="7" fill="url(#diceG2)" stroke="#e2d8ff" stroke-width="1"/>
+        <circle cx="9" cy="9" r="2.6" fill="#1a0a4a"/>
+        <circle cx="25" cy="25" r="2.6" fill="#1a0a4a"/>
+        <circle cx="17" cy="17" r="2.8" fill="#fff3c8" stroke="#1a0a4a" stroke-width=".8"/>
+       </g>
+       <circle cx="22" cy="24" r="1.6" fill="#fff"/>
+       <circle cx="100" cy="34" r="1.8" fill="#f0b52c"/>
+       <circle cx="96" cy="94" r="1.4" fill="#a78bfa"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">تاس شانس</div>
+      <div class="title-en">LUCKY DICE</div>
+      <div class="tagline">تاس بریز و شانست رو امتحان کن</div>
+     </div>
+     <div class="corner-accent"></div>
     </button>
-    <button class="game" aria-label="کارت شانس">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><rect x="14" y="10" width="36" height="44" rx="6" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><path d="M32 20 L35 28 L43 28 L36 33 L39 41 L32 36 L25 41 L28 33 L21 28 L29 28 Z" fill="var(--accent)"/></svg></div>
-     <div class="game-body"><b>کارت شانس</b><small>یک کارت انتخاب کن</small></div>
-     <span class="chev">‹</span>
+
+    <button class="game-banner" data-game="paw" data-color="violet" data-open-game="paw" aria-label="پنجه گربه">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <radialGradient id="pawPad" cx="40%" cy="35%" r="70%">
+         <stop offset="0%" stop-color="#e2d8ff"/>
+         <stop offset="45%" stop-color="#a78bfa"/>
+         <stop offset="100%" stop-color="#4a2f9e"/>
+        </radialGradient>
+        <radialGradient id="pawToe" cx="40%" cy="35%" r="70%">
+         <stop offset="0%" stop-color="#fff3c8"/>
+         <stop offset="55%" stop-color="#f0b52c"/>
+         <stop offset="100%" stop-color="#8a5a10"/>
+        </radialGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="#f0b52c" stroke-width="1.2" stroke-dasharray="3 8" opacity=".65"/>
+       <circle cx="60" cy="60" r="44" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="1 6" opacity=".6"/>
+       <path d="M60 100 C 40 100 32 82 36 68 C 40 54 56 56 60 58 C 64 56 80 54 84 68 C 88 82 80 100 60 100 Z" fill="url(#pawPad)" stroke="#e2d8ff" stroke-width="1.2"/>
+       <ellipse cx="60" cy="76" rx="16" ry="10" fill="rgba(255,255,255,.28)"/>
+       <circle cx="34" cy="42" r="10" fill="url(#pawToe)" stroke="#fff3c8" stroke-width="1"/>
+       <circle cx="52" cy="28" r="11" fill="url(#pawToe)" stroke="#fff3c8" stroke-width="1"/>
+       <circle cx="72" cy="28" r="11" fill="url(#pawToe)" stroke="#fff3c8" stroke-width="1"/>
+       <circle cx="88" cy="42" r="10" fill="url(#pawToe)" stroke="#fff3c8" stroke-width="1"/>
+       <circle cx="31" cy="39" r="2.5" fill="#fff" opacity=".85"/>
+       <circle cx="49" cy="25" r="3" fill="#fff" opacity=".85"/>
+       <circle cx="69" cy="25" r="3" fill="#fff" opacity=".85"/>
+       <circle cx="85" cy="39" r="2.5" fill="#fff" opacity=".85"/>
+       <circle cx="20" cy="72" r="1.6" fill="#a78bfa"/>
+       <circle cx="102" cy="66" r="1.6" fill="#f0b52c"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">پنجه گربه</div>
+      <div class="title-en">CAT PAW</div>
+      <div class="tagline">پنجه بزن و شانست رو ببین</div>
+     </div>
+     <div class="corner-accent"></div>
     </button>
-    <button class="game" aria-label="جعبه هدیه">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="26" width="40" height="26" rx="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><rect x="16" y="20" width="32" height="8" rx="3" fill="var(--accent2)"/><line x1="32" y1="20" x2="32" y2="52" stroke="var(--accent)" stroke-width="2.5"/><path d="M32 20 Q22 8 18 16 Q22 22 32 20 Z" fill="var(--accent)"/><path d="M32 20 Q42 8 46 16 Q42 22 32 20 Z" fill="var(--accent)"/></svg></div>
-     <div class="game-body"><b>جعبه هدیه</b><small>جعبه‌ات رو باز کن</small></div>
-     <span class="chev">‹</span>
+
+    <button class="game-banner" data-game="card" data-color="violet" data-open-game="card" aria-label="کارت شانس">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <linearGradient id="cdFace" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#2a2358"/>
+         <stop offset="55%" stop-color="#1a1548"/>
+         <stop offset="100%" stop-color="#0d0a2a"/>
+        </linearGradient>
+        <linearGradient id="cdStar" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#fff3c8"/>
+         <stop offset="55%" stop-color="#f0b52c"/>
+         <stop offset="100%" stop-color="#a86a10"/>
+        </linearGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4 8" opacity=".65"/>
+       <g transform="translate(38 26) rotate(-14 24 34)">
+        <rect x="0" y="0" width="48" height="68" rx="8" fill="url(#cdFace)" stroke="#a78bfa" stroke-width="1.4"/>
+        <rect x="4" y="4" width="40" height="60" rx="5" fill="none" stroke="rgba(240,181,44,.5)"/>
+        <text x="24" y="40" text-anchor="middle" font-size="14" fill="#a78bfa" font-weight="900">?</text>
+       </g>
+       <g transform="translate(48 28) rotate(8 24 34)">
+        <rect x="0" y="0" width="48" height="68" rx="8" fill="url(#cdFace)" stroke="url(#cdStar)" stroke-width="1.6"/>
+        <rect x="4" y="4" width="40" height="60" rx="5" fill="none" stroke="rgba(240,181,44,.85)"/>
+        <path d="M24 20 L27.6 30 L38 30 L29.6 36 L32.8 46 L24 40 L15.2 46 L18.4 36 L10 30 L20.4 30 Z" fill="url(#cdStar)"/>
+        <circle cx="24" cy="34" r="4" fill="#fff" opacity=".55"/>
+       </g>
+       <circle cx="18" cy="30" r="1.6" fill="#f0b52c"/>
+       <circle cx="102" cy="28" r="1.6" fill="#a78bfa"/>
+       <circle cx="98" cy="92" r="1.8" fill="#fff"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">کارت شانس</div>
+      <div class="title-en">LUCKY CARD</div>
+      <div class="tagline">یک کارت انتخاب کن و شگفت‌زده شو</div>
+     </div>
+     <div class="corner-accent"></div>
     </button>
-    <button class="game" aria-label="توپ کاموا">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><path d="M14 30 Q32 20 50 30" stroke="var(--accent2)" stroke-width="2.2" fill="none"/><path d="M16 38 Q32 30 48 38" stroke="var(--accent)" stroke-width="2.2" fill="none"/><path d="M22 46 Q32 40 42 46" stroke="var(--accent2)" stroke-width="2.2" fill="none"/></svg></div>
-     <div class="game-body"><b>توپ کاموا</b><small>با توپ کاموا بازی کن</small></div>
-     <span class="chev">‹</span>
+
+    <button class="game-banner" data-game="gift" data-color="gold" data-open-game="gift" aria-label="جعبه هدیه">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <linearGradient id="giftBox" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#c7b8ff"/>
+         <stop offset="50%" stop-color="#a78bfa"/>
+         <stop offset="100%" stop-color="#5b3fb8"/>
+        </linearGradient>
+        <linearGradient id="giftRibbon" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0%" stop-color="#fff3c8"/>
+         <stop offset="50%" stop-color="#f0b52c"/>
+         <stop offset="100%" stop-color="#a86a10"/>
+        </linearGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="#f0b52c" stroke-width="1.2" stroke-dasharray="3 8" opacity=".65"/>
+       <rect x="28" y="52" width="64" height="46" rx="8" fill="url(#giftBox)" stroke="#e2d8ff" stroke-width="1.2"/>
+       <rect x="54" y="52" width="12" height="46" fill="url(#giftRibbon)"/>
+       <rect x="24" y="40" width="72" height="16" rx="5" fill="url(#giftBox)" stroke="#e2d8ff" stroke-width="1.2"/>
+       <rect x="54" y="40" width="12" height="16" fill="url(#giftRibbon)"/>
+       <path d="M60 40 C 44 40 36 26 48 22 C 56 20 60 30 60 40 Z" fill="url(#giftRibbon)"/>
+       <path d="M60 40 C 76 40 84 26 72 22 C 64 20 60 30 60 40 Z" fill="url(#giftRibbon)"/>
+       <circle cx="60" cy="40" r="5" fill="#fff3c8" stroke="#a86a10" stroke-width="1.2"/>
+       <circle cx="40" cy="34" r="2" fill="#fff"/>
+       <circle cx="84" cy="60" r="2" fill="#f0b52c"/>
+       <circle cx="30" cy="80" r="1.8" fill="#a78bfa"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">جعبه هدیه</div>
+      <div class="title-en">GIFT BOX</div>
+      <div class="tagline">جعبه‌ات رو باز کن و جایزه‌ات رو بگیر</div>
+     </div>
+     <div class="corner-accent"></div>
     </button>
-    <button class="game" aria-label="چرخ رولت">
-     <div class="game-icon"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/><path d="M32 32 L32 12 A20 20 0 0 1 49.3 22 Z" fill="var(--accent2)"/><path d="M32 32 L49.3 42 A20 20 0 0 1 32 52 Z" fill="var(--accent)"/><path d="M32 32 L14.7 42 A20 20 0 0 1 14.7 22 Z" fill="#4f8fc9"/><circle cx="32" cy="32" r="3.5" fill="var(--ink)"/></svg></div>
-     <div class="game-body"><b>چرخ رولت</b><small>چرخ رو بچرخون</small></div>
-     <span class="chev">‹</span>
+
+    <button class="game-banner" data-game="yarn" data-color="pink" data-open-game="yarn" aria-label="توپ کاموا">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <radialGradient id="yBall" cx="38%" cy="32%" r="72%">
+         <stop offset="0%" stop-color="#ffe6f2"/>
+         <stop offset="40%" stop-color="#ef8fb6"/>
+         <stop offset="80%" stop-color="#a78bfa"/>
+         <stop offset="100%" stop-color="#4a2f9e"/>
+        </radialGradient>
+       </defs>
+       <circle cx="60" cy="60" r="52" stroke="#ef8fb6" stroke-width="1.2" stroke-dasharray="2 7" opacity=".7"/>
+       <circle cx="60" cy="60" r="32" fill="url(#yBall)" stroke="#ffe6f2" stroke-width="1.2"/>
+       <path d="M32 52 Q60 30 88 52" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+       <path d="M30 66 Q60 46 90 66" stroke="#a78bfa" stroke-width="2" fill="none" opacity=".85"/>
+       <path d="M34 78 Q60 62 86 78" stroke="#fff3c8" stroke-width="2" fill="none" opacity=".8"/>
+       <path d="M40 88 Q60 78 80 88" stroke="#fff" stroke-width="1.8" fill="none" opacity=".65"/>
+       <path d="M44 44 Q60 26 76 44" stroke="#a78bfa" stroke-width="1.8" fill="none" opacity=".65"/>
+       <ellipse cx="50" cy="48" rx="9" ry="5" fill="#fff" opacity=".55"/>
+       <path d="M88 78 Q104 84 98 100 Q94 108 84 106" stroke="#ef8fb6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+       <circle cx="22" cy="30" r="1.6" fill="#fff"/>
+       <circle cx="100" cy="30" r="1.6" fill="#f0b52c"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">توپ کاموا</div>
+      <div class="title-en">YARN BALL</div>
+      <div class="tagline">با توپ کاموا بازی کن و امتیاز بگیر</div>
+     </div>
+     <div class="corner-accent"></div>
     </button>
+
+    <button class="game-banner" data-game="wheel" data-color="gold" data-open-game="wheel" aria-label="چرخ رولت">
+     <div class="bg"></div>
+     <div class="dust"></div>
+     <div class="glow-ring"></div>
+     <div class="art">
+      <svg viewBox="0 0 120 120" fill="none">
+       <defs>
+        <radialGradient id="whHub" cx="40%" cy="35%" r="70%">
+         <stop offset="0%" stop-color="#fff3c8"/>
+         <stop offset="55%" stop-color="#f0b52c"/>
+         <stop offset="100%" stop-color="#8a5a10"/>
+        </radialGradient>
+       </defs>
+       <circle cx="60" cy="60" r="38" fill="#1a1548" stroke="#f0b52c" stroke-width="2.5"/>
+       <path d="M60 60 L60 22 A38 38 0 0 1 87 33 Z" fill="#a78bfa"/>
+       <path d="M60 60 L87 33 A38 38 0 0 1 98 60 Z" fill="#f0b52c"/>
+       <path d="M60 60 L98 60 A38 38 0 0 1 87 87 Z" fill="#4f8fc9"/>
+       <path d="M60 60 L87 87 A38 38 0 0 1 60 98 Z" fill="#ef8fb6"/>
+       <path d="M60 60 L60 98 A38 38 0 0 1 33 87 Z" fill="#a78bfa"/>
+       <path d="M60 60 L33 87 A38 38 0 0 1 22 60 Z" fill="#f0b52c"/>
+       <path d="M60 60 L22 60 A38 38 0 0 1 33 33 Z" fill="#4f8fc9"/>
+       <path d="M60 60 L33 33 A38 38 0 0 1 60 22 Z" fill="#ef8fb6"/>
+       <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+       <circle cx="60" cy="60" r="10" fill="url(#whHub)" stroke="#fff3c8" stroke-width="1.4"/>
+       <circle cx="60" cy="60" r="3" fill="#3a1f00"/>
+       <path d="M60 14 L64 26 L56 26 Z" fill="#fff3c8" stroke="#a86a10" stroke-width="1"/>
+       <circle cx="20" cy="24" r="1.6" fill="#f0b52c"/>
+       <circle cx="102" cy="90" r="1.6" fill="#a78bfa"/>
+      </svg>
+     </div>
+     <div class="text">
+      <div class="title-fa">چرخ رولت</div>
+      <div class="title-en">LUCKY WHEEL</div>
+      <div class="tagline">چرخ رو بچرخون و شانست رو امتحان کن</div>
+     </div>
+     <div class="corner-accent"></div>
+    </button>
+
    </div>
    <p class="notice">بازی‌ها در این پیش‌نمایش نمایشی هستند.</p>
   </section>
@@ -671,7 +754,6 @@ let sliderPercent = 1;
 let sliderAmount = MIN_WITHDRAW;
 let manualEdit = false;
 
-/* پله‌ی حرکت داینامیک بر اساس موجودی */
 function getStep(){
  const b = currentBalance || 0;
  if(b <= 10_000_000) return 500_000;
@@ -680,7 +762,6 @@ function getStep(){
  return 10_000_000;
 }
 
-/* محاسبه‌ی مبلغ از روی درصد اسلایدر، با پله‌ی داینامیک */
 function computeAmount(percent){
  const b = currentBalance || 0;
  if(b < MIN_WITHDRAW) return 0;
@@ -781,7 +862,6 @@ sliderTrack.addEventListener('pointercancel', endDrag);
 sliderTrack.addEventListener('lostpointercapture', endDrag);
 sliderTrack.addEventListener('touchstart', (e)=> e.preventDefault(), {passive:false});
 
-/* ورودی دستی */
 amountInput.addEventListener('input', ()=>{
  let raw = amountInput.value.replace(/[^\d]/g, "");
  amountInput.value = raw;
@@ -876,6 +956,13 @@ withdrawConfirm.addEventListener('click', async ()=>{
    withdrawMsg.textContent = "❌ خطا در ارتباط با سرور";
    withdrawConfirm.disabled = false;
  }
+});
+
+document.querySelectorAll('.game-banner').forEach(btn=>{
+ btn.addEventListener('click', ()=>{
+   const game = btn.getAttribute('data-open-game');
+   console.log("Open game:", game);
+ });
 });
 
 async function init(){
