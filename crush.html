@@ -25,7 +25,6 @@ html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s,color .3s}
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px}
 
-/* ---------- LOADING ---------- */
 #loadingScreen{position:fixed;inset:0;background:var(--panel);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 #loadingScreen.hide{display:none}
 .load-logo{width:88px;height:88px;margin-bottom:20px;filter:drop-shadow(0 6px 18px rgba(240,181,44,.4))}
@@ -35,7 +34,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width .3s ease}
 .load-pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:700}
 
-/* ---------- ENTRY ---------- */
 #entryScreen{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #entryScreen.show{display:flex}
 .entry-card{width:min(100%,360px);background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:28px 22px;box-shadow:var(--shadow)}
@@ -53,7 +51,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .entry-msg{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;font-weight:700}
 .entry-back{margin-top:16px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
 
-/* ---------- GAME ---------- */
 #gameScreen{display:none}
 #gameScreen.show{display:block}
 
@@ -64,18 +61,17 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .game-topbar .bal small{font-size:10px;color:var(--muted)}
 .game-topbar .bal strong{font-size:14px;color:var(--accent);direction:ltr}
 
-/* Chart */
-.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;background:radial-gradient(circle at 30% 20%, rgba(167,139,250,.18), transparent 60%),var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
+.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;background:radial-gradient(circle at 30% 20%, rgba(167,139,250,.18), transparent 60%),var(--panel);border-bottom:1px solid var(--line);overflow:hidden;transition:background .2s}
+.chart-wrap.crashed{background:radial-gradient(circle at 60% 40%, rgba(255,92,108,.4), transparent 65%),var(--panel)}
 #crashCanvas{width:100%;height:100%;display:block}
 .multiplier-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
-.multiplier{font-size:clamp(34px,9vw,54px);font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6),0 0 30px rgba(240,181,44,.5);direction:ltr;letter-spacing:1px;font-family:Tahoma,Arial,sans-serif}
+.multiplier{font-size:clamp(34px,9vw,54px);font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6),0 0 30px rgba(240,181,44,.5);direction:ltr;letter-spacing:1px;font-family:Tahoma,Arial,sans-serif;transition:color .15s}
 .multiplier.cashed{color:var(--green);text-shadow:0 4px 20px rgba(94,211,154,.6)}
-.multiplier.crashed{color:var(--red);text-shadow:0 4px 20px rgba(255,92,108,.6)}
+.multiplier.crashed{color:var(--red);text-shadow:0 4px 20px rgba(255,92,108,.8)}
 .status-line{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
 .countdown{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;padding:6px 14px;border-radius:12px;backdrop-filter:blur(6px);direction:ltr;z-index:3}
 .countdown.hide{display:none}
 
-/* Bet section */
 .bet-section{padding:16px 14px 8px}
 .bet-label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .bet-label .max{font-size:11px;color:var(--accent);cursor:pointer;font-weight:800}
@@ -88,7 +84,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .amount-input-row input:focus{border-color:var(--accent)}
 .amount-input-row input:disabled{opacity:.5}
 .amount-input-row .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
-.bet-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:12px;transition:transform .1s}
+.bet-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:12px;transition:transform .1s,background .2s}
 .bet-btn:active:not(:disabled){transform:scale(.97)}
 .bet-btn.place{background:linear-gradient(100deg,var(--green),#6ee7a7);color:#052a17;box-shadow:0 8px 20px rgba(94,211,154,.35)}
 .bet-btn.cancel{background:var(--card2);color:var(--ink);border:1.5px solid var(--line2)}
@@ -98,7 +94,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
 
-/* Tabs (vertical stack) */
 .tabs-section{padding:16px 14px 12px;border-top:1px solid var(--line);margin-top:10px}
 .tabs-head{display:flex;gap:8px;margin-bottom:12px}
 .tab-btn{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
@@ -113,10 +108,8 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .rtable td.hi{color:var(--green)}
 .rtable td.lo{color:var(--red)}
 .rtable td.me{color:var(--accent2)}
-.rtable td.lost{color:var(--red);opacity:.85}
+.rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
 .rtable .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;direction:rtl}
-.rtable tr.flash{animation:flash 1s ease}
-@keyframes flash{from{background:rgba(94,211,154,.22)}to{background:transparent}}
 
 @media (max-width:380px){
   .rtable{font-size:11px}
@@ -127,7 +120,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 </head>
 <body>
 
-<!-- ============ LOADING ============ -->
 <div id="loadingScreen">
   <svg class="load-logo" viewBox="0 0 120 120" fill="none">
     <defs>
@@ -148,7 +140,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
   <div class="load-pct" id="loadPct">۰٪</div>
 </div>
 
-<!-- ============ ENTRY ============ -->
 <div id="entryScreen">
   <div class="entry-card">
     <div class="entry-icon">
@@ -170,7 +161,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
   </div>
 </div>
 
-<!-- ============ GAME ============ -->
 <div id="gameScreen" class="app">
   <div class="game-topbar">
     <button class="back" id="backBtn" aria-label="بازگشت">
@@ -182,7 +172,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
     </div>
   </div>
 
-  <div class="chart-wrap">
+  <div class="chart-wrap" id="chartWrap">
     <canvas id="crashCanvas"></canvas>
     <div class="multiplier-overlay">
       <div class="multiplier" id="multiplierText">1.00x</div>
@@ -251,17 +241,11 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 </div>
 
 <script>
-/* ============================================================
-   CONFIG
-   ============================================================ */
 const API = "https://botmewrush-production.up.railway.app";
 const WS_URL = "wss://botmewrush-production.up.railway.app/ws/crash";
 const ENTRY_MIN = 100_000;
 const MIN_BET = 1_000;
 
-/* ============================================================
-   HELPERS
-   ============================================================ */
 function getUserId(){
   const tg = window.Telegram?.WebApp;
   if(tg?.initDataUnsafe?.user?.id) return String(tg.initDataUnsafe.user.id);
@@ -276,42 +260,32 @@ function getUserName(){
 }
 function toFa(s){ return String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]); }
 function fmtNum(n){ return toFa(Number(n).toLocaleString('en-US')); }
-
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
 async function apiGet(path){
   const r = await fetch(`${API}${path}`);
   return r.json();
 }
-async function apiPost(path, body){
-  const r = await fetch(`${API}${path}`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify(body)
-  });
-  return r.json();
-}
 
-/* ============================================================
-   STATE
-   ============================================================ */
 let currentBalance = 0;
-let myBet = null;         // { amount, cashedAt } when user has active bet
-let roundPhase = "idle";  // idle | betting | running | crashed
+let myBet = null;
+let roundPhase = "idle";
 let currentMultiplier = 1.0;
 let crashPoint = 0;
 let countdownLeft = 0;
-let historyList = [];     // [{crash, myMult, myBet, myProfit, myWon}]
-let playersMap = new Map(); // { userId: { name, bet, cashedAt, cashed } }
+let historyList = [];
+let playersMap = new Map();
 let ws = null;
 let wsRetryTimer = null;
-let chartAnim = null;
-let multiplierAnimStart = 0;
-let multiplierAnimFrom = 1.0;
-let multiplierAnimTo = 1.0;
-let multiplierAnimDur = 0;
 let canvas, ctx;
+let rafId = null;
+let lastFrameTime = 0;
+let displayMultiplier = 1.0;
+let targetMultiplier = 1.0;
 
-/* ============================================================
-   LOADING → ENTRY → GAME FLOW
-   ============================================================ */
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
 const gameScreen = document.getElementById('gameScreen');
@@ -368,16 +342,14 @@ enterBtn.addEventListener('click', ()=>{
 
 document.getElementById('backBtn').addEventListener('click', ()=>{
   if(ws){ try{ws.close();}catch(_){} ws = null; }
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
   gameScreen.classList.remove('show');
   entryScreen.classList.add('show');
   refreshEntryBalance();
 });
 
-/* ============================================================
-   GAME INIT
-   ============================================================ */
 function initGame(){
-  if(canvas) return; // already initialized
+  if(canvas) return;
   canvas = document.getElementById('crashCanvas');
   ctx = canvas.getContext('2d');
   resizeCanvas();
@@ -388,6 +360,7 @@ function initGame(){
   initTabs();
   drawChart(1.0, 'idle');
   connectWS();
+  startRenderLoop();
 }
 
 function resizeCanvas(){
@@ -397,7 +370,7 @@ function resizeCanvas(){
   canvas.width = rect.width * dpr;
   canvas.height = rect.height * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawChart(currentMultiplier, roundPhase);
+  drawChart(displayMultiplier, roundPhase);
 }
 
 function updateBalanceUI(){
@@ -405,20 +378,39 @@ function updateBalanceUI(){
   if(el) el.textContent = fmtNum(currentBalance) + ' 🪙';
 }
 
-/* ============================================================
-   WEBSOCKET
-   ============================================================ */
+function startRenderLoop(){
+  if(rafId) return;
+  function loop(ts){
+    rafId = requestAnimationFrame(loop);
+    const now = ts / 1000;
+    if(roundPhase === 'running'){
+      const dt = Math.min(0.1, now - (lastFrameTime || now));
+      lastFrameTime = now;
+      const diff = targetMultiplier - displayMultiplier;
+      if(Math.abs(diff) > 0.0005){
+        displayMultiplier += diff * Math.min(1, dt * 14);
+      }
+      if(displayMultiplier < 1.0) displayMultiplier = 1.0;
+      currentMultiplier = displayMultiplier;
+      renderMultiplier();
+      renderBetButton();
+      drawChart(displayMultiplier, 'running');
+    } else {
+      lastFrameTime = now;
+    }
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
 function connectWS(){
   if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   try{
     ws = new WebSocket(WS_URL);
   }catch(e){
-    console.warn("ws connect error", e);
     scheduleWSReconnect();
     return;
   }
   ws.onopen = ()=>{
-    console.log("[ws] connected");
     ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
   };
   ws.onmessage = (ev)=>{
@@ -427,11 +419,10 @@ function connectWS(){
     handleWSMessage(msg);
   };
   ws.onclose = ()=>{
-    console.log("[ws] closed");
     ws = null;
     scheduleWSReconnect();
   };
-  ws.onerror = (e)=>{ console.warn("[ws] error", e); };
+  ws.onerror = ()=>{};
 }
 
 function scheduleWSReconnect(){
@@ -442,16 +433,16 @@ function scheduleWSReconnect(){
   }, 2000);
 }
 
-/* ============================================================
-   WS MESSAGE HANDLERS
-   ============================================================ */
 function handleWSMessage(msg){
   switch(msg.type){
 
     case "state":
-      // full sync when (re)connecting
       if(msg.phase) applyPhase(msg.phase);
-      if(typeof msg.multiplier === 'number') currentMultiplier = msg.multiplier;
+      if(typeof msg.multiplier === 'number'){
+        currentMultiplier = msg.multiplier;
+        displayMultiplier = msg.multiplier;
+        targetMultiplier = msg.multiplier;
+      }
       if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
@@ -465,28 +456,28 @@ function handleWSMessage(msg){
       applyPhase(msg.phase);
       if(msg.countdown != null) countdownLeft = msg.countdown;
       if(msg.phase === "betting"){
-        // new round: reset per-round state
         playersMap.clear();
         myBet = null;
         currentMultiplier = 1.0;
+        displayMultiplier = 1.0;
+        targetMultiplier = 1.0;
         crashPoint = 0;
+        document.getElementById('chartWrap').classList.remove('crashed');
         renderPlayers();
         renderBetButton();
       }
       if(msg.phase === "crashed"){
         crashPoint = msg.crashPoint || crashPoint;
-        finalizeRoundOnCrash();
       }
       renderState();
       break;
 
     case "tick":
-      // multiplier tick
-      currentMultiplier = msg.multiplier;
-      roundPhase = "running";
-      renderMultiplier();
-      drawChart(currentMultiplier, 'running');
-      renderBetButton();
+      targetMultiplier = msg.multiplier;
+      if(roundPhase !== 'running'){
+        roundPhase = "running";
+        renderBetButton();
+      }
       break;
 
     case "countdown":
@@ -495,24 +486,41 @@ function handleWSMessage(msg){
       break;
 
     case "player_bet":
-      upsertPlayer(msg.player);
-      renderPlayers();
+      if(msg.player){
+        if(msg.player.bet === 0){
+          playersMap.delete(String(msg.player.user_id));
+        } else {
+          upsertPlayer(msg.player);
+        }
+        renderPlayers();
+      }
       break;
 
     case "player_cashout":
-      upsertPlayer({ ...msg.player, cashedAt: msg.cashoutAt, cashed: true });
+      if(msg.player) upsertPlayer({ ...msg.player, cashed: true, cashedAt: msg.cashoutAt });
       renderPlayers();
       if(msg.user_id === getUserId()){
-        // my cashout
+        if(myBet) myBet.cashedAt = msg.cashoutAt;
         if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
         else refreshBalanceOnly();
+        renderBetButton();
       }
       break;
 
     case "crashed":
       crashPoint = msg.crashPoint;
+      roundPhase = "crashed";
+      displayMultiplier = crashPoint;
+      currentMultiplier = crashPoint;
+      targetMultiplier = crashPoint;
+      document.getElementById('chartWrap').classList.add('crashed');
       finalizeRoundOnCrash();
       renderState();
+      setTimeout(()=>{
+        if(roundPhase === 'crashed'){
+          document.getElementById('chartWrap').classList.remove('crashed');
+        }
+      }, 1800);
       break;
 
     case "balance":
@@ -532,28 +540,21 @@ function handleWSMessage(msg){
 
 function applyPhase(p){
   roundPhase = p;
-  if(p === "idle"){
-    document.getElementById('statusLine').textContent = "در انتظار شروع راند";
-  } else if(p === "betting"){
-    document.getElementById('statusLine').textContent = "زمان شرط‌بندی";
-  } else if(p === "running"){
-    document.getElementById('statusLine').textContent = "موشک در حال پرواز…";
-  } else if(p === "crashed"){
-    document.getElementById('statusLine').textContent = "انفجار!";
-  }
+  const sl = document.getElementById('statusLine');
+  if(p === "idle") sl.textContent = "در انتظار شروع راند";
+  else if(p === "betting") sl.textContent = "زمان شرط‌بندی";
+  else if(p === "running") sl.textContent = "موشک در حال پرواز…";
+  else if(p === "crashed") sl.textContent = "انفجار!";
   renderBetButton();
 }
 
 function renderState(){
   renderMultiplier();
   renderCountdown();
-  drawChart(currentMultiplier, roundPhase);
+  drawChart(displayMultiplier, roundPhase);
   renderBetButton();
 }
 
-/* ============================================================
-   PLAYERS / HISTORY SYNC
-   ============================================================ */
 function syncPlayers(list){
   playersMap.clear();
   list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
@@ -564,23 +565,20 @@ function upsertPlayer(p){
   playersMap.set(String(p.user_id), { ...p });
 }
 function finalizeRoundOnCrash(){
-  // mark non-cashed players as lost (renderPlayers handles via phase)
   renderPlayers();
-  // add to history (server should also send history but we update locally for snappy UI)
-  const item = {
-    crash: crashPoint,
-    myMult: myBet?.cashedAt || null,
-    myBet: myBet?.amount || null,
-    myProfit: myBet?.cashedAt ? Math.round(myBet.amount * myBet.cashedAt - myBet.amount) : null,
-    myWon: !!myBet?.cashedAt,
-    ts: Math.floor(Date.now()/1000)
-  };
   if(myBet){
+    const item = {
+      crash: crashPoint,
+      myMult: myBet.cashedAt || null,
+      myBet: myBet.amount || null,
+      myProfit: myBet.cashedAt ? Math.round(myBet.amount * myBet.cashedAt - myBet.amount) : null,
+      myWon: !!myBet.cashedAt,
+      ts: Math.floor(Date.now()/1000)
+    };
     historyList.unshift(item);
     if(historyList.length > 20) historyList.length = 20;
     renderHistory();
   }
-  // if I lost (had bet but not cashed), clear bet after crash
   if(myBet && !myBet.cashedAt){
     myBet = null;
     refreshBalanceOnly();
@@ -588,19 +586,16 @@ function finalizeRoundOnCrash(){
 }
 function syncHistory(list){
   historyList = (list || []).slice(0, 20).map(h => ({
-    crash: h.crash ?? h.crash_point ?? 1.0,
-    myMult: h.my_mult ?? h.myMult ?? null,
-    myBet: h.my_bet ?? h.myBet ?? null,
-    myProfit: h.my_profit ?? h.myProfit ?? null,
-    myWon: h.my_won ?? h.myWon ?? false,
-    ts: h.ts ?? h.time ?? 0
+    crash: h.crash ?? 1.0,
+    myMult: h.my_mult ?? null,
+    myBet: h.my_bet ?? null,
+    myProfit: h.my_profit ?? null,
+    myWon: h.my_won ?? false,
+    ts: h.ts ?? 0
   }));
   renderHistory();
 }
 
-/* ============================================================
-   RENDER: multiplier / countdown / bet button
-   ============================================================ */
 function renderMultiplier(){
   const el = document.getElementById('multiplierText');
   el.classList.remove('cashed','crashed');
@@ -609,9 +604,9 @@ function renderMultiplier(){
     el.textContent = crashPoint.toFixed(2) + 'x';
   } else if(myBet?.cashedAt){
     el.classList.add('cashed');
-    el.textContent = currentMultiplier.toFixed(2) + 'x';
+    el.textContent = displayMultiplier.toFixed(2) + 'x';
   } else {
-    el.textContent = currentMultiplier.toFixed(2) + 'x';
+    el.textContent = displayMultiplier.toFixed(2) + 'x';
   }
 }
 
@@ -636,17 +631,15 @@ function renderBetButton(){
   btn.classList.remove('place','cancel','cashout');
 
   if(myBet && roundPhase === 'running'){
-    // active bet, running → cashout button
     btn.classList.add('cashout');
     btn.disabled = false;
-    btn.textContent = `برداشت (${currentMultiplier.toFixed(2)}x)`;
+    btn.textContent = `برداشت (${displayMultiplier.toFixed(2)}x)`;
     input.disabled = true;
     slider.style.pointerEvents = 'none';
     slider.style.opacity = '.5';
     return;
   }
   if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
-    // bet placed, waiting for round → cancel
     btn.classList.add('cancel');
     btn.disabled = false;
     btn.textContent = 'لغو شرط';
@@ -656,7 +649,6 @@ function renderBetButton(){
     return;
   }
   if(myBet && roundPhase === 'crashed'){
-    // just crashed with my bet (won or lost handled in finalize)
     btn.classList.add('place');
     btn.disabled = true;
     btn.textContent = 'در انتظار راند بعد';
@@ -665,8 +657,7 @@ function renderBetButton(){
     slider.style.opacity = '.5';
     return;
   }
-  // no bet
-  if(roundPhase === 'running' || roundPhase === 'crashed'){
+  if(!myBet && (roundPhase === 'running' || roundPhase === 'crashed')){
     btn.classList.add('place');
     btn.disabled = true;
     btn.textContent = roundPhase === 'running' ? 'راند در جریانه' : 'در انتظار راند بعد';
@@ -675,18 +666,14 @@ function renderBetButton(){
     slider.style.opacity = '.5';
     return;
   }
-  // idle or betting → can place
   btn.classList.add('place');
   btn.disabled = false;
-  btn.textContent = roundPhase === 'betting' ? 'ثبت شرط' : 'ثبت شرط (منتظر راند)';
+  btn.textContent = 'ثبت شرط';
   input.disabled = false;
   slider.style.pointerEvents = 'auto';
   slider.style.opacity = '1';
 }
 
-/* ============================================================
-   RENDER: players table
-   ============================================================ */
 function renderPlayers(){
   const tbody = document.getElementById('playersBody');
   const arr = Array.from(playersMap.values());
@@ -694,7 +681,6 @@ function renderPlayers(){
     tbody.innerHTML = '<tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr>';
     return;
   }
-  // sort: cashed players first (by cashout desc), then non-cashed
   arr.sort((a,b)=>{
     if(!!a.cashed !== !!b.cashed) return a.cashed ? -1 : 1;
     if(a.cashed && b.cashed) return (b.cashedAt||0) - (a.cashedAt||0);
@@ -713,19 +699,17 @@ function renderPlayers(){
       </tr>`;
     } else {
       const lost = (roundPhase === 'crashed');
+      const cls = lost ? 'lost' : '';
       return `<tr>
-        <td class="${nameCls} ${lost?'lost':''}">${escapeHtml(p.name||'Player')}</td>
-        <td class="${lost?'lost':''}">-</td>
-        <td class="${lost?'lost':''}">${fmtNum(p.bet||0)}</td>
-        <td class="${lost?'lost':''}">-</td>
+        <td class="${nameCls} ${cls}">${escapeHtml(p.name||'Player')}</td>
+        <td class="${cls}">-</td>
+        <td class="${cls}">${fmtNum(p.bet||0)}</td>
+        <td class="${cls}">-</td>
       </tr>`;
     }
   }).join('');
 }
 
-/* ============================================================
-   RENDER: history table (last 20)
-   ============================================================ */
 function renderHistory(){
   const tbody = document.getElementById('historyBody');
   if(!historyList.length){
@@ -748,15 +732,6 @@ function renderHistory(){
   }).join('');
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-/* ============================================================
-   BET CONTROLS (slider + input + button)
-   ============================================================ */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -767,13 +742,11 @@ function initBetControls(){
   const maxBtn = document.getElementById('maxBetBtn');
   const btn = document.getElementById('betBtn');
 
-  // clamp & init
   sliderAmount = Math.max(MIN_BET, Math.min(10000, currentBalance || MIN_BET));
   sliderPercent = amountToPercent(sliderAmount);
   input.value = String(sliderAmount);
   updateSliderUI();
 
-  // slider drag
   let activeId = null;
   function setFromClientX(clientX){
     manualEdit = false;
@@ -874,13 +847,9 @@ function updateSliderUI(fromInput=false){
   }
 }
 
-/* ============================================================
-   BET BUTTON CLICK
-   ============================================================ */
 async function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
-  // CASHOUT
   if(myBet && roundPhase === 'running'){
     btn.disabled = true;
     try{
@@ -897,7 +866,6 @@ async function onBetButtonClick(){
     return;
   }
 
-  // CANCEL
   if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.disabled = true;
     try{
@@ -917,7 +885,6 @@ async function onBetButtonClick(){
     return;
   }
 
-  // PLACE BET
   if(!myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
     if(!amount || amount < MIN_BET){
@@ -937,6 +904,8 @@ async function onBetButtonClick(){
           name: getUserName(),
           amount
         }));
+        myBet = { amount, cashedAt: null };
+        renderBetButton();
       } else {
         showBetMsg("اتصال قطع است", "err");
         btn.disabled = false;
@@ -969,9 +938,6 @@ async function refreshBalanceOnly(){
   }catch(_){}
 }
 
-/* ============================================================
-   TABS
-   ============================================================ */
 function initTabs(){
   document.querySelectorAll('.tab-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
@@ -983,16 +949,12 @@ function initTabs(){
   });
 }
 
-/* ============================================================
-   CANVAS CHART
-   ============================================================ */
 function drawChart(multiplier, phase){
   if(!ctx || !canvas) return;
   const W = canvas.width / (window.devicePixelRatio || 1);
   const H = canvas.height / (window.devicePixelRatio || 1);
   ctx.clearRect(0, 0, W, H);
 
-  // background grid
   ctx.strokeStyle = 'rgba(167,139,250,.10)';
   ctx.lineWidth = 1;
   for(let i = 1; i < 5; i++){
@@ -1004,19 +966,13 @@ function drawChart(multiplier, phase){
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
   }
 
-  if(phase === 'idle' && multiplier <= 1.01){
-    // draw waiting text is handled by overlay
-    return;
-  }
+  if(phase === 'idle' && multiplier <= 1.01) return;
 
-  // compute curve: start bottom-left, curve up to top-right
-  // map multiplier (1..maxMult) to x (0..W), and height
   const maxMult = Math.max(2, multiplier * 1.15);
   const padL = 20, padR = 20, padB = 24, padT = 30;
 
-  // points: from t=0..1, multiplier = 1 + (maxMult-1) * t^1.6
   const points = [];
-  const N = 60;
+  const N = 80;
   for(let i = 0; i <= N; i++){
     const t = i / N;
     const m = 1 + (maxMult - 1) * Math.pow(t, 1.6);
@@ -1028,10 +984,10 @@ function drawChart(multiplier, phase){
 
   if(points.length < 2) return;
 
-  // gradient fill under curve
+  const crashed = (phase === 'crashed');
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  if(phase === 'crashed'){
-    grad.addColorStop(0, 'rgba(255,92,108,.35)');
+  if(crashed){
+    grad.addColorStop(0, 'rgba(255,92,108,.5)');
     grad.addColorStop(1, 'rgba(255,92,108,0)');
   } else {
     grad.addColorStop(0, 'rgba(240,181,44,.35)');
@@ -1046,33 +1002,28 @@ function drawChart(multiplier, phase){
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // curve line
   ctx.beginPath();
   points.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
-  ctx.strokeStyle = phase === 'crashed' ? '#ff5c6c' : '#f0b52c';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = crashed ? '#ff5c6c' : '#f0b52c';
+  ctx.lineWidth = crashed ? 4 : 3;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowColor = phase === 'crashed' ? 'rgba(255,92,108,.8)' : 'rgba(240,181,44,.8)';
-  ctx.shadowBlur = 12;
+  ctx.shadowColor = crashed ? 'rgba(255,92,108,1)' : 'rgba(240,181,44,.8)';
+  ctx.shadowBlur = crashed ? 22 : 12;
   ctx.stroke();
   ctx.shadowBlur = 0;
 
-  // rocket at last point
   const last = points[points.length-1];
-  drawRocket(last[0], last[1], phase);
-
-  // crash explosion
-  if(phase === 'crashed'){
+  if(crashed){
     drawExplosion(last[0], last[1]);
+  } else {
+    drawRocket(last[0], last[1]);
   }
 }
 
-function drawRocket(x, y, phase){
-  if(phase === 'crashed') return;
+function drawRocket(x, y){
   ctx.save();
   ctx.translate(x, y);
-  // rocket body (simple triangle + circle)
   ctx.fillStyle = '#f0b52c';
   ctx.beginPath();
   ctx.moveTo(0, -8);
@@ -1080,7 +1031,6 @@ function drawRocket(x, y, phase){
   ctx.lineTo(5, 6);
   ctx.closePath();
   ctx.fill();
-  // flame
   ctx.fillStyle = 'rgba(255,92,108,.85)';
   ctx.beginPath();
   ctx.moveTo(-3, 6);
@@ -1088,7 +1038,6 @@ function drawRocket(x, y, phase){
   ctx.lineTo(3, 6);
   ctx.closePath();
   ctx.fill();
-  // window
   ctx.fillStyle = '#fff';
   ctx.beginPath();
   ctx.arc(0, 0, 2, 0, Math.PI*2);
@@ -1098,10 +1047,11 @@ function drawRocket(x, y, phase){
 
 function drawExplosion(x, y){
   ctx.save();
-  const r = 22;
+  const r = 34;
   const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-  grad.addColorStop(0, 'rgba(255,240,150,.95)');
-  grad.addColorStop(0.4, 'rgba(255,120,80,.8)');
+  grad.addColorStop(0, 'rgba(255,250,200,1)');
+  grad.addColorStop(0.35, 'rgba(255,140,60,.9)');
+  grad.addColorStop(0.7, 'rgba(255,60,0,.5)');
   grad.addColorStop(1, 'rgba(255,60,0,0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
@@ -1110,9 +1060,6 @@ function drawExplosion(x, y){
   ctx.restore();
 }
 
-/* ============================================================
-   BOOT
-   ============================================================ */
 startLoading();
 </script>
 </body>
