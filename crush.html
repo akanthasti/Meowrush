@@ -103,7 +103,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
 
-/* ===== AUTO-CASHOUT PANEL ===== */
 .auto-panel{
   margin-top:14px;
   background:var(--card);
@@ -291,7 +290,6 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
     <button class="bet-btn place" id="betBtn">ثبت شرط</button>
     <div class="bet-msg" id="betMsg"></div>
 
-    <!-- ===== AUTO CASHOUT ===== -->
     <div class="auto-panel" id="autoPanel">
       <div class="auto-head">
         <div>
@@ -455,11 +453,14 @@ let targetMultiplier = 1.0;
 let cashoutInFlight = false;
 
 /* ===== AUTO CASHOUT STATE ===== */
-let autoCashout = loadAutoValue();   // مقدار فعلی (1.01..100)
-let autoInputFocused = false;        // جلوگیری از overwrite حین تایپ
-let autoTriggered = false;           // برای این راند خودکار برداشت شده؟
+let autoCashout = loadAutoValue();
+let autoInputFocused = false;
+let autoTriggered = false;
 
-/* restore pending bet */
+/* ===== PRECONNECT CACHE ===== */
+let preStateCache = null;   // آخرین state دریافتی قبل از initGame
+let gameInited = false;     // آیا initGame اجرا شده؟
+
 (function restorePending(){
   const pb = loadPendingBet();
   if(pb && pb.amount) myBet = pb;
@@ -475,6 +476,9 @@ const enterBtn = document.getElementById('enterBtn');
 const entryMsg = document.getElementById('entryMsg');
 
 function startLoading(){
+  // ← از همون اول WS رو وصل کن (قبل از اینکه بار پر بشه)
+  preconnectWS();
+
   let p = 0;
   const iv = setInterval(()=>{
     p += 4 + Math.random() * 8;
@@ -489,6 +493,11 @@ function startLoading(){
       }, 400);
     }
   }, 160);
+}
+
+function preconnectWS(){
+  if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  connectWS();
 }
 
 async function refreshEntryBalance(){
@@ -541,7 +550,23 @@ function initGame(){
   drawChart(1.0, 'idle');
   renderHistory();
   renderBetButton();
-  connectWS();
+  gameInited = true;
+
+  // اگه state از قبل کش شده، فوری اعمال کن
+  if(preStateCache){
+    const cached = preStateCache;
+    preStateCache = null;
+    handleWSMessage(cached);
+  }
+  // اگه WS هنوز وصل نیست، وصل کن
+  if(!ws || ws.readyState !== WebSocket.OPEN){
+    connectWS();
+  } else {
+    // hello بفرست تا state تازه بگیریم
+    try{
+      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    }catch(_){}
+  }
   startRenderLoop();
 }
 
@@ -575,7 +600,6 @@ function startRenderLoop(){
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
       currentMultiplier = displayMultiplier;
 
-      // === AUTO CASHOUT CHECK ===
       if(myBet && !myBet.cashed && !autoTriggered && displayMultiplier >= autoCashout - 0.005){
         autoTriggered = true;
         triggerAutoCashout();
@@ -596,7 +620,11 @@ function triggerAutoCashout(){
   if(!ws || ws.readyState !== WebSocket.OPEN) return;
   cashoutInFlight = true;
   try{
-    ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
+    ws.send(JSON.stringify({
+      type: "cashout",
+      user_id: getUserId(),
+      cashoutAt: autoCashout
+    }));
   }catch(e){
     cashoutInFlight = false;
   }
@@ -634,6 +662,12 @@ function scheduleWSReconnect(){
 }
 
 function handleWSMessage(msg){
+  // ← قبل از initGame فقط state رو کش کن
+  if(!gameInited){
+    if(msg.type === "state") preStateCache = msg;
+    return;
+  }
+
   switch(msg.type){
 
     case "state":
@@ -672,7 +706,7 @@ function handleWSMessage(msg){
         targetMultiplier = 1.0;
         crashPoint = 0;
         cashoutInFlight = false;
-        autoTriggered = false;   // reset برای راند جدید
+        autoTriggered = false;
         document.getElementById('chartWrap').classList.remove('crashed');
         renderPlayers();
         renderBetButton();
@@ -994,9 +1028,6 @@ function renderHistory(){
   }).join('');
 }
 
-/* ============================================================
-   BET CONTROLS (amount)
-   ============================================================ */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -1119,9 +1150,7 @@ function updateSliderUI(fromInput=false){
   }
 }
 
-/* ============================================================
-   AUTO CASHOUT (logarithmic slider + input + quick buttons)
-   ============================================================ */
+/* ===== AUTO CASHOUT ===== */
 function autoValueToPercent(v){
   const clamped = Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
   const logMin = Math.log(AUTO_MIN);
@@ -1135,15 +1164,12 @@ function autoPercentToValue(p){
   const logMax = Math.log(AUTO_MAX);
   const logV = logMin + (logMax - logMin) * (p / 100);
   let v = Math.exp(logV);
-  // گرد به ۲ رقم اعشار، و اگر خیلی نزدیک به 2/3/5/10 بود، snap
   v = Math.round(v * 100) / 100;
   return Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
 }
-
 function formatAuto(v){
   return Number(v).toFixed(2);
 }
-
 function updateAutoUI(fromInput=false){
   const fill = document.getElementById('autoFill');
   const thumb = document.getElementById('autoThumb');
@@ -1155,27 +1181,21 @@ function updateAutoUI(fromInput=false){
     input.value = formatAuto(autoCashout);
   }
 }
-
-function setAutoValue(v, opts={}){
+function setAutoValue(v){
   if(isNaN(v)) return;
   v = Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
   v = Math.round(v * 100) / 100;
   autoCashout = v;
   saveAutoValue(v);
-  updateAutoUI(opts.fromInput ? false : false);
-  if(opts.fromInput){
-    // اگه از اینپوت میاد، خودمون input رو دست نمی‌زنیم
-  } else {
-    const input = document.getElementById('autoInput');
-    if(!autoInputFocused) input.value = formatAuto(v);
-  }
+  updateAutoUI(false);
+  const input = document.getElementById('autoInput');
+  if(!autoInputFocused) input.value = formatAuto(v);
 }
 
 function initAutoCashout(){
   const input = document.getElementById('autoInput');
   const track = document.getElementById('autoTrack');
 
-  // مقدار اولیه
   input.value = formatAuto(autoCashout);
   updateAutoUI();
 
@@ -1183,7 +1203,6 @@ function initAutoCashout(){
   input.addEventListener('blur', ()=>{
     autoInputFocused = false;
     let raw = input.value.replace(',', '.').replace(/[^\d.]/g,'');
-    // اگه چند تا نقطه داشت، فقط اولی رو نگه دار
     const parts = raw.split('.');
     if(parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
     let v = parseFloat(raw);
@@ -1197,7 +1216,6 @@ function initAutoCashout(){
     const parts = raw.split('.');
     if(parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
     input.value = raw;
-    // live update (بدون clamp شدید تا کاربر بتونه تایپ کنه)
     let v = parseFloat(raw);
     if(!isNaN(v) && v >= AUTO_MIN && v <= AUTO_MAX){
       autoCashout = Math.round(v * 100) / 100;
@@ -1208,7 +1226,6 @@ function initAutoCashout(){
     }
   });
 
-  // اسلایدر لگاریتمی
   let activeId = null;
   function setFromClientX(clientX){
     const rect = track.getBoundingClientRect();
@@ -1245,7 +1262,6 @@ function initAutoCashout(){
   track.addEventListener('pointercancel', endDrag);
   track.addEventListener('lostpointercapture', endDrag);
 
-  // دکمه‌های سریع
   document.querySelectorAll('.aq-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
       const v = parseFloat(b.dataset.aq);
@@ -1255,9 +1271,7 @@ function initAutoCashout(){
   });
 }
 
-/* ============================================================
-   BET BUTTON
-   ============================================================ */
+/* ===== BET BUTTON ===== */
 async function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
@@ -1267,7 +1281,11 @@ async function onBetButtonClick(){
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
-        ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
+        ws.send(JSON.stringify({
+          type: "cashout",
+          user_id: getUserId(),
+          cashoutAt: displayMultiplier
+        }));
       } else {
         cashoutInFlight = false;
         btn.disabled = false;
@@ -1311,7 +1329,6 @@ async function onBetButtonClick(){
       showBetMsg("موجودی کافی نیست", "err");
       return;
     }
-    // اعتبارسنجی autoCashout
     let ac = parseFloat(document.getElementById('autoInput').value);
     if(isNaN(ac)) ac = AUTO_DEFAULT;
     ac = Math.max(AUTO_MIN, Math.min(AUTO_MAX, Math.round(ac * 100) / 100));
