@@ -248,6 +248,8 @@ const API = "https://botmewrush-production.up.railway.app";
 const WS_URL = "wss://botmewrush-production.up.railway.app/ws/crash";
 const ENTRY_MIN = 100_000;
 const MIN_BET = 1_000;
+const LS_HISTORY_KEY = "meowie_crash_history_v1";
+const LS_PENDING_BET_KEY = "meowie_crash_pending_bet_v1";
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -273,13 +275,39 @@ async function apiGet(path){
   return r.json();
 }
 
+/* ===== LocalStorage helpers ===== */
+function loadLocalHistory(){
+  try{
+    const raw = localStorage.getItem(LS_HISTORY_KEY);
+    if(!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  }catch(_){ return []; }
+}
+function saveLocalHistory(arr){
+  try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify((arr||[]).slice(0,20))); }catch(_){}
+}
+function savePendingBet(bet){
+  try{
+    if(bet) localStorage.setItem(LS_PENDING_BET_KEY, JSON.stringify(bet));
+    else localStorage.removeItem(LS_PENDING_BET_KEY);
+  }catch(_){}
+}
+function loadPendingBet(){
+  try{
+    const raw = localStorage.getItem(LS_PENDING_BET_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(_){ return null; }
+}
+
 let currentBalance = 0;
 let myBet = null;
 let roundPhase = "idle";
 let currentMultiplier = 1.0;
 let crashPoint = 0;
 let countdownLeft = 0;
-let historyList = [];
+let historyList = loadLocalHistory();
 let playersMap = new Map();
 let ws = null;
 let wsRetryTimer = null;
@@ -289,6 +317,12 @@ let lastFrameTime = 0;
 let displayMultiplier = 1.0;
 let targetMultiplier = 1.0;
 let cashoutInFlight = false;
+
+// اگر راند قبلی نیمه‌کاره مونده بود، pending bet رو برگردون
+(function restorePending(){
+  const pb = loadPendingBet();
+  if(pb && pb.amount) myBet = pb;
+})();
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -363,6 +397,8 @@ function initGame(){
   initBetControls();
   initTabs();
   drawChart(1.0, 'idle');
+  renderHistory();
+  renderBetButton();
   connectWS();
   startRenderLoop();
 }
@@ -450,10 +486,14 @@ function handleWSMessage(msg){
       if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      if(msg.myBet) myBet = { amount: msg.myBet.amount, cashedAt: msg.myBet.cashedAt || null, cashed: !!msg.myBet.cashedAt };
-      else if(msg.phase === "betting") myBet = null;
+      if(msg.myBet){
+        myBet = { amount: msg.myBet.amount, cashedAt: msg.myBet.cashedAt || null, cashed: !!msg.myBet.cashedAt };
+        savePendingBet(myBet);
+      } else if(msg.phase === "betting" && !myBet){
+        myBet = null;
+        savePendingBet(null);
+      }
       if(Array.isArray(msg.players)) syncPlayers(msg.players);
-      if(Array.isArray(msg.history)) syncHistory(msg.history);
       renderState();
       break;
 
@@ -462,7 +502,13 @@ function handleWSMessage(msg){
       if(msg.countdown != null) countdownLeft = msg.countdown;
       if(msg.phase === "betting"){
         playersMap.clear();
-        myBet = null;
+        // اگه کاربر شرط نبسته یا شرطش تموم شده باشه
+        if(myBet && (myBet.cashed || myBet.cashedAt)){
+          myBet = null;
+          savePendingBet(null);
+        }
+        // اگه از راند قبل pending داریم و هنوز betting شروع شده، پاکش کن
+        if(!myBet){ savePendingBet(null); }
         currentMultiplier = 1.0;
         displayMultiplier = 1.0;
         targetMultiplier = 1.0;
@@ -509,6 +555,7 @@ function handleWSMessage(msg){
         if(myBet){
           myBet.cashedAt = msg.cashoutAt;
           myBet.cashed = true;
+          savePendingBet(myBet);
         }
         cashoutInFlight = false;
         if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
@@ -540,7 +587,8 @@ function handleWSMessage(msg){
       break;
 
     case "history":
-      syncHistory(msg.history);
+      // تاریخچه‌ی سرور رو با تاریخچه‌ی محلی merge کن (محلی اولویت داره برای my_*)
+      mergeServerHistory(msg.history);
       break;
 
     case "error":
@@ -549,6 +597,37 @@ function handleWSMessage(msg){
       renderBetButton();
       break;
   }
+}
+
+function mergeServerHistory(serverList){
+  if(!Array.isArray(serverList)) return;
+  // هر ردیف محلی که myBet داره رو نگه دار
+  const localMap = new Map();
+  historyList.forEach(h => {
+    if(h.myBet != null){
+      const key = (h.crash||0).toFixed(2) + "|" + (h.ts||0);
+      localMap.set(key, h);
+    }
+  });
+  const merged = serverList.slice(0, 20).map(h => {
+    const crash = Number(h.crash ?? 1.0);
+    const ts = h.ts ?? 0;
+    const key = crash.toFixed(2) + "|" + ts;
+    if(localMap.has(key)){
+      return localMap.get(key);
+    }
+    return {
+      crash,
+      myMult: h.my_mult != null ? Number(h.my_mult) : null,
+      myBet: h.my_bet != null ? Number(h.my_bet) : null,
+      myProfit: h.my_profit != null ? Number(h.my_profit) : null,
+      myWon: !!h.my_won,
+      ts
+    };
+  });
+  historyList = merged;
+  saveLocalHistory(historyList);
+  renderHistory();
 }
 
 function applyPhase(p){
@@ -581,7 +660,6 @@ function upsertPlayer(p){
 function finalizeRoundOnCrash(){
   renderPlayers();
 
-  // ثبت دقیق راند در تاریخچه‌ی کاربر (چه برده چه باخته)
   if(myBet){
     const betAmount = myBet.amount || 0;
     const cashedAt = myBet.cashedAt || null;
@@ -598,6 +676,7 @@ function finalizeRoundOnCrash(){
 
     historyList.unshift(item);
     if(historyList.length > 20) historyList.length = 20;
+    saveLocalHistory(historyList);
     renderHistory();
   }
 
@@ -606,21 +685,8 @@ function finalizeRoundOnCrash(){
   }
 
   myBet = null;
+  savePendingBet(null);
   renderBetButton();
-}
-
-function syncHistory(list){
-  // اگر سرور history فرستاد، اطلاعات راندهای کاربر رو کامل حفظ کن
-  if(!Array.isArray(list)) return;
-  historyList = list.slice(0, 20).map(h => ({
-    crash: Number(h.crash ?? 1.0),
-    myMult: h.my_mult != null ? Number(h.my_mult) : null,
-    myBet: h.my_bet != null ? Number(h.my_bet) : null,
-    myProfit: h.my_profit != null ? Number(h.my_profit) : null,
-    myWon: !!h.my_won,
-    ts: h.ts ?? 0
-  }));
-  renderHistory();
 }
 
 function renderMultiplier(){
@@ -758,7 +824,6 @@ function renderHistory(){
     const crashVal = Number(h.crash ?? 0);
     const cls = crashVal >= 1.80 ? 'hi' : 'lo';
 
-    // «تو» و «سود» فقط موقع برداشت پر می‌شن؛ در باخت خالی می‌مونن
     const myMult = h.myMult != null ? h.myMult.toFixed(2) + 'x' : '-';
     const myProfit = (h.myWon && h.myProfit != null) ? '+' + fmtNum(h.myProfit) : '-';
     const myBetStr = (h.myBet != null) ? fmtNum(h.myBet) : '-';
@@ -924,6 +989,7 @@ async function onBetButtonClick(){
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({ type: "cancel_bet", user_id: getUserId() }));
         myBet = null;
+        savePendingBet(null);
         showBetMsg("شرط لغو شد", "ok");
         renderBetButton();
       } else {
@@ -957,6 +1023,7 @@ async function onBetButtonClick(){
           amount
         }));
         myBet = { amount, cashedAt: null, cashed: false };
+        savePendingBet(myBet);
         renderBetButton();
       } else {
         showBetMsg("اتصال قطع است", "err");
