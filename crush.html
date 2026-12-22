@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1220">
+<title>Meowie • انفجار</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+:root[data-theme="night"]{
+  --bg1:#0f1220;--bg2:#131728;--panel:#171b2e;--card:#1e2338;--card2:#242a42;
+  --line:#2c3352;--line2:#3a4170;--ink:#eef0f7;--muted:#9aa0b8;
+  --accent:#f0b52c;--accent2:#a78bfa;--accent-soft:rgba(167,139,250,.16);
+  --green:#5ed39a;--red:#ff5c6c;--shadow:0 12px 34px rgba(0,0,0,.38);
+}
+:root[data-theme="day"]{
+  --bg1:#faf7fb;--bg2:#f3edf7;--panel:#ffffff;--card:#fffafd;--card2:#fdf3f8;
+  --line:#f4dce9;--line2:#e9c8db;--ink:#292536;--muted:#9993a5;
+  --accent:#d49a13;--accent2:#ef8fb6;--accent-soft:rgba(239,143,182,.14);
+  --green:#22a06b;--red:#e04660;--shadow:0 12px 34px rgba(89,55,90,.08);
+}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s,color .3s}
+.app{width:min(100%,520px);margin:auto;padding:0 0 16px}
+
+/* ---------- LOADING ---------- */
+#loadingScreen{position:fixed;inset:0;background:var(--panel);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+#loadingScreen.hide{display:none}
+.load-logo{width:88px;height:88px;margin-bottom:20px;filter:drop-shadow(0 6px 18px rgba(240,181,44,.4))}
+.load-title{font-size:20px;font-weight:900;margin-bottom:8px;color:var(--ink)}
+.load-sub{font-size:12.5px;color:var(--muted);margin-bottom:26px}
+.load-bar-wrap{width:min(80%,300px);height:8px;background:var(--card2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width .3s ease}
+.load-pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:700}
+
+/* ---------- ENTRY ---------- */
+#entryScreen{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#entryScreen.show{display:flex}
+.entry-card{width:min(100%,360px);background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:28px 22px;box-shadow:var(--shadow)}
+.entry-icon{width:78px;height:78px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(240,181,44,.4)}
+.entry-icon svg{width:48px;height:48px}
+.entry-title{font-size:19px;font-weight:900;margin:0 0 8px}
+.entry-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 16px}
+.entry-balance{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.entry-balance .k{color:var(--muted)}
+.entry-balance .v{font-weight:900;color:var(--accent);font-size:16px;direction:ltr}
+.entry-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;background:linear-gradient(100deg,var(--accent2),#c4b5fd);color:#161a2b;box-shadow:0 8px 22px rgba(167,139,250,.35)}
+:root[data-theme="day"] .entry-btn{background:linear-gradient(100deg,var(--accent2),#f4b4ca);color:#fff}
+.entry-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.entry-btn:active:not(:disabled){transform:scale(.97)}
+.entry-msg{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;font-weight:700}
+.entry-back{margin-top:16px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
+
+/* ---------- GAME ---------- */
+#gameScreen{display:none}
+#gameScreen.show{display:block}
+
+.game-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
+.game-topbar .back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
+.game-topbar .back svg{width:18px;height:18px}
+.game-topbar .bal{display:flex;flex-direction:column;line-height:1.2;text-align:left;margin-right:auto}
+.game-topbar .bal small{font-size:10px;color:var(--muted)}
+.game-topbar .bal strong{font-size:14px;color:var(--accent);direction:ltr}
+
+/* Chart */
+.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;background:radial-gradient(circle at 30% 20%, rgba(167,139,250,.18), transparent 60%),var(--panel);border-bottom:1px solid var(--line);overflow:hidden}
+#crashCanvas{width:100%;height:100%;display:block}
+.multiplier-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
+.multiplier{font-size:clamp(34px,9vw,54px);font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6),0 0 30px rgba(240,181,44,.5);direction:ltr;letter-spacing:1px;font-family:Tahoma,Arial,sans-serif}
+.multiplier.cashed{color:var(--green);text-shadow:0 4px 20px rgba(94,211,154,.6)}
+.multiplier.crashed{color:var(--red);text-shadow:0 4px 20px rgba(255,92,108,.6)}
+.status-line{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
+.countdown{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;padding:6px 14px;border-radius:12px;backdrop-filter:blur(6px);direction:ltr;z-index:3}
+.countdown.hide{display:none}
+
+/* Bet section */
+.bet-section{padding:16px 14px 8px}
+.bet-label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.bet-label .max{font-size:11px;color:var(--accent);cursor:pointer;font-weight:800}
+.slider-wrap{margin:8px 0 6px}
+.slider-track{position:relative;height:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#c4b5fd);transition:width .05s linear}
+.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--accent2);box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2;pointer-events:none}
+.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.amount-input-row input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:800;text-align:center;direction:ltr;font-family:inherit;outline:none}
+.amount-input-row input:focus{border-color:var(--accent)}
+.amount-input-row input:disabled{opacity:.5}
+.amount-input-row .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
+.bet-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:12px;transition:transform .1s}
+.bet-btn:active:not(:disabled){transform:scale(.97)}
+.bet-btn.place{background:linear-gradient(100deg,var(--green),#6ee7a7);color:#052a17;box-shadow:0 8px 20px rgba(94,211,154,.35)}
+.bet-btn.cancel{background:var(--card2);color:var(--ink);border:1.5px solid var(--line2)}
+.bet-btn.cashout{background:linear-gradient(100deg,var(--accent),#ffd76a);color:#3a1f00;box-shadow:0 8px 20px rgba(240,181,44,.4)}
+.bet-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.bet-msg{font-size:12px;text-align:center;margin-top:10px;min-height:16px;font-weight:700}
+.bet-msg.err{color:var(--red)}
+.bet-msg.ok{color:var(--green)}
+
+/* Tabs (vertical stack) */
+.tabs-section{padding:16px 14px 12px;border-top:1px solid var(--line);margin-top:10px}
+.tabs-head{display:flex;gap:8px;margin-bottom:12px}
+.tab-btn{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.tab-btn.active{background:var(--accent-soft);color:var(--accent2);border-color:var(--line2)}
+
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rtable{width:100%;border-collapse:collapse;font-size:12px}
+.rtable th{background:var(--card2);color:var(--muted);font-weight:800;font-size:10.5px;padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable td{padding:8px 4px;text-align:center;border-bottom:1px dashed var(--line);font-weight:700;white-space:nowrap;direction:ltr}
+.rtable tr:last-child td{border-bottom:0}
+.rtable td.name{direction:rtl;max-width:90px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:8px}
+.rtable td.hi{color:var(--green)}
+.rtable td.lo{color:var(--red)}
+.rtable td.me{color:var(--accent2)}
+.rtable td.lost{color:var(--red);opacity:.85}
+.rtable .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;direction:rtl}
+.rtable tr.flash{animation:flash 1s ease}
+@keyframes flash{from{background:rgba(94,211,154,.22)}to{background:transparent}}
+
+@media (max-width:380px){
+  .rtable{font-size:11px}
+  .rtable th{font-size:10px;padding:6px 2px}
+  .rtable td{padding:6px 2px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADING ============ -->
+<div id="loadingScreen">
+  <svg class="load-logo" viewBox="0 0 120 120" fill="none">
+    <defs>
+      <radialGradient id="ldG" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#fff6d6"/>
+        <stop offset="35%" stop-color="#f0b52c"/>
+        <stop offset="75%" stop-color="#b06a10"/>
+        <stop offset="100%" stop-color="#4a2500"/>
+      </radialGradient>
+    </defs>
+    <circle cx="60" cy="60" r="50" fill="url(#ldG)" stroke="#ffe6a8" stroke-width="2"/>
+    <path d="M60 30 L66 54 L90 54 L70 68 L78 92 L60 76 L42 92 L50 68 L30 54 L54 54 Z" fill="#fff" opacity=".35"/>
+    <circle cx="48" cy="48" r="8" fill="#fff" opacity=".6"/>
+  </svg>
+  <div class="load-title">در حال آماده‌سازی میدان انفجار…</div>
+  <div class="load-sub">لطفاً صبر کن</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+  <div class="load-pct" id="loadPct">۰٪</div>
+</div>
+
+<!-- ============ ENTRY ============ -->
+<div id="entryScreen">
+  <div class="entry-card">
+    <div class="entry-icon">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 6 C 30 14 34 20 34 28 C 34 36 30 42 24 42 C 18 42 14 36 14 28 C 14 20 18 14 24 6 Z" fill="#161a2b"/>
+        <circle cx="24" cy="26" r="4" fill="#f0b52c"/>
+        <path d="M24 42 L20 46 L28 46 Z" fill="#ff5c6c"/>
+      </svg>
+    </div>
+    <h2 class="entry-title">ورود به بازی انفجار</h2>
+    <p class="entry-desc">برای ورود به میدان، حداقل <b>۱۰۰,۰۰۰</b> میوپوینت لازم داری.</p>
+    <div class="entry-balance">
+      <span class="k">موجودی فعلی</span>
+      <span class="v" id="entryBalance">۰ 🪙</span>
+    </div>
+    <button class="entry-btn" id="enterBtn" disabled>ورود به بازی</button>
+    <div class="entry-msg" id="entryMsg"></div>
+    <button class="entry-back" onclick="history.back()">بازگشت به منو</button>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="gameScreen" class="app">
+  <div class="game-topbar">
+    <button class="back" id="backBtn" aria-label="بازگشت">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="bal">
+      <small>موجودی</small>
+      <strong id="gameBalance">۰ 🪙</strong>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="crashCanvas"></canvas>
+    <div class="multiplier-overlay">
+      <div class="multiplier" id="multiplierText">1.00x</div>
+      <div class="status-line" id="statusLine">در انتظار شروع راند</div>
+    </div>
+    <div class="countdown hide" id="countdown">—</div>
+  </div>
+
+  <div class="bet-section">
+    <div class="bet-label">
+      <span>مبلغ شرط</span>
+      <span class="max" id="maxBetBtn">حداکثر</span>
+    </div>
+    <div class="slider-wrap" id="sliderWrap">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slider-fill" id="sliderFill"></div>
+        <div class="slider-thumb" id="sliderThumb"></div>
+      </div>
+    </div>
+    <div class="amount-input-row">
+      <input id="amountInput" type="tel" inputmode="numeric" placeholder="مبلغ شرط" autocomplete="off">
+      <span class="unit">🪙</span>
+    </div>
+    <button class="bet-btn place" id="betBtn">ثبت شرط</button>
+    <div class="bet-msg" id="betMsg"></div>
+  </div>
+
+  <div class="tabs-section">
+    <div class="tabs-head">
+      <button class="tab-btn active" data-tab="history">تاریخچه</button>
+      <button class="tab-btn" data-tab="players">بازیکنان</button>
+    </div>
+
+    <div class="table-wrap" id="tabHistory">
+      <table class="rtable">
+        <thead>
+          <tr>
+            <th>انفجار</th>
+            <th>تو</th>
+            <th>مبلغ شرط</th>
+            <th>سود</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" id="tabPlayers" style="display:none">
+      <table class="rtable">
+        <thead>
+          <tr>
+            <th>بازیکن</th>
+            <th>ضریب برداشت</th>
+            <th>مبلغ شرط</th>
+            <th>برداشت نهایی</th>
+          </tr>
+        </thead>
+        <tbody id="playersBody">
+          <tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const API = "https://botmewrush-production.up.railway.app";
+const WS_URL = "wss://botmewrush-production.up.railway.app/ws/crash";
+const ENTRY_MIN = 100_000;
+const MIN_BET = 1_000;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function getUserId(){
+  const tg = window.Telegram?.WebApp;
+  if(tg?.initDataUnsafe?.user?.id) return String(tg.initDataUnsafe.user.id);
+  return "NO_TG";
+}
+function getUserName(){
+  const tg = window.Telegram?.WebApp;
+  const u = tg?.initDataUnsafe?.user;
+  if(u?.first_name) return (u.first_name + ' ' + (u.last_name||'')).trim();
+  if(u?.username) return u.username;
+  return "Player";
+}
+function toFa(s){ return String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]); }
+function fmtNum(n){ return toFa(Number(n).toLocaleString('en-US')); }
+
+async function apiGet(path){
+  const r = await fetch(`${API}${path}`);
+  return r.json();
+}
+async function apiPost(path, body){
+  const r = await fetch(`${API}${path}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentBalance = 0;
+let myBet = null;         // { amount, cashedAt } when user has active bet
+let roundPhase = "idle";  // idle | betting | running | crashed
+let currentMultiplier = 1.0;
+let crashPoint = 0;
+let countdownLeft = 0;
+let historyList = [];     // [{crash, myMult, myBet, myProfit, myWon}]
+let playersMap = new Map(); // { userId: { name, bet, cashedAt, cashed } }
+let ws = null;
+let wsRetryTimer = null;
+let chartAnim = null;
+let multiplierAnimStart = 0;
+let multiplierAnimFrom = 1.0;
+let multiplierAnimTo = 1.0;
+let multiplierAnimDur = 0;
+let canvas, ctx;
+
+/* ============================================================
+   LOADING → ENTRY → GAME FLOW
+   ============================================================ */
+const loadingScreen = document.getElementById('loadingScreen');
+const entryScreen = document.getElementById('entryScreen');
+const gameScreen = document.getElementById('gameScreen');
+const loadBar = document.getElementById('loadBar');
+const loadPct = document.getElementById('loadPct');
+const entryBalance = document.getElementById('entryBalance');
+const enterBtn = document.getElementById('enterBtn');
+const entryMsg = document.getElementById('entryMsg');
+
+function startLoading(){
+  let p = 0;
+  const iv = setInterval(()=>{
+    p += 4 + Math.random() * 8;
+    if(p >= 100){ p = 100; clearInterval(iv); }
+    loadBar.style.width = p + '%';
+    loadPct.textContent = toFa(Math.floor(p)) + '٪';
+    if(p >= 100){
+      setTimeout(()=>{
+        loadingScreen.classList.add('hide');
+        entryScreen.classList.add('show');
+        refreshEntryBalance();
+      }, 400);
+    }
+  }, 160);
+}
+
+async function refreshEntryBalance(){
+  try{
+    const uid = getUserId();
+    const j = await apiGet(`/api/balance/${encodeURIComponent(uid)}`);
+    currentBalance = j.balance || 0;
+    entryBalance.textContent = fmtNum(currentBalance) + ' 🪙';
+    if(currentBalance >= ENTRY_MIN){
+      enterBtn.disabled = false;
+      entryMsg.textContent = "";
+    } else {
+      enterBtn.disabled = true;
+      entryMsg.textContent = `موجودی حداقل ${fmtNum(ENTRY_MIN)} 🪙 لازمه`;
+    }
+  }catch(e){
+    entryMsg.textContent = "خطا در دریافت موجودی";
+  }
+}
+
+enterBtn.addEventListener('click', ()=>{
+  if(currentBalance < ENTRY_MIN){
+    entryMsg.textContent = "موجودی کافی نیست";
+    return;
+  }
+  entryScreen.classList.remove('show');
+  gameScreen.classList.add('show');
+  initGame();
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(ws){ try{ws.close();}catch(_){} ws = null; }
+  gameScreen.classList.remove('show');
+  entryScreen.classList.add('show');
+  refreshEntryBalance();
+});
+
+/* ============================================================
+   GAME INIT
+   ============================================================ */
+function initGame(){
+  if(canvas) return; // already initialized
+  canvas = document.getElementById('crashCanvas');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  updateBalanceUI();
+  initBetControls();
+  initTabs();
+  drawChart(1.0, 'idle');
+  connectWS();
+}
+
+function resizeCanvas(){
+  if(!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawChart(currentMultiplier, roundPhase);
+}
+
+function updateBalanceUI(){
+  const el = document.getElementById('gameBalance');
+  if(el) el.textContent = fmtNum(currentBalance) + ' 🪙';
+}
+
+/* ============================================================
+   WEBSOCKET
+   ============================================================ */
+function connectWS(){
+  if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  try{
+    ws = new WebSocket(WS_URL);
+  }catch(e){
+    console.warn("ws connect error", e);
+    scheduleWSReconnect();
+    return;
+  }
+  ws.onopen = ()=>{
+    console.log("[ws] connected");
+    ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+  };
+  ws.onmessage = (ev)=>{
+    let msg;
+    try{ msg = JSON.parse(ev.data); }catch(_){ return; }
+    handleWSMessage(msg);
+  };
+  ws.onclose = ()=>{
+    console.log("[ws] closed");
+    ws = null;
+    scheduleWSReconnect();
+  };
+  ws.onerror = (e)=>{ console.warn("[ws] error", e); };
+}
+
+function scheduleWSReconnect(){
+  if(wsRetryTimer) return;
+  wsRetryTimer = setTimeout(()=>{
+    wsRetryTimer = null;
+    connectWS();
+  }, 2000);
+}
+
+/* ============================================================
+   WS MESSAGE HANDLERS
+   ============================================================ */
+function handleWSMessage(msg){
+  switch(msg.type){
+
+    case "state":
+      // full sync when (re)connecting
+      if(msg.phase) applyPhase(msg.phase);
+      if(typeof msg.multiplier === 'number') currentMultiplier = msg.multiplier;
+      if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
+      if(msg.crashPoint) crashPoint = msg.crashPoint;
+      if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
+      if(msg.myBet) myBet = msg.myBet; else if(msg.phase === "betting") myBet = null;
+      if(Array.isArray(msg.players)) syncPlayers(msg.players);
+      if(Array.isArray(msg.history)) syncHistory(msg.history);
+      renderState();
+      break;
+
+    case "phase":
+      applyPhase(msg.phase);
+      if(msg.countdown != null) countdownLeft = msg.countdown;
+      if(msg.phase === "betting"){
+        // new round: reset per-round state
+        playersMap.clear();
+        myBet = null;
+        currentMultiplier = 1.0;
+        crashPoint = 0;
+        renderPlayers();
+        renderBetButton();
+      }
+      if(msg.phase === "crashed"){
+        crashPoint = msg.crashPoint || crashPoint;
+        finalizeRoundOnCrash();
+      }
+      renderState();
+      break;
+
+    case "tick":
+      // multiplier tick
+      currentMultiplier = msg.multiplier;
+      roundPhase = "running";
+      renderMultiplier();
+      drawChart(currentMultiplier, 'running');
+      renderBetButton();
+      break;
+
+    case "countdown":
+      countdownLeft = msg.countdown;
+      renderCountdown();
+      break;
+
+    case "player_bet":
+      upsertPlayer(msg.player);
+      renderPlayers();
+      break;
+
+    case "player_cashout":
+      upsertPlayer({ ...msg.player, cashedAt: msg.cashoutAt, cashed: true });
+      renderPlayers();
+      if(msg.user_id === getUserId()){
+        // my cashout
+        if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
+        else refreshBalanceOnly();
+      }
+      break;
+
+    case "crashed":
+      crashPoint = msg.crashPoint;
+      finalizeRoundOnCrash();
+      renderState();
+      break;
+
+    case "balance":
+      currentBalance = msg.balance;
+      updateBalanceUI();
+      break;
+
+    case "history":
+      syncHistory(msg.history);
+      break;
+
+    case "error":
+      showBetMsg(msg.msg || "خطا", "err");
+      break;
+  }
+}
+
+function applyPhase(p){
+  roundPhase = p;
+  if(p === "idle"){
+    document.getElementById('statusLine').textContent = "در انتظار شروع راند";
+  } else if(p === "betting"){
+    document.getElementById('statusLine').textContent = "زمان شرط‌بندی";
+  } else if(p === "running"){
+    document.getElementById('statusLine').textContent = "موشک در حال پرواز…";
+  } else if(p === "crashed"){
+    document.getElementById('statusLine').textContent = "انفجار!";
+  }
+  renderBetButton();
+}
+
+function renderState(){
+  renderMultiplier();
+  renderCountdown();
+  drawChart(currentMultiplier, roundPhase);
+  renderBetButton();
+}
+
+/* ============================================================
+   PLAYERS / HISTORY SYNC
+   ============================================================ */
+function syncPlayers(list){
+  playersMap.clear();
+  list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
+  renderPlayers();
+}
+function upsertPlayer(p){
+  if(!p) return;
+  playersMap.set(String(p.user_id), { ...p });
+}
+function finalizeRoundOnCrash(){
+  // mark non-cashed players as lost (renderPlayers handles via phase)
+  renderPlayers();
+  // add to history (server should also send history but we update locally for snappy UI)
+  const item = {
+    crash: crashPoint,
+    myMult: myBet?.cashedAt || null,
+    myBet: myBet?.amount || null,
+    myProfit: myBet?.cashedAt ? Math.round(myBet.amount * myBet.cashedAt - myBet.amount) : null,
+    myWon: !!myBet?.cashedAt,
+    ts: Math.floor(Date.now()/1000)
+  };
+  if(myBet){
+    historyList.unshift(item);
+    if(historyList.length > 20) historyList.length = 20;
+    renderHistory();
+  }
+  // if I lost (had bet but not cashed), clear bet after crash
+  if(myBet && !myBet.cashedAt){
+    myBet = null;
+    refreshBalanceOnly();
+  }
+}
+function syncHistory(list){
+  historyList = (list || []).slice(0, 20).map(h => ({
+    crash: h.crash ?? h.crash_point ?? 1.0,
+    myMult: h.my_mult ?? h.myMult ?? null,
+    myBet: h.my_bet ?? h.myBet ?? null,
+    myProfit: h.my_profit ?? h.myProfit ?? null,
+    myWon: h.my_won ?? h.myWon ?? false,
+    ts: h.ts ?? h.time ?? 0
+  }));
+  renderHistory();
+}
+
+/* ============================================================
+   RENDER: multiplier / countdown / bet button
+   ============================================================ */
+function renderMultiplier(){
+  const el = document.getElementById('multiplierText');
+  el.classList.remove('cashed','crashed');
+  if(roundPhase === 'crashed'){
+    el.classList.add('crashed');
+    el.textContent = crashPoint.toFixed(2) + 'x';
+  } else if(myBet?.cashedAt){
+    el.classList.add('cashed');
+    el.textContent = currentMultiplier.toFixed(2) + 'x';
+  } else {
+    el.textContent = currentMultiplier.toFixed(2) + 'x';
+  }
+}
+
+function renderCountdown(){
+  const el = document.getElementById('countdown');
+  if(roundPhase === 'betting' && countdownLeft > 0){
+    el.classList.remove('hide');
+    el.textContent = 'شروع در ' + toFa(countdownLeft) + ' ثانیه';
+  } else if(roundPhase === 'crashed'){
+    el.classList.remove('hide');
+    el.textContent = 'ضریب انفجار: ' + crashPoint.toFixed(2) + 'x';
+  } else {
+    el.classList.add('hide');
+  }
+}
+
+function renderBetButton(){
+  const btn = document.getElementById('betBtn');
+  const input = document.getElementById('amountInput');
+  const slider = document.getElementById('sliderWrap');
+
+  btn.classList.remove('place','cancel','cashout');
+
+  if(myBet && roundPhase === 'running'){
+    // active bet, running → cashout button
+    btn.classList.add('cashout');
+    btn.disabled = false;
+    btn.textContent = `برداشت (${currentMultiplier.toFixed(2)}x)`;
+    input.disabled = true;
+    slider.style.pointerEvents = 'none';
+    slider.style.opacity = '.5';
+    return;
+  }
+  if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
+    // bet placed, waiting for round → cancel
+    btn.classList.add('cancel');
+    btn.disabled = false;
+    btn.textContent = 'لغو شرط';
+    input.disabled = true;
+    slider.style.pointerEvents = 'none';
+    slider.style.opacity = '.5';
+    return;
+  }
+  if(myBet && roundPhase === 'crashed'){
+    // just crashed with my bet (won or lost handled in finalize)
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'در انتظار راند بعد';
+    input.disabled = true;
+    slider.style.pointerEvents = 'none';
+    slider.style.opacity = '.5';
+    return;
+  }
+  // no bet
+  if(roundPhase === 'running' || roundPhase === 'crashed'){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = roundPhase === 'running' ? 'راند در جریانه' : 'در انتظار راند بعد';
+    input.disabled = true;
+    slider.style.pointerEvents = 'none';
+    slider.style.opacity = '.5';
+    return;
+  }
+  // idle or betting → can place
+  btn.classList.add('place');
+  btn.disabled = false;
+  btn.textContent = roundPhase === 'betting' ? 'ثبت شرط' : 'ثبت شرط (منتظر راند)';
+  input.disabled = false;
+  slider.style.pointerEvents = 'auto';
+  slider.style.opacity = '1';
+}
+
+/* ============================================================
+   RENDER: players table
+   ============================================================ */
+function renderPlayers(){
+  const tbody = document.getElementById('playersBody');
+  const arr = Array.from(playersMap.values());
+  if(!arr.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr>';
+    return;
+  }
+  // sort: cashed players first (by cashout desc), then non-cashed
+  arr.sort((a,b)=>{
+    if(!!a.cashed !== !!b.cashed) return a.cashed ? -1 : 1;
+    if(a.cashed && b.cashed) return (b.cashedAt||0) - (a.cashedAt||0);
+    return (b.bet||0) - (a.bet||0);
+  });
+  tbody.innerHTML = arr.map(p=>{
+    const me = String(p.user_id) === getUserId();
+    const nameCls = me ? 'name me' : 'name';
+    if(p.cashed){
+      const finalAmt = Math.round((p.bet||0) * (p.cashedAt||1));
+      return `<tr>
+        <td class="${nameCls}">${escapeHtml(p.name||'Player')}</td>
+        <td class="hi">${(p.cashedAt||0).toFixed(2)}x</td>
+        <td>${fmtNum(p.bet||0)}</td>
+        <td class="hi">${fmtNum(finalAmt)}</td>
+      </tr>`;
+    } else {
+      const lost = (roundPhase === 'crashed');
+      return `<tr>
+        <td class="${nameCls} ${lost?'lost':''}">${escapeHtml(p.name||'Player')}</td>
+        <td class="${lost?'lost':''}">-</td>
+        <td class="${lost?'lost':''}">${fmtNum(p.bet||0)}</td>
+        <td class="${lost?'lost':''}">-</td>
+      </tr>`;
+    }
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: history table (last 20)
+   ============================================================ */
+function renderHistory(){
+  const tbody = document.getElementById('historyBody');
+  if(!historyList.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr>';
+    return;
+  }
+  tbody.innerHTML = historyList.map(h=>{
+    const cls = h.crash >= 1.80 ? 'hi' : 'lo';
+    const mine = h.myBet != null;
+    const myMult = h.myMult != null ? h.myMult.toFixed(2)+'x' : '-';
+    const myBetStr = mine ? fmtNum(h.myBet) : '-';
+    const myProfit = h.myWon && h.myProfit != null ? '+' + fmtNum(h.myProfit) : '-';
+    const profitCls = h.myWon ? 'hi' : '';
+    return `<tr>
+      <td class="${cls}">${h.crash.toFixed(2)}x</td>
+      <td>${myMult}</td>
+      <td>${myBetStr}</td>
+      <td class="${profitCls}">${myProfit}</td>
+    </tr>`;
+  }).join('');
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ============================================================
+   BET CONTROLS (slider + input + button)
+   ============================================================ */
+let sliderPercent = 1;
+let sliderAmount = MIN_BET;
+let manualEdit = false;
+
+function initBetControls(){
+  const input = document.getElementById('amountInput');
+  const track = document.getElementById('sliderTrack');
+  const maxBtn = document.getElementById('maxBetBtn');
+  const btn = document.getElementById('betBtn');
+
+  // clamp & init
+  sliderAmount = Math.max(MIN_BET, Math.min(10000, currentBalance || MIN_BET));
+  sliderPercent = amountToPercent(sliderAmount);
+  input.value = String(sliderAmount);
+  updateSliderUI();
+
+  // slider drag
+  let activeId = null;
+  function setFromClientX(clientX){
+    manualEdit = false;
+    const rect = track.getBoundingClientRect();
+    let p = ((rect.right - clientX) / rect.width) * 100;
+    p = Math.max(0, Math.min(100, p));
+    sliderPercent = Math.max(1, Math.min(100, Math.round(p)));
+    sliderAmount = computeAmount(sliderPercent);
+    updateSliderUI();
+  }
+  track.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    activeId = e.pointerId;
+    try{ track.setPointerCapture(e.pointerId); }catch(_){}
+    setFromClientX(e.clientX);
+  });
+  track.addEventListener('pointermove', e=>{
+    if(activeId !== e.pointerId) return;
+    e.preventDefault();
+    setFromClientX(e.clientX);
+  }, {passive:false});
+  function endDrag(e){
+    if(activeId === null) return;
+    if(e && e.pointerId !== activeId) return;
+    try{ track.releasePointerCapture(activeId); }catch(_){}
+    activeId = null;
+    updateSliderUI();
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);
+
+  input.addEventListener('input', ()=>{
+    let raw = input.value.replace(/[^\d]/g,'');
+    input.value = raw;
+    if(raw === ''){ manualEdit = false; return; }
+    let v = parseInt(raw, 10);
+    if(isNaN(v)) return;
+    if(v > currentBalance) v = currentBalance;
+    if(v < 0) v = 0;
+    sliderAmount = v;
+    manualEdit = true;
+    sliderPercent = amountToPercent(v);
+    updateSliderUI(true);
+  });
+  input.addEventListener('blur', ()=>{
+    if(input.value === '' || parseInt(input.value,10) < MIN_BET){
+      sliderAmount = Math.max(MIN_BET, Math.min(currentBalance, MIN_BET));
+      sliderPercent = amountToPercent(sliderAmount);
+      input.value = String(sliderAmount);
+    }
+    updateSliderUI();
+  });
+
+  maxBtn.addEventListener('click', ()=>{
+    if(currentBalance < MIN_BET) return;
+    sliderPercent = 100;
+    sliderAmount = currentBalance;
+    manualEdit = false;
+    input.value = String(sliderAmount);
+    updateSliderUI();
+  });
+
+  btn.addEventListener('click', onBetButtonClick);
+}
+
+function computeAmount(percent){
+  const b = currentBalance || 0;
+  if(b <= MIN_BET) return b || MIN_BET;
+  if(percent >= 100) return b;
+  const step = getStep();
+  const raw = MIN_BET + (b - MIN_BET) * ((percent - 1) / 99);
+  const snapped = Math.round(raw / step) * step;
+  return Math.max(MIN_BET, Math.min(b, snapped));
+}
+function amountToPercent(amount){
+  const b = currentBalance || 0;
+  if(b <= MIN_BET) return 100;
+  if(amount >= b) return 100;
+  if(amount <= MIN_BET) return 1;
+  return Math.round(1 + ((amount - MIN_BET) / (b - MIN_BET)) * 99);
+}
+function getStep(){
+  const b = currentBalance || 0;
+  if(b <= 1_000_000) return 1_000;
+  if(b <= 10_000_000) return 10_000;
+  if(b <= 100_000_000) return 100_000;
+  return 1_000_000;
+}
+function updateSliderUI(fromInput=false){
+  const fill = document.getElementById('sliderFill');
+  const thumb = document.getElementById('sliderThumb');
+  const input = document.getElementById('amountInput');
+  fill.style.width = sliderPercent + '%';
+  thumb.style.right = (sliderPercent - 1) + '%';
+  if(!fromInput && document.activeElement !== input){
+    input.value = sliderAmount ? String(sliderAmount) : '';
+  }
+}
+
+/* ============================================================
+   BET BUTTON CLICK
+   ============================================================ */
+async function onBetButtonClick(){
+  const btn = document.getElementById('betBtn');
+
+  // CASHOUT
+  if(myBet && roundPhase === 'running'){
+    btn.disabled = true;
+    try{
+      if(ws && ws.readyState === WebSocket.OPEN){
+        ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
+      } else {
+        showBetMsg("اتصال قطع است", "err");
+        btn.disabled = false;
+      }
+    }catch(e){
+      showBetMsg("خطا", "err");
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  // CANCEL
+  if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
+    btn.disabled = true;
+    try{
+      if(ws && ws.readyState === WebSocket.OPEN){
+        ws.send(JSON.stringify({ type: "cancel_bet", user_id: getUserId() }));
+        myBet = null;
+        showBetMsg("شرط لغو شد", "ok");
+        renderBetButton();
+      } else {
+        showBetMsg("اتصال قطع است", "err");
+        btn.disabled = false;
+      }
+    }catch(e){
+      showBetMsg("خطا", "err");
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  // PLACE BET
+  if(!myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
+    const amount = parseInt(document.getElementById('amountInput').value, 10);
+    if(!amount || amount < MIN_BET){
+      showBetMsg(`حداقل شرط ${fmtNum(MIN_BET)} 🪙 است`, "err");
+      return;
+    }
+    if(amount > currentBalance){
+      showBetMsg("موجودی کافی نیست", "err");
+      return;
+    }
+    btn.disabled = true;
+    try{
+      if(ws && ws.readyState === WebSocket.OPEN){
+        ws.send(JSON.stringify({
+          type: "place_bet",
+          user_id: getUserId(),
+          name: getUserName(),
+          amount
+        }));
+      } else {
+        showBetMsg("اتصال قطع است", "err");
+        btn.disabled = false;
+      }
+    }catch(e){
+      showBetMsg("خطا", "err");
+      btn.disabled = false;
+    }
+    return;
+  }
+}
+
+function showBetMsg(text, cls){
+  const el = document.getElementById('betMsg');
+  el.textContent = text;
+  el.className = 'bet-msg ' + (cls || '');
+  clearTimeout(showBetMsg._t);
+  showBetMsg._t = setTimeout(()=>{
+    el.textContent = '';
+    el.className = 'bet-msg';
+  }, 3000);
+}
+
+async function refreshBalanceOnly(){
+  try{
+    const uid = getUserId();
+    const j = await apiGet(`/api/balance/${encodeURIComponent(uid)}`);
+    currentBalance = j.balance || 0;
+    updateBalanceUI();
+  }catch(_){}
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const tab = b.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active', x === b));
+      document.getElementById('tabHistory').style.display = tab === 'history' ? '' : 'none';
+      document.getElementById('tabPlayers').style.display = tab === 'players' ? '' : 'none';
+    });
+  });
+}
+
+/* ============================================================
+   CANVAS CHART
+   ============================================================ */
+function drawChart(multiplier, phase){
+  if(!ctx || !canvas) return;
+  const W = canvas.width / (window.devicePixelRatio || 1);
+  const H = canvas.height / (window.devicePixelRatio || 1);
+  ctx.clearRect(0, 0, W, H);
+
+  // background grid
+  ctx.strokeStyle = 'rgba(167,139,250,.10)';
+  ctx.lineWidth = 1;
+  for(let i = 1; i < 5; i++){
+    const y = H * i / 5;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for(let i = 1; i < 6; i++){
+    const x = W * i / 6;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+
+  if(phase === 'idle' && multiplier <= 1.01){
+    // draw waiting text is handled by overlay
+    return;
+  }
+
+  // compute curve: start bottom-left, curve up to top-right
+  // map multiplier (1..maxMult) to x (0..W), and height
+  const maxMult = Math.max(2, multiplier * 1.15);
+  const padL = 20, padR = 20, padB = 24, padT = 30;
+
+  // points: from t=0..1, multiplier = 1 + (maxMult-1) * t^1.6
+  const points = [];
+  const N = 60;
+  for(let i = 0; i <= N; i++){
+    const t = i / N;
+    const m = 1 + (maxMult - 1) * Math.pow(t, 1.6);
+    if(m > multiplier && i > 0) break;
+    const x = padL + (W - padL - padR) * t;
+    const y = H - padB - (H - padT - padB) * (m - 1) / (maxMult - 1);
+    points.push([x, y]);
+  }
+
+  if(points.length < 2) return;
+
+  // gradient fill under curve
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  if(phase === 'crashed'){
+    grad.addColorStop(0, 'rgba(255,92,108,.35)');
+    grad.addColorStop(1, 'rgba(255,92,108,0)');
+  } else {
+    grad.addColorStop(0, 'rgba(240,181,44,.35)');
+    grad.addColorStop(1, 'rgba(240,181,44,0)');
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], H - padB);
+  points.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.lineTo(points[points.length-1][0], H - padB);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // curve line
+  ctx.beginPath();
+  points.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+  ctx.strokeStyle = phase === 'crashed' ? '#ff5c6c' : '#f0b52c';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = phase === 'crashed' ? 'rgba(255,92,108,.8)' : 'rgba(240,181,44,.8)';
+  ctx.shadowBlur = 12;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // rocket at last point
+  const last = points[points.length-1];
+  drawRocket(last[0], last[1], phase);
+
+  // crash explosion
+  if(phase === 'crashed'){
+    drawExplosion(last[0], last[1]);
+  }
+}
+
+function drawRocket(x, y, phase){
+  if(phase === 'crashed') return;
+  ctx.save();
+  ctx.translate(x, y);
+  // rocket body (simple triangle + circle)
+  ctx.fillStyle = '#f0b52c';
+  ctx.beginPath();
+  ctx.moveTo(0, -8);
+  ctx.lineTo(-5, 6);
+  ctx.lineTo(5, 6);
+  ctx.closePath();
+  ctx.fill();
+  // flame
+  ctx.fillStyle = 'rgba(255,92,108,.85)';
+  ctx.beginPath();
+  ctx.moveTo(-3, 6);
+  ctx.lineTo(0, 14);
+  ctx.lineTo(3, 6);
+  ctx.closePath();
+  ctx.fill();
+  // window
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 2, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawExplosion(x, y){
+  ctx.save();
+  const r = 22;
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, 'rgba(255,240,150,.95)');
+  grad.addColorStop(0.4, 'rgba(255,120,80,.8)');
+  grad.addColorStop(1, 'rgba(255,60,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+startLoading();
+</script>
+</body>
+</html>
