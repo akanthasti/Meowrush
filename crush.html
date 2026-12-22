@@ -84,12 +84,15 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .amount-input-row input:focus{border-color:var(--accent)}
 .amount-input-row input:disabled{opacity:.5}
 .amount-input-row .unit{font-size:12px;color:var(--muted);flex:0 0 auto}
-.bet-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:12px;transition:transform .1s,background .2s}
+.bet-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:12px;transition:transform .1s,background .2s;position:relative;overflow:hidden}
 .bet-btn:active:not(:disabled){transform:scale(.97)}
 .bet-btn.place{background:linear-gradient(100deg,var(--green),#6ee7a7);color:#052a17;box-shadow:0 8px 20px rgba(94,211,154,.35)}
 .bet-btn.cancel{background:var(--card2);color:var(--ink);border:1.5px solid var(--line2)}
 .bet-btn.cashout{background:linear-gradient(100deg,var(--accent),#ffd76a);color:#3a1f00;box-shadow:0 8px 20px rgba(240,181,44,.4)}
 .bet-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.bet-btn.cashout .cashout-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:900;direction:ltr}
+.bet-btn.cashout .cashout-line .co-amt{font-size:13px;font-weight:800;opacity:.8;direction:ltr}
 .bet-msg{font-size:12px;text-align:center;margin-top:10px;min-height:16px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
@@ -271,7 +274,7 @@ async function apiGet(path){
 }
 
 let currentBalance = 0;
-let myBet = null;
+let myBet = null;          // { amount, cashedAt, cashed }
 let roundPhase = "idle";
 let currentMultiplier = 1.0;
 let crashPoint = 0;
@@ -285,6 +288,7 @@ let rafId = null;
 let lastFrameTime = 0;
 let displayMultiplier = 1.0;
 let targetMultiplier = 1.0;
+let cashoutInFlight = false;   // جلوگیری از چند بار ارسال
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -446,7 +450,8 @@ function handleWSMessage(msg){
       if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      if(msg.myBet) myBet = msg.myBet; else if(msg.phase === "betting") myBet = null;
+      if(msg.myBet) myBet = { amount: msg.myBet.amount, cashedAt: msg.myBet.cashedAt || null, cashed: !!msg.myBet.cashedAt };
+      else if(msg.phase === "betting") myBet = null;
       if(Array.isArray(msg.players)) syncPlayers(msg.players);
       if(Array.isArray(msg.history)) syncHistory(msg.history);
       renderState();
@@ -462,6 +467,7 @@ function handleWSMessage(msg){
         displayMultiplier = 1.0;
         targetMultiplier = 1.0;
         crashPoint = 0;
+        cashoutInFlight = false;
         document.getElementById('chartWrap').classList.remove('crashed');
         renderPlayers();
         renderBetButton();
@@ -500,7 +506,12 @@ function handleWSMessage(msg){
       if(msg.player) upsertPlayer({ ...msg.player, cashed: true, cashedAt: msg.cashoutAt });
       renderPlayers();
       if(msg.user_id === getUserId()){
-        if(myBet) myBet.cashedAt = msg.cashoutAt;
+        // mark my bet as cashed, clear it so button goes back to "ثبت شرط" for next round
+        if(myBet){
+          myBet.cashedAt = msg.cashoutAt;
+          myBet.cashed = true;
+        }
+        cashoutInFlight = false;
         if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
         else refreshBalanceOnly();
         renderBetButton();
@@ -513,6 +524,7 @@ function handleWSMessage(msg){
       displayMultiplier = crashPoint;
       currentMultiplier = crashPoint;
       targetMultiplier = crashPoint;
+      cashoutInFlight = false;
       document.getElementById('chartWrap').classList.add('crashed');
       finalizeRoundOnCrash();
       renderState();
@@ -533,7 +545,9 @@ function handleWSMessage(msg){
       break;
 
     case "error":
+      cashoutInFlight = false;
       showBetMsg(msg.msg || "خطا", "err");
+      renderBetButton();
       break;
   }
 }
@@ -566,6 +580,7 @@ function upsertPlayer(p){
 }
 function finalizeRoundOnCrash(){
   renderPlayers();
+  // if I had a bet and didn't cash → record loss
   if(myBet){
     const item = {
       crash: crashPoint,
@@ -578,10 +593,13 @@ function finalizeRoundOnCrash(){
     historyList.unshift(item);
     if(historyList.length > 20) historyList.length = 20;
     renderHistory();
-  }
-  if(myBet && !myBet.cashedAt){
-    myBet = null;
-    refreshBalanceOnly();
+    if(!myBet.cashedAt){
+      myBet = null;
+      refreshBalanceOnly();
+    } else {
+      // cashed → clear bet for next round (button → "ثبت شرط")
+      myBet = null;
+    }
   }
 }
 function syncHistory(list){
@@ -630,16 +648,19 @@ function renderBetButton(){
 
   btn.classList.remove('place','cancel','cashout');
 
-  if(myBet && roundPhase === 'running'){
+  // 1) Active bet + running → CASHOUT with amount shown
+  if(myBet && !myBet.cashed && roundPhase === 'running'){
     btn.classList.add('cashout');
-    btn.disabled = false;
-    btn.textContent = `برداشت (${displayMultiplier.toFixed(2)}x)`;
+    btn.disabled = cashoutInFlight; // disable while sending
+    const currentAmt = Math.round((myBet.amount || 0) * displayMultiplier);
+    btn.innerHTML = `<span class="cashout-line"><span class="co-mult">${displayMultiplier.toFixed(2)}x</span><span class="co-amt">${fmtNum(currentAmt)} 🪙</span></span>`;
     input.disabled = true;
     slider.style.pointerEvents = 'none';
     slider.style.opacity = '.5';
     return;
   }
-  if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
+  // 2) Bet placed + waiting (betting/idle) → CANCEL
+  if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.classList.add('cancel');
     btn.disabled = false;
     btn.textContent = 'لغو شرط';
@@ -648,6 +669,17 @@ function renderBetButton(){
     slider.style.opacity = '.5';
     return;
   }
+  // 3) Bet cashed + running → button disappears, controls available for next round
+  if(myBet && myBet.cashed && roundPhase === 'running'){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'برداشت شد ✓';
+    input.disabled = true;
+    slider.style.pointerEvents = 'none';
+    slider.style.opacity = '.5';
+    return;
+  }
+  // 4) Bet + crashed → waiting
   if(myBet && roundPhase === 'crashed'){
     btn.classList.add('place');
     btn.disabled = true;
@@ -657,6 +689,7 @@ function renderBetButton(){
     slider.style.opacity = '.5';
     return;
   }
+  // 5) No bet + running/crashed → can't place
   if(!myBet && (roundPhase === 'running' || roundPhase === 'crashed')){
     btn.classList.add('place');
     btn.disabled = true;
@@ -666,6 +699,7 @@ function renderBetButton(){
     slider.style.opacity = '.5';
     return;
   }
+  // 6) No bet + idle/betting → can place
   btn.classList.add('place');
   btn.disabled = false;
   btn.textContent = 'ثبت شرط';
@@ -811,6 +845,7 @@ function initBetControls(){
   });
 
   btn.addEventListener('click', onBetButtonClick);
+  // for fastest cashout, also listen to pointerdown? No — click is fine with disabled state
 }
 
 function computeAmount(percent){
@@ -850,23 +885,29 @@ function updateSliderUI(fromInput=false){
 async function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
-  if(myBet && roundPhase === 'running'){
+  // CASHOUT — optimize for speed: no waiting, single send, disable immediately
+  if(myBet && !myBet.cashed && roundPhase === 'running'){
+    if(cashoutInFlight) return; // already sent
+    cashoutInFlight = true;
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
       } else {
-        showBetMsg("اتصال قطع است", "err");
+        cashoutInFlight = false;
         btn.disabled = false;
+        showBetMsg("اتصال قطع است", "err");
       }
     }catch(e){
-      showBetMsg("خطا", "err");
+      cashoutInFlight = false;
       btn.disabled = false;
+      showBetMsg("خطا", "err");
     }
     return;
   }
 
-  if(myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
+  // CANCEL
+  if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
@@ -885,6 +926,7 @@ async function onBetButtonClick(){
     return;
   }
 
+  // PLACE BET
   if(!myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
     if(!amount || amount < MIN_BET){
@@ -904,7 +946,7 @@ async function onBetButtonClick(){
           name: getUserName(),
           amount
         }));
-        myBet = { amount, cashedAt: null };
+        myBet = { amount, cashedAt: null, cashed: false };
         renderBetButton();
       } else {
         showBetMsg("اتصال قطع است", "err");
