@@ -455,11 +455,10 @@ let cashoutInFlight = false;
 /* ===== AUTO CASHOUT STATE ===== */
 let autoCashout = loadAutoValue();
 let autoInputFocused = false;
-let autoTriggered = false;
 
 /* ===== PRECONNECT CACHE ===== */
-let preStateCache = null;   // آخرین state دریافتی قبل از initGame
-let gameInited = false;     // آیا initGame اجرا شده؟
+let preStateCache = null;
+let gameInited = false;
 
 (function restorePending(){
   const pb = loadPendingBet();
@@ -476,9 +475,7 @@ const enterBtn = document.getElementById('enterBtn');
 const entryMsg = document.getElementById('entryMsg');
 
 function startLoading(){
-  // ← از همون اول WS رو وصل کن (قبل از اینکه بار پر بشه)
   preconnectWS();
-
   let p = 0;
   const iv = setInterval(()=>{
     p += 4 + Math.random() * 8;
@@ -552,17 +549,14 @@ function initGame(){
   renderBetButton();
   gameInited = true;
 
-  // اگه state از قبل کش شده، فوری اعمال کن
   if(preStateCache){
     const cached = preStateCache;
     preStateCache = null;
     handleWSMessage(cached);
   }
-  // اگه WS هنوز وصل نیست، وصل کن
   if(!ws || ws.readyState !== WebSocket.OPEN){
     connectWS();
   } else {
-    // hello بفرست تا state تازه بگیریم
     try{
       ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
     }catch(_){}
@@ -600,11 +594,7 @@ function startRenderLoop(){
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
       currentMultiplier = displayMultiplier;
 
-      if(myBet && !myBet.cashed && !autoTriggered && displayMultiplier >= autoCashout - 0.005){
-        autoTriggered = true;
-        triggerAutoCashout();
-      }
-
+      // برداشت خودکار سمت سرور انجام می‌شود؛ اینجا هیچ کاری لازم نیست.
       renderMultiplier();
       renderBetButton();
       drawChart(displayMultiplier, 'running');
@@ -613,21 +603,6 @@ function startRenderLoop(){
     }
   }
   rafId = requestAnimationFrame(loop);
-}
-
-function triggerAutoCashout(){
-  if(cashoutInFlight) return;
-  if(!ws || ws.readyState !== WebSocket.OPEN) return;
-  cashoutInFlight = true;
-  try{
-    ws.send(JSON.stringify({
-      type: "cashout",
-      user_id: getUserId(),
-      cashoutAt: autoCashout
-    }));
-  }catch(e){
-    cashoutInFlight = false;
-  }
 }
 
 function connectWS(){
@@ -662,7 +637,6 @@ function scheduleWSReconnect(){
 }
 
 function handleWSMessage(msg){
-  // ← قبل از initGame فقط state رو کش کن
   if(!gameInited){
     if(msg.type === "state") preStateCache = msg;
     return;
@@ -706,7 +680,6 @@ function handleWSMessage(msg){
         targetMultiplier = 1.0;
         crashPoint = 0;
         cashoutInFlight = false;
-        autoTriggered = false;
         document.getElementById('chartWrap').classList.remove('crashed');
         renderPlayers();
         renderBetButton();
@@ -764,7 +737,6 @@ function handleWSMessage(msg){
       currentMultiplier = crashPoint;
       targetMultiplier = crashPoint;
       cashoutInFlight = false;
-      autoTriggered = false;
       document.getElementById('chartWrap').classList.add('crashed');
       finalizeRoundOnCrash();
       renderState();
@@ -1342,10 +1314,10 @@ async function onBetButtonClick(){
           type: "place_bet",
           user_id: getUserId(),
           name: getUserName(),
-          amount
+          amount,
+          autoCashout: ac
         }));
         myBet = { amount, cashedAt: null, cashed: false };
-        autoTriggered = false;
         savePendingBet(myBet);
         renderBetButton();
       } else {
