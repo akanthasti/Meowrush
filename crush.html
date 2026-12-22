@@ -24,6 +24,7 @@
 html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;transition:background .3s,color .3s}
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px}
+
 #loadingScreen{position:fixed;inset:0;background:var(--panel);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 #loadingScreen.hide{display:none}
 .load-logo{width:88px;height:88px;margin-bottom:20px;filter:drop-shadow(0 6px 18px rgba(240,181,44,.4))}
@@ -32,6 +33,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .load-bar-wrap{width:min(80%,300px);height:8px;background:var(--card2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width .3s ease}
 .load-pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:700}
+
 #entryScreen{position:fixed;inset:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #entryScreen.show{display:flex}
 .entry-card{width:min(100%,360px);background:var(--panel);border:1.5px solid var(--line);border-radius:26px;padding:28px 22px;box-shadow:var(--shadow)}
@@ -48,14 +50,17 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .entry-btn:active:not(:disabled){transform:scale(.97)}
 .entry-msg{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;font-weight:700}
 .entry-back{margin-top:16px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
+
 #gameScreen{display:none}
 #gameScreen.show{display:block}
+
 .game-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
 .game-topbar .back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto}
 .game-topbar .back svg{width:18px;height:18px}
 .game-topbar .bal{display:flex;flex-direction:column;line-height:1.2;text-align:left;margin-right:auto}
 .game-topbar .bal small{font-size:10px;color:var(--muted)}
 .game-topbar .bal strong{font-size:14px;color:var(--accent);direction:ltr}
+
 .chart-wrap{position:relative;width:100%;aspect-ratio:16/10;background:radial-gradient(circle at 30% 20%, rgba(167,139,250,.18), transparent 60%),var(--panel);border-bottom:1px solid var(--line);overflow:hidden;transition:background .2s}
 .chart-wrap.crashed{background:radial-gradient(circle at 60% 40%, rgba(255,92,108,.4), transparent 65%),var(--panel)}
 #crashCanvas{width:100%;height:100%;display:block}
@@ -66,12 +71,15 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .status-line{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
 .countdown{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;padding:6px 14px;border-radius:12px;backdrop-filter:blur(6px);direction:ltr;z-index:3}
 .countdown.hide{display:none}
+
 .bet-section{padding:16px 14px 8px}
 .bet-label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+
 .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .quick-btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);border-radius:12px;padding:8px 4px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .1s}
 .quick-btn:active{transform:scale(.95)}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
+
 .slider-wrap{margin:8px 0 6px}
 .slider-track{position:relative;height:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,var(--accent2),#c4b5fd);transition:width .05s linear}
@@ -94,10 +102,87 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .bet-msg{font-size:12px;text-align:center;margin-top:10px;min-height:16px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
+
+/* ===== AUTO-CASHOUT PANEL ===== */
+.auto-panel{
+  margin-top:14px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:12px;
+}
+.auto-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--muted);font-weight:800;margin-bottom:10px;
+}
+.auto-head .auto-title{color:var(--ink);font-size:12.5px}
+.auto-head .auto-sub{font-size:10.5px;color:var(--muted);font-weight:400}
+
+.auto-row{display:flex;gap:10px;align-items:center}
+.auto-input{
+  width:92px;flex:0 0 auto;
+  padding:10px 8px;border-radius:12px;
+  border:1.5px solid var(--line);
+  background:var(--card2);color:var(--ink);
+  font-size:17px;font-weight:900;text-align:center;
+  direction:ltr;font-family:inherit;outline:none;
+  letter-spacing:.5px;
+}
+.auto-input:focus{border-color:var(--accent)}
+.auto-input:disabled{opacity:.55}
+.auto-input::placeholder{color:var(--muted);font-weight:600}
+.auto-input-wrap{position:relative;flex:0 0 auto}
+.auto-input-wrap::after{
+  content:"x";position:absolute;left:8px;top:50%;
+  transform:translateY(-50%);
+  font-size:13px;font-weight:900;color:var(--muted);
+  pointer-events:none;
+}
+.auto-input{padding-left:20px}
+
+.auto-slider{flex:1;min-width:0}
+.auto-track{
+  position:relative;height:8px;border-radius:8px;
+  background:var(--card2);border:1px solid var(--line);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
+}
+.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--accent),#ffd76a)}
+.auto-thumb{
+  position:absolute;top:50%;transform:translate(50%,-50%);
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+  z-index:2;pointer-events:none;
+}
+.auto-track:disabled{opacity:.55}
+
+.auto-quick{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:6px;margin-top:10px;
+}
+.auto-quick .aq-btn{
+  border:1px solid var(--line2);
+  background:var(--card2);color:var(--ink);
+  border-radius:10px;padding:7px 2px;
+  font-size:11px;font-weight:800;
+  cursor:pointer;font-family:inherit;
+  transition:transform .1s;
+  direction:ltr;
+}
+.auto-quick .aq-btn:active{transform:scale(.94)}
+.auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.auto-hint{
+  font-size:10.5px;color:var(--muted);
+  margin-top:8px;line-height:1.6;
+}
+.auto-hint b{color:var(--accent);font-weight:800}
+
 .tabs-section{padding:16px 14px 12px;border-top:1px solid var(--line);margin-top:10px}
 .tabs-head{display:flex;gap:8px;margin-bottom:12px}
 .tab-btn{flex:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:14px;padding:10px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
 .tab-btn.active{background:var(--accent-soft);color:var(--accent2);border-color:var(--line2)}
+
 .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .rtable{width:100%;border-collapse:collapse;font-size:12px}
 .rtable th{background:var(--card2);color:var(--muted);font-weight:800;font-size:10.5px;padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -109,10 +194,14 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
 .rtable td.me{color:var(--accent2)}
 .rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
 .rtable .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;direction:rtl}
+
 @media (max-width:380px){
   .rtable{font-size:11px}
   .rtable th{font-size:10px;padding:6px 2px}
   .rtable td{padding:6px 2px}
+  .auto-quick{grid-template-columns:repeat(5,1fr);gap:4px}
+  .auto-quick .aq-btn{font-size:10px;padding:6px 1px}
+  .auto-input{width:82px;font-size:15px}
 }
 </style>
 </head>
@@ -201,6 +290,38 @@ body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));font-fami
     </div>
     <button class="bet-btn place" id="betBtn">ثبت شرط</button>
     <div class="bet-msg" id="betMsg"></div>
+
+    <!-- ===== AUTO CASHOUT ===== -->
+    <div class="auto-panel" id="autoPanel">
+      <div class="auto-head">
+        <div>
+          <div class="auto-title">برداشت خودکار</div>
+          <div class="auto-sub">وقتی ضریب به این عدد رسید، خودکار برداشت می‌شه</div>
+        </div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-input-wrap">
+          <input class="auto-input" id="autoInput" type="text" inputmode="decimal"
+                 placeholder="2.00" value="2.00" autocomplete="off" maxlength="6">
+        </div>
+        <div class="auto-slider">
+          <div class="auto-track" id="autoTrack">
+            <div class="auto-fill" id="autoFill"></div>
+            <div class="auto-thumb" id="autoThumb"></div>
+          </div>
+        </div>
+      </div>
+      <div class="auto-quick">
+        <button class="aq-btn" data-aq="1.5">1.5x</button>
+        <button class="aq-btn" data-aq="2">2x</button>
+        <button class="aq-btn" data-aq="3">3x</button>
+        <button class="aq-btn" data-aq="5">5x</button>
+        <button class="aq-btn" data-aq="10">10x</button>
+      </div>
+      <div class="auto-hint">
+        اگه دست نزنی، خودکار روی <b>2.00x</b> برداشت می‌کنه.
+      </div>
+    </div>
   </div>
 
   <div class="tabs-section">
@@ -250,6 +371,10 @@ const ENTRY_MIN = 100_000;
 const MIN_BET = 1_000;
 const LS_HISTORY_KEY = "meowie_crash_history_v1";
 const LS_PENDING_BET_KEY = "meowie_crash_pending_bet_v1";
+const LS_AUTO_KEY = "meowie_crash_auto_v1";
+const AUTO_MIN = 1.01;
+const AUTO_MAX = 100;
+const AUTO_DEFAULT = 2.00;
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -275,7 +400,7 @@ async function apiGet(path){
   return r.json();
 }
 
-/* ===== LocalStorage helpers ===== */
+/* ===== LocalStorage ===== */
 function loadLocalHistory(){
   try{
     const raw = localStorage.getItem(LS_HISTORY_KEY);
@@ -300,6 +425,17 @@ function loadPendingBet(){
     return JSON.parse(raw);
   }catch(_){ return null; }
 }
+function saveAutoValue(v){
+  try{ localStorage.setItem(LS_AUTO_KEY, String(v)); }catch(_){}
+}
+function loadAutoValue(){
+  try{
+    const raw = localStorage.getItem(LS_AUTO_KEY);
+    const v = parseFloat(raw);
+    if(!isNaN(v) && v >= AUTO_MIN && v <= AUTO_MAX) return v;
+  }catch(_){}
+  return AUTO_DEFAULT;
+}
 
 let currentBalance = 0;
 let myBet = null;
@@ -318,7 +454,12 @@ let displayMultiplier = 1.0;
 let targetMultiplier = 1.0;
 let cashoutInFlight = false;
 
-// اگر راند قبلی نیمه‌کاره مونده بود، pending bet رو برگردون
+/* ===== AUTO CASHOUT STATE ===== */
+let autoCashout = loadAutoValue();   // مقدار فعلی (1.01..100)
+let autoInputFocused = false;        // جلوگیری از overwrite حین تایپ
+let autoTriggered = false;           // برای این راند خودکار برداشت شده؟
+
+/* restore pending bet */
 (function restorePending(){
   const pb = loadPendingBet();
   if(pb && pb.amount) myBet = pb;
@@ -395,6 +536,7 @@ function initGame(){
 
   updateBalanceUI();
   initBetControls();
+  initAutoCashout();
   initTabs();
   drawChart(1.0, 'idle');
   renderHistory();
@@ -432,6 +574,13 @@ function startRenderLoop(){
       }
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
       currentMultiplier = displayMultiplier;
+
+      // === AUTO CASHOUT CHECK ===
+      if(myBet && !myBet.cashed && !autoTriggered && displayMultiplier >= autoCashout - 0.005){
+        autoTriggered = true;
+        triggerAutoCashout();
+      }
+
       renderMultiplier();
       renderBetButton();
       drawChart(displayMultiplier, 'running');
@@ -440,6 +589,17 @@ function startRenderLoop(){
     }
   }
   rafId = requestAnimationFrame(loop);
+}
+
+function triggerAutoCashout(){
+  if(cashoutInFlight) return;
+  if(!ws || ws.readyState !== WebSocket.OPEN) return;
+  cashoutInFlight = true;
+  try{
+    ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
+  }catch(e){
+    cashoutInFlight = false;
+  }
 }
 
 function connectWS(){
@@ -502,18 +662,17 @@ function handleWSMessage(msg){
       if(msg.countdown != null) countdownLeft = msg.countdown;
       if(msg.phase === "betting"){
         playersMap.clear();
-        // اگه کاربر شرط نبسته یا شرطش تموم شده باشه
         if(myBet && (myBet.cashed || myBet.cashedAt)){
           myBet = null;
           savePendingBet(null);
         }
-        // اگه از راند قبل pending داریم و هنوز betting شروع شده، پاکش کن
         if(!myBet){ savePendingBet(null); }
         currentMultiplier = 1.0;
         displayMultiplier = 1.0;
         targetMultiplier = 1.0;
         crashPoint = 0;
         cashoutInFlight = false;
+        autoTriggered = false;   // reset برای راند جدید
         document.getElementById('chartWrap').classList.remove('crashed');
         renderPlayers();
         renderBetButton();
@@ -571,6 +730,7 @@ function handleWSMessage(msg){
       currentMultiplier = crashPoint;
       targetMultiplier = crashPoint;
       cashoutInFlight = false;
+      autoTriggered = false;
       document.getElementById('chartWrap').classList.add('crashed');
       finalizeRoundOnCrash();
       renderState();
@@ -587,7 +747,6 @@ function handleWSMessage(msg){
       break;
 
     case "history":
-      // تاریخچه‌ی سرور رو با تاریخچه‌ی محلی merge کن (محلی اولویت داره برای my_*)
       mergeServerHistory(msg.history);
       break;
 
@@ -601,7 +760,6 @@ function handleWSMessage(msg){
 
 function mergeServerHistory(serverList){
   if(!Array.isArray(serverList)) return;
-  // هر ردیف محلی که myBet داره رو نگه دار
   const localMap = new Map();
   historyList.forEach(h => {
     if(h.myBet != null){
@@ -613,9 +771,7 @@ function mergeServerHistory(serverList){
     const crash = Number(h.crash ?? 1.0);
     const ts = h.ts ?? 0;
     const key = crash.toFixed(2) + "|" + ts;
-    if(localMap.has(key)){
-      return localMap.get(key);
-    }
+    if(localMap.has(key)) return localMap.get(key);
     return {
       crash,
       myMult: h.my_mult != null ? Number(h.my_mult) : null,
@@ -838,6 +994,9 @@ function renderHistory(){
   }).join('');
 }
 
+/* ============================================================
+   BET CONTROLS (amount)
+   ============================================================ */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -960,6 +1119,145 @@ function updateSliderUI(fromInput=false){
   }
 }
 
+/* ============================================================
+   AUTO CASHOUT (logarithmic slider + input + quick buttons)
+   ============================================================ */
+function autoValueToPercent(v){
+  const clamped = Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
+  const logMin = Math.log(AUTO_MIN);
+  const logMax = Math.log(AUTO_MAX);
+  const logV = Math.log(clamped);
+  return Math.round(((logV - logMin) / (logMax - logMin)) * 100);
+}
+function autoPercentToValue(p){
+  p = Math.max(0, Math.min(100, p));
+  const logMin = Math.log(AUTO_MIN);
+  const logMax = Math.log(AUTO_MAX);
+  const logV = logMin + (logMax - logMin) * (p / 100);
+  let v = Math.exp(logV);
+  // گرد به ۲ رقم اعشار، و اگر خیلی نزدیک به 2/3/5/10 بود، snap
+  v = Math.round(v * 100) / 100;
+  return Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
+}
+
+function formatAuto(v){
+  return Number(v).toFixed(2);
+}
+
+function updateAutoUI(fromInput=false){
+  const fill = document.getElementById('autoFill');
+  const thumb = document.getElementById('autoThumb');
+  const input = document.getElementById('autoInput');
+  const pct = autoValueToPercent(autoCashout);
+  fill.style.width = pct + '%';
+  thumb.style.right = (pct - 1) + '%';
+  if(!fromInput && !autoInputFocused){
+    input.value = formatAuto(autoCashout);
+  }
+}
+
+function setAutoValue(v, opts={}){
+  if(isNaN(v)) return;
+  v = Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
+  v = Math.round(v * 100) / 100;
+  autoCashout = v;
+  saveAutoValue(v);
+  updateAutoUI(opts.fromInput ? false : false);
+  if(opts.fromInput){
+    // اگه از اینپوت میاد، خودمون input رو دست نمی‌زنیم
+  } else {
+    const input = document.getElementById('autoInput');
+    if(!autoInputFocused) input.value = formatAuto(v);
+  }
+}
+
+function initAutoCashout(){
+  const input = document.getElementById('autoInput');
+  const track = document.getElementById('autoTrack');
+
+  // مقدار اولیه
+  input.value = formatAuto(autoCashout);
+  updateAutoUI();
+
+  input.addEventListener('focus', ()=>{ autoInputFocused = true; });
+  input.addEventListener('blur', ()=>{
+    autoInputFocused = false;
+    let raw = input.value.replace(',', '.').replace(/[^\d.]/g,'');
+    // اگه چند تا نقطه داشت، فقط اولی رو نگه دار
+    const parts = raw.split('.');
+    if(parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+    let v = parseFloat(raw);
+    if(isNaN(v)) v = AUTO_DEFAULT;
+    setAutoValue(v);
+    input.value = formatAuto(autoCashout);
+  });
+
+  input.addEventListener('input', ()=>{
+    let raw = input.value.replace(',', '.').replace(/[^\d.]/g,'');
+    const parts = raw.split('.');
+    if(parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+    input.value = raw;
+    // live update (بدون clamp شدید تا کاربر بتونه تایپ کنه)
+    let v = parseFloat(raw);
+    if(!isNaN(v) && v >= AUTO_MIN && v <= AUTO_MAX){
+      autoCashout = Math.round(v * 100) / 100;
+      saveAutoValue(autoCashout);
+      const pct = autoValueToPercent(autoCashout);
+      document.getElementById('autoFill').style.width = pct + '%';
+      document.getElementById('autoThumb').style.right = (pct - 1) + '%';
+    }
+  });
+
+  // اسلایدر لگاریتمی
+  let activeId = null;
+  function setFromClientX(clientX){
+    const rect = track.getBoundingClientRect();
+    let p = ((rect.right - clientX) / rect.width) * 100;
+    p = Math.max(0, Math.min(100, p));
+    const v = autoPercentToValue(p);
+    autoCashout = v;
+    saveAutoValue(v);
+    const pct = autoValueToPercent(v);
+    document.getElementById('autoFill').style.width = pct + '%';
+    document.getElementById('autoThumb').style.right = (pct - 1) + '%';
+    if(!autoInputFocused){
+      input.value = formatAuto(v);
+    }
+  }
+  track.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    activeId = e.pointerId;
+    try{ track.setPointerCapture(e.pointerId); }catch(_){}
+    setFromClientX(e.clientX);
+  });
+  track.addEventListener('pointermove', e=>{
+    if(activeId !== e.pointerId) return;
+    e.preventDefault();
+    setFromClientX(e.clientX);
+  }, {passive:false});
+  function endDrag(e){
+    if(activeId === null) return;
+    if(e && e.pointerId !== activeId) return;
+    try{ track.releasePointerCapture(activeId); }catch(_){}
+    activeId = null;
+  }
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  track.addEventListener('lostpointercapture', endDrag);
+
+  // دکمه‌های سریع
+  document.querySelectorAll('.aq-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const v = parseFloat(b.dataset.aq);
+      if(isNaN(v)) return;
+      setAutoValue(v);
+    });
+  });
+}
+
+/* ============================================================
+   BET BUTTON
+   ============================================================ */
 async function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
@@ -1013,6 +1311,13 @@ async function onBetButtonClick(){
       showBetMsg("موجودی کافی نیست", "err");
       return;
     }
+    // اعتبارسنجی autoCashout
+    let ac = parseFloat(document.getElementById('autoInput').value);
+    if(isNaN(ac)) ac = AUTO_DEFAULT;
+    ac = Math.max(AUTO_MIN, Math.min(AUTO_MAX, Math.round(ac * 100) / 100));
+    autoCashout = ac;
+    saveAutoValue(ac);
+
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
@@ -1023,6 +1328,7 @@ async function onBetButtonClick(){
           amount
         }));
         myBet = { amount, cashedAt: null, cashed: false };
+        autoTriggered = false;
         savePendingBet(myBet);
         renderBetButton();
       } else {
