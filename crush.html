@@ -452,11 +452,9 @@ let displayMultiplier = 1.0;
 let targetMultiplier = 1.0;
 let cashoutInFlight = false;
 
-/* ===== AUTO CASHOUT STATE ===== */
 let autoCashout = loadAutoValue();
 let autoInputFocused = false;
 
-/* ===== PRECONNECT CACHE ===== */
 let preStateCache = null;
 let gameInited = false;
 
@@ -544,19 +542,13 @@ function initGame(){
   renderBetButton();
   gameInited = true;
 
-  // از سرور state تازه بگیر
-  if(!ws || ws.readyState !== WebSocket.OPEN){
-    connectWS();
-  } else {
+  // همیشه hello بفرست تا state تازه با uid درست بگیریم
+  if(ws && ws.readyState === WebSocket.OPEN){
     try{
       ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
     }catch(_){}
-  }
-  // state کش شده هم اعمال کن
-  if(preStateCache){
-    const cached = preStateCache;
-    preStateCache = null;
-    handleWSMessage(cached);
+  } else {
+    connectWS();
   }
   startRenderLoop();
 }
@@ -650,7 +642,6 @@ function handleWSMessage(msg){
       if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      // همیشه از سرور: اگه myBet نبود، null کن
       if(msg.myBet){
         myBet = {
           amount: msg.myBet.amount,
@@ -662,6 +653,7 @@ function handleWSMessage(msg){
       }
       savePendingBet(myBet);
       if(Array.isArray(msg.players)) syncPlayers(msg.players);
+      if(Array.isArray(msg.history)) mergeServerHistory(msg.history);
       renderState();
       break;
 
@@ -740,7 +732,6 @@ function handleWSMessage(msg){
       document.getElementById('chartWrap').classList.add('crashed');
       finalizeRoundOnCrash();
       renderState();
-      // همگام‌سازی بالانس با سرور (محافظ نهایی)
       refreshBalanceOnly();
       setTimeout(()=>{
         if(roundPhase === 'crashed'){
@@ -768,28 +759,14 @@ function handleWSMessage(msg){
 
 function mergeServerHistory(serverList){
   if(!Array.isArray(serverList)) return;
-  const localMap = new Map();
-  historyList.forEach(h => {
-    if(h.myBet != null){
-      const key = (h.crash||0).toFixed(2) + "|" + (h.ts||0);
-      localMap.set(key, h);
-    }
-  });
-  const merged = serverList.slice(0, 20).map(h => {
-    const crash = Number(h.crash ?? 1.0);
-    const ts = h.ts ?? 0;
-    const key = crash.toFixed(2) + "|" + ts;
-    if(localMap.has(key)) return localMap.get(key);
-    return {
-      crash,
-      myMult: h.my_mult != null ? Number(h.my_mult) : null,
-      myBet: h.my_bet != null ? Number(h.my_bet) : null,
-      myProfit: h.my_profit != null ? Number(h.my_profit) : null,
-      myWon: !!h.my_won,
-      ts
-    };
-  });
-  historyList = merged;
+  historyList = serverList.slice(0, 20).map(h => ({
+    crash: Number(h.crash ?? 1.0),
+    myMult: h.my_mult != null ? Number(h.my_mult) : null,
+    myBet: h.my_bet != null ? Number(h.my_bet) : null,
+    myProfit: h.my_profit != null ? Number(h.my_profit) : null,
+    myWon: !!h.my_won,
+    ts: h.ts ?? 0
+  }));
   saveLocalHistory(historyList);
   renderHistory();
 }
