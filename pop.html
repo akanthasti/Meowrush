@@ -300,16 +300,13 @@ let ws = null;
 let wsRetryTimer = null;
 let gameInited = false;
 
-let popPhase = "betting";
-let currentStage = 0;
-let myBet = null;
+let popPhase = "betting";   // betting | stage_betting | stage_reveal | finished
+let currentStage = 0;       // 1..5 (global)
+let myBet = null;           // { amount, stage, cashed, cashedStage, failedStage, picked, choice, reviveUsed }
 let stageMultiplier = 1.30;
 let stageCountdown = 0;
 let historyList = [];
 let playersMap = new Map();
-let lastMines = {};       // stage -> Set(cols)
-let lastPicks = {};       // stage -> {uid: col}
-let lastResults = {};     // stage -> {uid: 'win'|'lose'}
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -381,11 +378,13 @@ document.getElementById('backBtn').addEventListener('click', ()=>{
 function initGame(){
   if(gameInited) return;
   gameInited = true;
+
   updateBalanceUI();
   initBetControls();
   initTabs();
   buildBoard();
   renderAll();
+
   if(ws && ws.readyState === WebSocket.OPEN){
     try{
       ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
@@ -418,13 +417,19 @@ function connectWS(){
     try{ msg = JSON.parse(ev.data); }catch(_){ return; }
     handleWSMessage(msg);
   };
-  ws.onclose = ()=>{ ws = null; scheduleWSReconnect(); };
+  ws.onclose = ()=>{
+    ws = null;
+    scheduleWSReconnect();
+  };
   ws.onerror = ()=>{};
 }
 
 function scheduleWSReconnect(){
   if(wsRetryTimer) return;
-  wsRetryTimer = setTimeout(()=>{ wsRetryTimer = null; connectWS(); }, 2000);
+  wsRetryTimer = setTimeout(()=>{
+    wsRetryTimer = null;
+    connectWS();
+  }, 2000);
 }
 
 function handleWSMessage(msg){
@@ -437,7 +442,9 @@ function handleWSMessage(msg){
       if(typeof msg.multiplier === 'number') stageMultiplier = msg.multiplier;
       if(typeof msg.countdown === 'number') stageCountdown = msg.countdown;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      if(msg.myBet) myBet = { ...msg.myBet }; else myBet = null;
+      if(msg.myBet){
+        myBet = { ...msg.myBet };
+      } else myBet = null;
       if(Array.isArray(msg.players)) syncPlayers(msg.players);
       if(Array.isArray(msg.history)) syncHistory(msg.history);
       renderAll();
@@ -451,7 +458,6 @@ function handleWSMessage(msg){
         myBet = null;
         currentStage = 0;
         stageMultiplier = ROW_MULTS[0];
-        lastMines = {}; lastPicks = {}; lastResults = {};
         clearBoardReveals();
       }
       renderAll();
@@ -464,52 +470,30 @@ function handleWSMessage(msg){
 
     case "player_bet":
       if(msg.player){
-        if(msg.player.bet === 0) playersMap.delete(String(msg.player.user_id));
-        else playersMap.set(String(msg.player.user_id), { ...msg.player });
+        if(msg.player.bet === 0){
+          playersMap.delete(String(msg.player.user_id));
+        } else {
+          playersMap.set(String(msg.player.user_id), { ...msg.player });
+        }
         renderPlayers();
       }
       break;
 
-    case "players_update":
-      if(Array.isArray(msg.players)) syncPlayers(msg.players);
-      break;
-
-    case "stage_started":
-      currentStage = msg.stage;
-      stageMultiplier = ROW_MULTS[msg.stage - 1] || 1.30;
-      stageCountdown = msg.countdown || 0;
-      if(myBet && myBet.failedStage === msg.stage) myBet.picked = true;
-      renderAll();
-      break;
-
-    case "stage_result":
-      if(msg.result === 'lose'){
-        if(myBet){ myBet.failedStage = msg.stage; myBet.picked = true; }
-        showBetMsg(`پوپ خوردی تو ردیف ${toFa(msg.stage)}!`, "err");
-      } else {
-        if(myBet){ myBet.stage = msg.stage; myBet.picked = true; }
-        showBetMsg(`ردیف ${toFa(msg.stage)} رو رد کردی!`, "ok");
-      }
-      renderAll();
-      break;
-
     case "stage_reveal":
-      lastMines[msg.stage] = new Set(msg.mines || []);
-      lastPicks[msg.stage] = msg.picks || {};
-      lastResults[msg.stage] = msg.results || {};
       handleStageReveal(msg);
       break;
 
     case "stage_advanced":
-      currentStage = msg.stage;
-      stageMultiplier = ROW_MULTS[msg.stage - 1] || 1.30;
       if(myBet) myBet.stage = msg.stage;
+      currentStage = msg.stage;
+      stageMultiplier = ROW_MULTS[Math.min(msg.stage, ROWS)-1];
       renderAll();
       break;
 
     case "player_failed":
       if(msg.user_id === getUserId() && myBet){
         myBet.failedStage = msg.stage;
+        myBet.picked = true;
       }
       if(playersMap.has(String(msg.user_id))){
         const p = playersMap.get(String(msg.user_id));
@@ -529,22 +513,28 @@ function handleWSMessage(msg){
       if(playersMap.has(String(msg.user_id))){
         const p = playersMap.get(String(msg.user_id));
         p.failedStage = null;
+        p.stage = msg.stage;
         playersMap.set(String(msg.user_id), p);
       }
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      showBetMsg("ادامه با پرداخت مجدد!", "ok");
       renderAll();
       break;
 
     case "cashout":
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      if(myBet){ myBet.cashed = true; myBet.cashedStage = msg.stage; }
+      if(myBet){
+        myBet.cashed = true;
+        myBet.cashedStage = msg.stage;
+      }
       showBetMsg(`برداشت شد: ${fmtNum(msg.amount)} (${msg.multiplier.toFixed(2)}x)`, "ok");
       renderAll();
       break;
 
     case "player_cashout":
-      if(msg.player){ playersMap.set(String(msg.player.user_id), { ...msg.player }); renderPlayers(); }
+      if(msg.player){
+        playersMap.set(String(msg.player.user_id), { ...msg.player });
+        renderPlayers();
+      }
       break;
 
     case "round_finished":
@@ -554,13 +544,18 @@ function handleWSMessage(msg){
       break;
 
     case "balance":
-      currentBalance = msg.balance; updateBalanceUI(); break;
+      currentBalance = msg.balance;
+      updateBalanceUI();
+      break;
 
     case "history":
-      syncHistory(msg.history); break;
+      syncHistory(msg.history);
+      break;
 
     case "error":
-      showBetMsg(msg.msg || "خطا", "err"); renderAll(); break;
+      showBetMsg(msg.msg || "خطا", "err");
+      renderAll();
+      break;
   }
 }
 
@@ -581,6 +576,7 @@ function syncHistory(list){
   renderHistory();
 }
 
+/* ===== BOARD ===== */
 function buildBoard(){
   const wrap = document.getElementById('popRows');
   wrap.innerHTML = '';
@@ -600,6 +596,7 @@ function buildBoard(){
           <button class="pop-cell" data-row="${r}" data-col="${c}"></button>
         `).join('')}
       </div>
+      <div class="pop-row-result" data-row-result="${r}"></div>
     `;
     wrap.appendChild(rowEl);
   }
@@ -621,7 +618,8 @@ function renderRowStates(){
   rows.forEach((rowEl, r) => {
     rowEl.classList.remove('active','locked','failed');
     const cells = rowEl.querySelectorAll('.pop-cell');
-
+    const nextStage = currentStage; // شماره ردیف بعدی که باید انتخاب کنه (1..5)
+    // اگه مرحله‌ی جاری (global) روی این ردیفه → active
     if(popPhase === 'stage_betting' && r === currentStage - 1){
       rowEl.classList.add('active');
     } else if(myBet && myBet.failedStage === r + 1){
@@ -646,9 +644,11 @@ function renderRowStates(){
 }
 
 function handleStageReveal(msg){
+  // msg: { stage, mines: [col...], picks: {uid: col}, results: {uid: 'win'|'lose'} }
   const rowIdx = msg.stage - 1;
   const rowEl = document.querySelector(`.pop-row[data-row="${rowIdx}"]`);
   if(!rowEl) return;
+
   const cells = rowEl.querySelectorAll('.pop-cell');
   const minesSet = new Set(msg.mines || []);
   const picks = msg.picks || {};
@@ -674,9 +674,19 @@ function handleStageReveal(msg){
       const isMine = minesSet.has(myCol);
       myCell.classList.add(isMine ? 'picked-pop' : 'picked-safe');
     }
-    if(myBet && results[myId] === 'lose') myBet.failedStage = msg.stage;
-    if(myBet && results[myId] === 'win') myBet.stage = msg.stage;
+    if(myBet && results[myId] === 'lose'){
+      myBet.failedStage = msg.stage;
+    }
+    if(myBet && results[myId] === 'win'){
+      myBet.stage = msg.stage;
+    }
   }
+
+  // اگه کاربر انتخاب نکرد، failedStage از server میاد
+  if(myBet && results[myId] === 'lose' && myBet.failedStage === null){
+    myBet.failedStage = msg.stage;
+  }
+
   renderAll();
 }
 
@@ -696,7 +706,7 @@ function renderStatus(){
     m.textContent = '×' + ROW_MULTS[0].toFixed(2);
   } else if(popPhase === 'stage_betting'){
     if(myBet && myBet.failedStage === currentStage){
-      t.textContent = `باختی در ردیف ${toFa(currentStage)} — ادامه با پرداخت مجدد`;
+      t.textContent = `باختی در ردیف ${toFa(currentStage)} — می‌تونی یکبار ادامه بدی`;
     } else if(myBet && myBet.cashed){
       t.textContent = `برداشت شد در ردیف ${toFa(myBet.cashedStage)}`;
     } else if(myBet && !myBet.picked){
@@ -721,7 +731,9 @@ function renderBetButton(){
   const input = document.getElementById('amountInput');
   const slider = document.getElementById('sliderWrap');
   const quickRow = document.querySelector('.quick-row');
+
   btn.classList.remove('place','cancel','cashout','revive');
+
   const setControlsEnabled = (enabled)=>{
     input.disabled = !enabled;
     slider.style.pointerEvents = enabled ? 'auto' : 'none';
@@ -729,46 +741,95 @@ function renderBetButton(){
     quickRow.querySelectorAll('button').forEach(b=> b.disabled = !enabled);
   };
 
+  // playing + has bet + failedStage + !reviveUsed → revive button
   if(popPhase === 'stage_betting' && myBet && myBet.failedStage === currentStage && !myBet.reviveUsed){
     btn.classList.add('revive');
     btn.disabled = false;
-    btn.innerHTML = `<div class="cashout-label">ادامه با پرداخت مجدد</div><div class="cashout-line"><span class="co-amt">${fmtNum(myBet.amount)} 🪙</span></div>`;
+    btn.innerHTML = `
+      <div class="cashout-label">ادامه با پرداخت مجدد</div>
+      <div class="cashout-line">
+        <span class="co-amt">${fmtNum(myBet.amount)} 🪙</span>
+      </div>`;
     setControlsEnabled(false);
     return;
   }
+
+  // playing + has bet + not failed + not cashed + stage >= 1 → cashout
   if(popPhase === 'stage_betting' && myBet && !myBet.cashed && myBet.failedStage === null && (myBet.stage || 0) >= 1){
     btn.classList.add('cashout');
     btn.disabled = false;
     const mult = ROW_MULTS[Math.min(myBet.stage, ROWS) - 1] || 1.30;
     const amt = Math.round((myBet.amount || 0) * mult);
-    btn.innerHTML = `<div class="cashout-label">برداشت</div><div class="cashout-line"><span class="co-mult">${mult.toFixed(2)}x</span><span class="co-amt">${fmtNum(amt)} 🪙</span></div>`;
+    btn.innerHTML = `
+      <div class="cashout-label">برداشت</div>
+      <div class="cashout-line">
+        <span class="co-mult">${mult.toFixed(2)}x</span>
+        <span class="co-amt">${fmtNum(amt)} 🪙</span>
+      </div>`;
     setControlsEnabled(false);
     return;
   }
+
   if(popPhase === 'stage_betting' && myBet && myBet.cashed){
-    btn.classList.add('place'); btn.disabled = true; btn.textContent = 'برداشت شد ✓'; setControlsEnabled(false); return;
-  }
-  if(popPhase === 'stage_betting' && myBet && myBet.failedStage === currentStage && myBet.reviveUsed){
-    btn.classList.add('place'); btn.disabled = true; btn.textContent = 'باختی!'; setControlsEnabled(false); return;
-  }
-  if(popPhase === 'stage_betting' && !myBet){
-    btn.classList.add('place'); btn.disabled = true; btn.textContent = 'راند در جریانه'; setControlsEnabled(false); return;
-  }
-  if(popPhase === 'stage_reveal'){
-    btn.classList.add('place'); btn.disabled = true; btn.textContent = 'نمایش نتیجه…'; setControlsEnabled(false); return;
-  }
-  if(popPhase === 'betting'){
-    if(myBet){ btn.classList.add('cancel'); btn.disabled = false; btn.textContent = 'لغو شرط'; setControlsEnabled(false); }
-    else { btn.classList.add('place'); btn.disabled = false; btn.textContent = 'ثبت شرط'; setControlsEnabled(true); }
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'برداشت شد ✓';
+    setControlsEnabled(false);
     return;
   }
-  btn.classList.add('place'); btn.disabled = true; btn.textContent = 'در انتظار راند بعد'; setControlsEnabled(false);
+
+  if(popPhase === 'stage_betting' && myBet && myBet.failedStage === currentStage && myBet.reviveUsed){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'باختی!';
+    setControlsEnabled(false);
+    return;
+  }
+
+  if(popPhase === 'stage_betting' && !myBet){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'راند در جریانه';
+    setControlsEnabled(false);
+    return;
+  }
+
+  if(popPhase === 'stage_reveal'){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'نمایش نتیجه…';
+    setControlsEnabled(false);
+    return;
+  }
+
+  if(popPhase === 'betting'){
+    if(myBet){
+      btn.classList.add('cancel');
+      btn.disabled = false;
+      btn.textContent = 'لغو شرط';
+      setControlsEnabled(false);
+    } else {
+      btn.classList.add('place');
+      btn.disabled = false;
+      btn.textContent = 'ثبت شرط';
+      setControlsEnabled(true);
+    }
+    return;
+  }
+
+  btn.classList.add('place');
+  btn.disabled = true;
+  btn.textContent = 'در انتظار راند بعد';
+  setControlsEnabled(false);
 }
 
 function renderPlayers(){
   const tbody = document.getElementById('playersBody');
   const arr = Array.from(playersMap.values());
-  if(!arr.length){ tbody.innerHTML = '<tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr>'; return; }
+  if(!arr.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr>';
+    return;
+  }
   tbody.innerHTML = arr.map(p=>{
     const me = String(p.user_id) === getUserId();
     const nameCls = me ? 'name me' : 'name';
@@ -789,7 +850,10 @@ function renderPlayers(){
 
 function renderHistory(){
   const tbody = document.getElementById('historyBody');
-  if(!historyList.length){ tbody.innerHTML = '<tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr>'; return; }
+  if(!historyList.length){
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr>';
+    return;
+  }
   tbody.innerHTML = historyList.map(h=>{
     const won = h.result === 'win';
     const cls = won ? 'hi' : 'lo';
@@ -802,6 +866,7 @@ function renderHistory(){
   }).join('');
 }
 
+/* ===== BET CONTROLS ===== */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -825,9 +890,24 @@ function initBetControls(){
     sliderAmount = computeAmount(sliderPercent);
     updateSliderUI();
   }
-  track.addEventListener('pointerdown', e=>{ e.preventDefault(); activeId = e.pointerId; try{ track.setPointerCapture(e.pointerId); }catch(_){} setFromClientX(e.clientX); });
-  track.addEventListener('pointermove', e=>{ if(activeId !== e.pointerId) return; e.preventDefault(); setFromClientX(e.clientX); }, {passive:false});
-  function endDrag(e){ if(activeId === null) return; if(e && e.pointerId !== activeId) return; try{ track.releasePointerCapture(activeId); }catch(_){} activeId = null; updateSliderUI(); }
+  track.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    activeId = e.pointerId;
+    try{ track.setPointerCapture(e.pointerId); }catch(_){}
+    setFromClientX(e.clientX);
+  });
+  track.addEventListener('pointermove', e=>{
+    if(activeId !== e.pointerId) return;
+    e.preventDefault();
+    setFromClientX(e.clientX);
+  }, {passive:false});
+  function endDrag(e){
+    if(activeId === null) return;
+    if(e && e.pointerId !== activeId) return;
+    try{ track.releasePointerCapture(activeId); }catch(_){}
+    activeId = null;
+    updateSliderUI();
+  }
   track.addEventListener('pointerup', endDrag);
   track.addEventListener('pointercancel', endDrag);
   track.addEventListener('lostpointercapture', endDrag);
@@ -906,6 +986,7 @@ function updateSliderUI(fromInput=false){
   }
 }
 
+/* ===== ACTIONS ===== */
 function onCellClick(cell){
   if(popPhase !== 'stage_betting') return;
   if(!myBet || myBet.cashed) return;
@@ -915,7 +996,13 @@ function onCellClick(cell){
   if(row !== currentStage - 1) return;
   const col = parseInt(cell.dataset.col);
   if(!ws || ws.readyState !== WebSocket.OPEN) return;
-  ws.send(JSON.stringify({ type: "choose", user_id: getUserId(), row, col }));
+  ws.send(JSON.stringify({
+    type: "choose",
+    user_id: getUserId(),
+    row: row,
+    col: col
+  }));
+  // optimistic: disable all cells in this row
   cell.closest('.pop-row').querySelectorAll('.pop-cell').forEach(c=> c.disabled = true);
   myBet.picked = true;
   renderStatus();
@@ -924,26 +1011,41 @@ function onCellClick(cell){
 function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
+  // REVIVE
   if(popPhase === 'stage_betting' && myBet && myBet.failedStage === currentStage && !myBet.reviveUsed){
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({ type: "revive", user_id: getUserId() }));
-      } else { btn.disabled = false; showBetMsg("اتصال قطع است", "err"); }
-    }catch(e){ btn.disabled = false; showBetMsg("خطا", "err"); }
+      } else {
+        btn.disabled = false;
+        showBetMsg("اتصال قطع است", "err");
+      }
+    }catch(e){
+      btn.disabled = false;
+      showBetMsg("خطا", "err");
+    }
     return;
   }
 
+  // CASHOUT
   if(popPhase === 'stage_betting' && myBet && !myBet.cashed && myBet.failedStage === null && (myBet.stage || 0) >= 1){
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({ type: "cashout", user_id: getUserId() }));
-      } else { btn.disabled = false; showBetMsg("اتصال قطع است", "err"); }
-    }catch(e){ btn.disabled = false; showBetMsg("خطا", "err"); }
+      } else {
+        btn.disabled = false;
+        showBetMsg("اتصال قطع است", "err");
+      }
+    }catch(e){
+      btn.disabled = false;
+      showBetMsg("خطا", "err");
+    }
     return;
   }
 
+  // CANCEL
   if(popPhase === 'betting' && myBet){
     btn.disabled = true;
     try{
@@ -952,25 +1054,52 @@ function onBetButtonClick(){
         myBet = null;
         showBetMsg("شرط لغو شد", "ok");
         renderAll();
-      } else { btn.disabled = false; showBetMsg("اتصال قطع است", "err"); }
-    }catch(e){ btn.disabled = false; showBetMsg("خطا", "err"); }
+      } else {
+        btn.disabled = false;
+        showBetMsg("اتصال قطع است", "err");
+      }
+    }catch(e){
+      btn.disabled = false;
+      showBetMsg("خطا", "err");
+    }
     return;
   }
 
+  // PLACE BET
   if(popPhase === 'betting' && !myBet){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
-    if(!amount || amount < MIN_BET){ showBetMsg(`حداقل شرط ${fmtNum(MIN_BET)} است`, "err"); return; }
-    if(amount > currentBalance){ showBetMsg("موجودی کافی نیست", "err"); return; }
+    if(!amount || amount < MIN_BET){
+      showBetMsg(`حداقل شرط ${fmtNum(MIN_BET)} است`, "err");
+      return;
+    }
+    if(amount > currentBalance){
+      showBetMsg("موجودی کافی نیست", "err");
+      return;
+    }
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
-        ws.send(JSON.stringify({ type: "place_bet", user_id: getUserId(), name: getUserName(), amount }));
+        ws.send(JSON.stringify({
+          type: "place_bet",
+          user_id: getUserId(),
+          name: getUserName(),
+          amount
+        }));
         myBet = { amount, stage: 0, cashed: false, cashedStage: null, failedStage: null, picked: false, reviveUsed: false };
         const myId = getUserId();
-        playersMap.set(myId, { user_id: myId, name: getUserName(), bet: amount, stage: 0, cashed: false, cashedStage: null, failedStage: null });
+        playersMap.set(myId, {
+          user_id: myId, name: getUserName(), bet: amount,
+          stage: 0, cashed: false, cashedStage: null, failedStage: null
+        });
         renderAll();
-      } else { btn.disabled = false; showBetMsg("اتصال قطع است", "err"); }
-    }catch(e){ btn.disabled = false; showBetMsg("خطا", "err"); }
+      } else {
+        btn.disabled = false;
+        showBetMsg("اتصال قطع است", "err");
+      }
+    }catch(e){
+      btn.disabled = false;
+      showBetMsg("خطا", "err");
+    }
     return;
   }
 }
@@ -980,7 +1109,10 @@ function showBetMsg(text, cls){
   el.textContent = text;
   el.className = 'bet-msg ' + (cls || '');
   clearTimeout(showBetMsg._t);
-  showBetMsg._t = setTimeout(()=>{ el.textContent = ''; el.className = 'bet-msg'; }, 3000);
+  showBetMsg._t = setTimeout(()=>{
+    el.textContent = '';
+    el.className = 'bet-msg';
+  }, 3000);
 }
 
 function initTabs(){
