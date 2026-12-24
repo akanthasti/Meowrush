@@ -9,25 +9,13 @@
 <link rel="stylesheet" href="style.css">
 <style>
 :root{
-  --bg0:#070511;
-  --bg1:#0d0920;
-  --bg2:#160f33;
-  --panel:rgba(17,12,38,.86);
-  --card:rgba(25,18,54,.78);
-  --card2:rgba(34,25,72,.72);
-  --line:rgba(136,99,255,.22);
-  --line2:rgba(178,132,255,.5);
-  --ink:#f4efff;
-  --muted:#9d92c2;
-  --gold:#ffc83d;
-  --gold2:#ffe89a;
-  --violet:#8b5cf6;
-  --violet2:#c084fc;
-  --green:#3ee6a4;
-  --red:#ff5b7c;
-  --accent:#ffc83d;
-  --accent2:#a855f7;
-  --accent-soft:rgba(168,85,247,.18);
+  --bg0:#070511;--bg1:#0d0920;--bg2:#160f33;
+  --panel:rgba(17,12,38,.86);--card:rgba(25,18,54,.78);--card2:rgba(34,25,72,.72);
+  --line:rgba(136,99,255,.22);--line2:rgba(178,132,255,.5);
+  --ink:#f4efff;--muted:#9d92c2;
+  --gold:#ffc83d;--gold2:#ffe89a;--violet:#8b5cf6;--violet2:#c084fc;
+  --green:#3ee6a4;--red:#ff5b7c;
+  --accent:#ffc83d;--accent2:#a855f7;
   --shadow:0 14px 44px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box}
@@ -38,73 +26,31 @@ body{
     radial-gradient(1100px 620px at 85% -8%, rgba(139,92,246,.28), transparent 60%),
     radial-gradient(900px 520px at 8% 108%, rgba(255,200,61,.12), transparent 60%),
     linear-gradient(180deg,var(--bg1) 0%, var(--bg0) 100%);
-  font-family:Tahoma,Arial,sans-serif;
-  color:var(--ink);
-  min-height:100vh;
+  font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh;
 }
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px;position:relative}
 
-#loadingScreen{
-  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;padding:24px;
-  background:
-    radial-gradient(700px 500px at 50% 35%, rgba(139,92,246,.25), transparent 65%),
-    linear-gradient(180deg,#0c0820,#06040f);
-}
+#loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(700px 500px at 50% 35%, rgba(139,92,246,.25), transparent 65%),linear-gradient(180deg,#0c0820,#06040f)}
 #loadingScreen.hide{display:none}
-.load-logo{width:96px;height:96px;margin-bottom:18px;filter:drop-shadow(0 8px 28px rgba(255,200,61,.45));font-size:74px;line-height:1;display:grid;place-items:center}
-.load-title{font-size:20px;font-weight:900;margin-bottom:8px;color:var(--ink)}
+.load-logo{width:96px;height:96px;margin-bottom:18px;display:grid;place-items:center;font-size:74px;line-height:1;filter:drop-shadow(0 8px 28px rgba(255,200,61,.45))}
+.load-title{font-size:20px;font-weight:900;margin-bottom:8px}
 .load-sub{font-size:12.5px;color:var(--muted);margin-bottom:26px}
 .load-bar-wrap{width:min(80%,300px);height:8px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--violet2));border-radius:8px;transition:width .3s ease;box-shadow:0 0 16px rgba(255,200,61,.55)}
 .load-pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:700}
 
-#entryScreen{
-  position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
-  align-items:center;justify-content:center;padding:24px;text-align:center;
-  background:
-    radial-gradient(700px 500px at 50% 30%, rgba(139,92,246,.28), transparent 65%),
-    linear-gradient(180deg,#0d0920,#06040f);
-}
+#entryScreen{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:radial-gradient(700px 500px at 50% 30%, rgba(139,92,246,.28), transparent 65%),linear-gradient(180deg,#0d0920,#06040f)}
 #entryScreen.show{display:flex}
-.entry-card{
-  width:min(100%,360px);border-radius:28px;padding:28px 22px;
-  background:linear-gradient(160deg, rgba(34,24,74,.92), rgba(14,10,32,.94));
-  border:1px solid var(--line2);
-  box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
-  position:relative;overflow:hidden;
-}
-.entry-card::before{
-  content:"";position:absolute;inset:-40% 40% 60% -40%;
-  background:radial-gradient(circle, rgba(168,85,247,.35), transparent 60%);
-  pointer-events:none;
-}
-.entry-icon{
-  width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center;
-  border-radius:50%;font-size:52px;line-height:1;
-  background:radial-gradient(circle at 35% 30%, rgba(255,232,154,.35), rgba(168,85,247,.25));
-  border:1px solid var(--line2);
-  box-shadow:0 10px 30px rgba(168,85,247,.4);
-  position:relative;z-index:1;
-}
+.entry-card{width:min(100%,360px);border-radius:28px;padding:28px 22px;background:linear-gradient(160deg, rgba(34,24,74,.92), rgba(14,10,32,.94));border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden}
+.entry-card::before{content:"";position:absolute;inset:-40% 40% 60% -40%;background:radial-gradient(circle, rgba(168,85,247,.35), transparent 60%);pointer-events:none}
+.entry-icon{width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;font-size:52px;line-height:1;background:radial-gradient(circle at 35% 30%, rgba(255,232,154,.35), rgba(168,85,247,.25));border:1px solid var(--line2);box-shadow:0 10px 30px rgba(168,85,247,.4);position:relative;z-index:1}
 .entry-title{font-size:19px;font-weight:900;margin:0 0 8px;position:relative;z-index:1}
 .entry-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 16px;position:relative;z-index:1}
 .entry-desc b{color:var(--gold)}
-.entry-balance{
-  background:rgba(255,255,255,.04);border:1px solid var(--line);
-  border-radius:16px;padding:12px;margin-bottom:16px;
-  display:flex;align-items:center;justify-content:space-between;font-size:13px;
-  position:relative;z-index:1;
-}
+.entry-balance{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:13px;position:relative;z-index:1}
 .entry-balance .k{color:var(--muted)}
 .entry-balance .v{font-weight:900;color:var(--gold);font-size:16px;direction:ltr}
-.entry-btn{
-  width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;
-  cursor:pointer;font-family:inherit;position:relative;z-index:1;
-  background:linear-gradient(100deg,#8b5cf6,#d8b4fe);
-  color:#120a24;
-  box-shadow:0 12px 30px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.35);
-}
+.entry-btn{width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;position:relative;z-index:1;background:linear-gradient(100deg,#8b5cf6,#d8b4fe);color:#120a24;box-shadow:0 12px 30px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.35)}
 .entry-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .entry-btn:active:not(:disabled){transform:scale(.97)}
 .entry-msg{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;font-weight:700;position:relative;z-index:1}
@@ -113,127 +59,72 @@ body{
 #gameScreen{display:none;padding:0 10px}
 #gameScreen.show{display:block}
 
-.game-topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 6px 8px;
-}
-.game-topbar .back{
-  width:42px;height:42px;border-radius:50%;
-  border:1px solid var(--line2);
-  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.12), rgba(34,25,72,.85));
-  color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;
-  box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2);
-  transition:transform .12s;
-}
+.game-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 6px 8px}
+.game-topbar .back{width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.12), rgba(34,25,72,.85));color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2);transition:transform .12s}
 .game-topbar .back:active{transform:scale(.93)}
 .game-topbar .back svg{width:20px;height:20px}
-.bal-pill{
-  display:flex;align-items:center;gap:10px;
-  background:linear-gradient(100deg, rgba(30,21,66,.92), rgba(16,11,36,.92));
-  border:1px solid var(--line2);
-  border-radius:999px;
-  padding:7px 14px 7px 12px;
-  box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
-  margin-right:auto;
-  min-width:150px;
-}
+.bal-pill{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg, rgba(30,21,66,.92), rgba(16,11,36,.92));border:1px solid var(--line2);border-radius:999px;padding:7px 14px 7px 12px;box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);margin-right:auto;min-width:150px}
 .bal-pill .coin{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(255,200,61,.5))}
 .bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
 .bal-pill .bal-col small{font-size:9.5px;color:var(--muted);direction:rtl;text-align:left}
 .bal-pill .bal-col strong{font-size:15px;color:var(--gold);font-weight:900;letter-spacing:.3px}
 
 /* ===== BOARD ===== */
-.pop-board-wrap{
-  position:relative;width:100%;
-  border-radius:24px;
-  border:1px solid var(--line2);
-  overflow:hidden;
-  background:
-    radial-gradient(600px 320px at 78% 20%, rgba(168,85,247,.22), transparent 65%),
-    radial-gradient(500px 280px at 15% 85%, rgba(255,200,61,.14), transparent 65%),
-    linear-gradient(180deg,#140d2e 0%, #0a0620 100%);
-  box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);
-  padding:16px 14px 18px;
-}
-.pop-stage-head{
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:12px;color:var(--muted);font-weight:800;margin-bottom:10px;
-}
-.pop-stage-head .stage-title{color:var(--ink);font-size:13px}
-.pop-stage-head .stage-mult{
-  background:rgba(255,200,61,.14);border:1px solid rgba(255,200,61,.35);
-  color:var(--gold);padding:3px 10px;border-radius:999px;
-  font-size:12px;font-weight:900;direction:ltr;
-}
-.pop-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
-.pop-stage-dot{
-  height:6px;border-radius:999px;background:rgba(255,255,255,.08);
+.pop-board-wrap{position:relative;width:100%;border-radius:24px;border:1px solid var(--line2);overflow:hidden;background:radial-gradient(600px 320px at 78% 20%, rgba(168,85,247,.22), transparent 65%),radial-gradient(500px 280px at 15% 85%, rgba(255,200,61,.14), transparent 65%),linear-gradient(180deg,#140d2e 0%, #0a0620 100%);box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);padding:14px 12px 16px}
+.pop-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:10px;padding:0 2px}
+.pop-head .status-txt{color:var(--ink);font-size:13px}
+.pop-head .stage-mult{background:rgba(255,200,61,.14);border:1px solid rgba(255,200,61,.35);color:var(--gold);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;direction:ltr}
+
+.pop-rows{display:flex;flex-direction:column-reverse;gap:8px}
+.pop-row{
+  position:relative;border-radius:16px;padding:10px 8px 8px;
+  background:linear-gradient(180deg, rgba(34,24,74,.55), rgba(14,10,32,.7));
   border:1px solid var(--line);
-  transition:background .25s, box-shadow .25s;
+  transition:border-color .25s, box-shadow .25s, opacity .25s;
 }
-.pop-stage-dot.done{background:linear-gradient(90deg,var(--gold),var(--violet2));box-shadow:0 0 10px rgba(255,200,61,.5)}
-.pop-stage-dot.active{background:linear-gradient(90deg,var(--violet2),#fff);box-shadow:0 0 14px rgba(192,132,252,.7);animation:dotPulse 1.2s infinite}
-.pop-stage-dot.failed{background:var(--red);box-shadow:0 0 12px rgba(255,91,124,.7)}
-@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.pop-row.active{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,200,61,.35), 0 0 22px rgba(255,200,61,.18)}
+.pop-row.locked{opacity:.55}
+.pop-row.failed{border-color:rgba(255,91,124,.6);box-shadow:0 0 22px rgba(255,91,124,.2)}
+.pop-row-top{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:800;margin-bottom:6px;padding:0 2px}
+.pop-row-top .row-label{display:flex;align-items:center;gap:5px}
+.pop-row-top .row-mult{color:var(--gold);direction:ltr;font-weight:900;font-size:11.5px}
+.pop-row-top .row-mines{display:flex;align-items:center;gap:2px;font-size:10px}
 
-.pop-choice-area{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:16px;min-height:220px;position:relative;
-}
-.pop-big-emoji{font-size:88px;line-height:1;filter:drop-shadow(0 10px 26px rgba(0,0,0,.55));transition:transform .2s}
-.pop-big-emoji.shake{animation:shake .35s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-4deg)}75%{transform:translateX(8px) rotate(4deg)}}
-.pop-big-emoji.pop{animation:popIn .3s}
-@keyframes popIn{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1);opacity:1}}
-
-.pop-choice-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:360px}
-.pop-choice{
+.pop-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pop-cell{
+  aspect-ratio:1/1;border-radius:14px;
   border:1.5px solid var(--line2);
-  border-radius:18px;padding:16px 10px;font-size:34px;line-height:1;
+  background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.95));
+  display:grid;place-items:center;font-size:26px;line-height:1;
   cursor:pointer;font-family:inherit;color:var(--ink);
-  background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.9));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.35);
-  transition:transform .1s, border-color .15s, box-shadow .15s;
-  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(0,0,0,.35);
+  transition:transform .1s, border-color .15s, box-shadow .15s, background .2s;
+  position:relative;overflow:hidden;
 }
-.pop-choice:active:not(:disabled){transform:scale(.96)}
-.pop-choice:disabled{opacity:.4;cursor:not-allowed}
-.pop-choice.poop:hover:not(:disabled){border-color:#c98a4b;box-shadow:0 0 18px rgba(201,138,75,.45)}
-.pop-choice.smile:hover:not(:disabled){border-color:var(--gold);box-shadow:0 0 18px rgba(255,200,61,.45)}
-.pop-choice .label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:8px}
+.pop-cell:active:not(:disabled){transform:scale(.94)}
+.pop-cell:disabled{cursor:not-allowed}
+.pop-cell:not(:disabled):hover{border-color:var(--gold);box-shadow:0 0 16px rgba(255,200,61,.3), inset 0 1px 0 rgba(255,255,255,.15)}
+.pop-cell.revealed-safe{background:linear-gradient(180deg, rgba(16,80,55,.85), rgba(8,40,28,.95));border-color:var(--green);color:var(--green);box-shadow:0 0 18px rgba(62,230,164,.35)}
+.pop-cell.revealed-pop{background:linear-gradient(180deg, rgba(90,16,40,.85), rgba(40,8,20,.95));border-color:var(--red);color:var(--red);box-shadow:0 0 18px rgba(255,91,124,.45)}
+.pop-cell.picked-safe{background:linear-gradient(180deg, rgba(16,80,55,.95), rgba(8,40,28,1));border-color:var(--green);color:#fff;box-shadow:0 0 22px rgba(62,230,164,.6);animation:cellPop .3s}
+.pop-cell.picked-pop{background:linear-gradient(180deg, rgba(90,16,40,.95), rgba(40,8,20,1));border-color:var(--red);color:#fff;box-shadow:0 0 22px rgba(255,91,124,.7);animation:cellPop .3s}
+.pop-cell.waiting{opacity:.6}
+@keyframes cellPop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pop-cell .cell-mine-mark{position:absolute;bottom:3px;left:0;right:0;font-size:9px;font-weight:900;color:rgba(255,255,255,.55);text-align:center;letter-spacing:.3px}
 
-.pop-result-banner{
-  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
-  background:rgba(8,5,20,.72);backdrop-filter:blur(4px);
-  z-index:5;border-radius:18px;text-align:center;padding:16px;
-}
-.pop-result-banner.show{display:flex;flex-direction:column;gap:8px}
-.pop-result-banner .r-emoji{font-size:64px;line-height:1}
-.pop-result-banner .r-text{font-size:16px;font-weight:900}
-.pop-result-banner .r-sub{font-size:12.5px;color:var(--muted);font-weight:700;direction:ltr}
+.pop-row-result{position:absolute;inset:0;display:none;align-items:center;justify-content:center;border-radius:16px;background:rgba(8,5,20,.72);backdrop-filter:blur(3px);font-size:13px;font-weight:900;z-index:2}
+.pop-row-result.show{display:flex}
+.pop-row-result.lose{color:var(--red)}
+.pop-row-result.win{color:var(--green)}
 
 /* ===== BET PANEL ===== */
-.bet-section{
-  margin-top:12px;border-radius:24px;padding:16px 14px 14px;
-  background:linear-gradient(160deg, rgba(27,19,60,.88), rgba(12,8,28,.92));
-  border:1px solid var(--line2);
-  box-shadow:0 16px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
-}
+.bet-section{margin-top:12px;border-radius:24px;padding:16px 14px 14px;background:linear-gradient(160deg, rgba(27,19,60,.88), rgba(12,8,28,.92));border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06)}
 .bet-label{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .bet-label .bet-bal{font-size:11px;color:var(--gold);font-weight:800;direction:ltr;background:rgba(255,200,61,.1);border:1px solid rgba(255,200,61,.25);padding:3px 10px;border-radius:999px}
 .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
-.quick-btn{
-  border:1px solid var(--line2);
-  background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.9));
-  color:var(--ink);border-radius:13px;padding:9px 4px;
-  font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;
-  transition:transform .1s, box-shadow .15s, border-color .15s;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
-}
+.quick-btn{border:1px solid var(--line2);background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.9));color:var(--ink);border-radius:13px;padding:9px 4px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .1s, box-shadow .15s, border-color .15s;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .quick-btn:active{transform:scale(.95)}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
-.quick-btn:hover:not(:disabled){border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.25)}
-
 .slider-wrap{margin:8px 0 6px}
 .slider-track{position:relative;height:12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#c084fc,#ffc83d);box-shadow:0 0 16px rgba(168,85,247,.6);transition:width .05s linear}
@@ -243,8 +134,7 @@ body{
 .amount-input-row input{flex:1;min-width:0;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line2);background:linear-gradient(180deg, rgba(20,14,48,.9), rgba(12,8,30,.95));color:#fff;font-size:18px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.8px;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
 .amount-input-row input:focus{border-color:var(--gold);box-shadow:inset 0 2px 10px rgba(0,0,0,.5), 0 0 0 3px rgba(255,200,61,.15)}
 .amount-input-row input:disabled{opacity:.5}
-
-.bet-btn{width:100%;border:0;border-radius:18px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:14px;transition:transform .1s, box-shadow .2s, filter .2s;position:relative;overflow:hidden;letter-spacing:.2px}
+.bet-btn{width:100%;border:0;border-radius:18px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:14px;transition:transform .1s, box-shadow .2s;position:relative;overflow:hidden;letter-spacing:.2px}
 .bet-btn:active:not(:disabled){transform:scale(.97)}
 .bet-btn.place{background:linear-gradient(100deg,#10b981,#34d399 55%,#a7f3d0);color:#042217;box-shadow:0 14px 34px rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.4)}
 .bet-btn.cancel{background:linear-gradient(180deg, rgba(44,31,92,.9), rgba(20,14,48,.95));color:var(--ink);border:1.5px solid var(--line2);box-shadow:0 10px 26px rgba(0,0,0,.45)}
@@ -263,7 +153,6 @@ body{
 .tabs-head{display:flex;gap:10px;margin-bottom:10px}
 .tab-btn{flex:1;border:1px solid var(--line2);background:linear-gradient(180deg, rgba(30,21,66,.8), rgba(16,11,36,.9));color:var(--muted);border-radius:15px;padding:11px 6px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .2s}
 .tab-btn.active{background:linear-gradient(100deg, rgba(139,92,246,.35), rgba(192,132,252,.25));color:#fff;border-color:var(--violet2);box-shadow:0 8px 22px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.2)}
-
 .table-wrap{background:linear-gradient(180deg, rgba(24,17,54,.82), rgba(12,8,30,.9));border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .rtable{width:100%;border-collapse:collapse;font-size:12px}
 .rtable th{background:rgba(255,255,255,.04);color:var(--muted);font-weight:800;font-size:10.5px;padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -280,8 +169,7 @@ body{
   .rtable{font-size:11px}
   .rtable th{font-size:10px;padding:7px 2px}
   .rtable td{padding:7px 2px}
-  .pop-big-emoji{font-size:74px}
-  .pop-choice{font-size:28px}
+  .pop-cell{font-size:22px;border-radius:12px}
 }
 </style>
 </head>
@@ -325,36 +213,11 @@ body{
   </div>
 
   <div class="pop-board-wrap">
-    <div class="pop-stage-head">
-      <div class="stage-title" id="stageTitle">مرحله ۱ از ۵</div>
-      <div class="stage-mult" id="stageMult">1.90x</div>
+    <div class="pop-head">
+      <div class="status-txt" id="statusTxt">منتظر شروع راند…</div>
+      <div class="stage-mult" id="stageMult">1.30x</div>
     </div>
-    <div class="pop-stages" id="stageDots">
-      <div class="pop-stage-dot"></div>
-      <div class="pop-stage-dot"></div>
-      <div class="pop-stage-dot"></div>
-      <div class="pop-stage-dot"></div>
-      <div class="pop-stage-dot"></div>
-    </div>
-
-    <div class="pop-choice-area">
-      <div class="pop-big-emoji" id="bigEmoji">💩</div>
-      <div class="pop-choice-btns">
-        <button class="pop-choice poop" id="choosePoop" disabled>
-          💩
-          <span class="label">پوپ</span>
-        </button>
-        <button class="pop-choice smile" id="chooseSmile" disabled>
-          😆
-          <span class="label">خنده</span>
-        </button>
-      </div>
-      <div class="pop-result-banner" id="resultBanner">
-        <div class="r-emoji" id="resultEmoji">🎉</div>
-        <div class="r-text" id="resultText">بردی!</div>
-        <div class="r-sub" id="resultSub"></div>
-      </div>
-    </div>
+    <div class="pop-rows" id="popRows"></div>
   </div>
 
   <div class="bet-section">
@@ -389,13 +252,13 @@ body{
     </div>
     <div class="table-wrap" id="tabHistory">
       <table class="rtable">
-        <thead><tr><th>نتیجه</th><th>مرحله</th><th>مبلغ شرط</th><th>سود</th></tr></thead>
+        <thead><tr><th>نتیجه</th><th>ردیف</th><th>مبلغ شرط</th><th>سود</th></tr></thead>
         <tbody id="historyBody"><tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr></tbody>
       </table>
     </div>
     <div class="table-wrap" id="tabPlayers" style="display:none">
       <table class="rtable">
-        <thead><tr><th>بازیکن</th><th>مرحله</th><th>مبلغ شرط</th><th>برداشت</th></tr></thead>
+        <thead><tr><th>بازیکن</th><th>ردیف</th><th>مبلغ شرط</th><th>برداشت</th></tr></thead>
         <tbody id="playersBody"><tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr></tbody>
       </table>
     </div>
@@ -407,8 +270,10 @@ const API = "https://botmewrush-production.up.railway.app";
 const WS_URL = "wss://botmewrush-production.up.railway.app/ws/pop";
 const ENTRY_MIN = 100_000;
 const MIN_BET = 1_000;
-const STAGES = 5;
-const STAGE_MULTS = [1.90, 3.80, 7.60, 15.20, 30.40];
+const ROWS = 5;
+const COLS = 4;
+const ROW_MINES = [1, 1, 2, 2, 3];
+const ROW_MULTS = [1.30, 1.60, 2.40, 3.50, 5.40];
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -439,13 +304,12 @@ let ws = null;
 let wsRetryTimer = null;
 let gameInited = false;
 
-/* ===== Pop state ===== */
 let popPhase = "betting";   // betting | playing | finished
 let myBet = null;           // { amount, stage, cashed }
-let myStage = 0;            // 0 = no bet yet; 1..5 = current stage
-let stageMultiplier = 1.0;
-let stageResult = null;     // 'win' | 'lose' | null
-let countdownLeft = 0;
+let myStage = 0;            // current row (0..5)
+let myFailedStage = null;
+let myCashedStage = null;
+let stageMultiplier = 1.30;
 let historyList = [];
 let playersMap = new Map();
 
@@ -523,8 +387,8 @@ function initGame(){
   updateBalanceUI();
   initBetControls();
   initTabs();
+  buildBoard();
   renderAll();
-  renderBetButton();
 
   if(ws && ws.readyState === WebSocket.OPEN){
     try{
@@ -578,35 +442,33 @@ function handleWSMessage(msg){
   switch(msg.type){
 
     case "state":
-      if(msg.phase) applyPhase(msg.phase);
+      if(msg.phase) popPhase = msg.phase;
       if(typeof msg.stage === 'number') myStage = msg.stage;
       if(typeof msg.multiplier === 'number') stageMultiplier = msg.multiplier;
-      if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-      if(msg.myBet) myBet = { ...msg.myBet }; else myBet = null;
+      if(msg.myBet){
+        myBet = { ...msg.myBet };
+      } else myBet = null;
       if(Array.isArray(msg.players)) syncPlayers(msg.players);
       if(Array.isArray(msg.history)) syncHistory(msg.history);
       renderAll();
       break;
 
     case "phase":
-      applyPhase(msg.phase);
-      if(msg.countdown != null) countdownLeft = msg.countdown;
+      popPhase = msg.phase;
       if(msg.phase === "betting"){
         myBet = null;
         myStage = 0;
-        stageMultiplier = 1.0;
-        stageResult = null;
-        hideResultBanner();
-        renderStages();
-        renderPlayers();
-        renderBetButton();
+        myFailedStage = null;
+        myCashedStage = null;
+        stageMultiplier = 1.30;
+        buildBoard();
       }
+      renderAll();
       break;
 
     case "countdown":
-      countdownLeft = msg.countdown;
-      renderStageTitle();
+      renderAll(msg.countdown);
       break;
 
     case "player_bet":
@@ -621,35 +483,51 @@ function handleWSMessage(msg){
       break;
 
     case "stage_result":
-      stageResult = msg.result; // 'win' | 'lose'
-      myStage = msg.stage;
-      stageMultiplier = STAGE_MULTS[Math.min(myStage, STAGES) - 1] || 1.0;
-      showStageResult(msg);
-      renderStages();
-      renderBetButton();
+      // msg: { stage, result: 'win'|'lose', choice: 'poop'|'smile', uid }
+      handleStageResult(msg);
+      break;
+
+    case "stage_reveal":
+      // msg: { stage, results: { uid: 'win'|'lose' } }
+      handleStageReveal(msg);
       break;
 
     case "stage_advanced":
       myStage = msg.stage;
-      stageMultiplier = STAGE_MULTS[Math.min(myStage, STAGES) - 1] || 1.0;
-      renderStages();
-      renderStageTitle();
-      renderBetButton();
+      stageMultiplier = ROW_MULTS[Math.min(myStage, ROWS) - 1] || 1.30;
+      renderAll();
       break;
 
     case "cashout":
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
       myBet = null;
-      myStage = 0;
-      stageResult = 'win';
-      showCashoutBanner(msg.amount, msg.multiplier);
-      renderBetButton();
+      myCashedStage = msg.stage;
+      showBetMsg(`برداشت شد: ${fmtNum(msg.amount)} (${msg.multiplier.toFixed(2)}x)`, "ok");
+      renderAll();
+      break;
+
+    case "player_cashout":
+      if(msg.player){
+        playersMap.set(String(msg.player.user_id), { ...msg.player });
+        renderPlayers();
+      }
+      if(msg.user_id === getUserId() && msg.amount){
+        // banner
+      }
       break;
 
     case "round_finished":
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
       if(Array.isArray(msg.history)) syncHistory(msg.history);
-      renderBetButton();
+      // reset for next round after short delay
+      setTimeout(()=>{
+        myBet = null;
+        myStage = 0;
+        myFailedStage = null;
+        myCashedStage = null;
+        buildBoard();
+        renderAll();
+      }, 1500);
       break;
 
     case "balance":
@@ -663,15 +541,9 @@ function handleWSMessage(msg){
 
     case "error":
       showBetMsg(msg.msg || "خطا", "err");
-      renderBetButton();
+      renderAll();
       break;
   }
-}
-
-function applyPhase(p){
-  popPhase = p;
-  renderStageTitle();
-  renderBetButton();
 }
 
 function syncPlayers(list){
@@ -691,80 +563,162 @@ function syncHistory(list){
   renderHistory();
 }
 
-/* ===== UI RENDER ===== */
-function renderAll(){
-  renderStages();
-  renderStageTitle();
+/* ===== BOARD RENDER ===== */
+function buildBoard(){
+  const wrap = document.getElementById('popRows');
+  wrap.innerHTML = '';
+  for(let r = 0; r < ROWS; r++){
+    const rowEl = document.createElement('div');
+    rowEl.className = 'pop-row';
+    rowEl.dataset.row = r;
+    const mines = ROW_MINES[r];
+    const mult = ROW_MULTS[r];
+    rowEl.innerHTML = `
+      <div class="pop-row-top">
+        <div class="row-label">ردیف ${toFa(r+1)} <span class="row-mines">${'💩'.repeat(mines)}</span></div>
+        <div class="row-mult">×${mult.toFixed(2)}</div>
+      </div>
+      <div class="pop-cells" data-row-cells="${r}">
+        ${Array.from({length: COLS}, (_, c) => `
+          <button class="pop-cell" data-row="${r}" data-col="${c}" disabled></button>
+        `).join('')}
+      </div>
+      <div class="pop-row-result" data-row-result="${r}"></div>
+    `;
+    wrap.appendChild(rowEl);
+  }
+  // bind clicks
+  wrap.querySelectorAll('.pop-cell').forEach(cell=>{
+    cell.addEventListener('click', ()=> onCellClick(cell));
+  });
+  renderRowStates();
+}
+
+function renderRowStates(){
+  const rows = document.querySelectorAll('.pop-row');
+  rows.forEach((rowEl, r) => {
+    rowEl.classList.remove('active','locked','failed');
+    const cells = rowEl.querySelectorAll('.pop-cell');
+    const currentRow = myStage; // 0 = none
+    // row 0 is bottom, current next row = currentRow
+    if(popPhase === 'betting'){
+      rowEl.classList.add('locked');
+    } else if(popPhase === 'playing'){
+      if(myFailedStage !== null && r === myFailedStage - 1){
+        rowEl.classList.add('failed');
+      } else if(myCashedStage !== null && r === myCashedStage - 1){
+        rowEl.classList.add('active');
+      } else if(r < currentRow){
+        rowEl.classList.add('locked');
+      } else if(r === currentRow){
+        rowEl.classList.add('active');
+      } else {
+        rowEl.classList.add('locked');
+      }
+    } else {
+      rowEl.classList.add('locked');
+    }
+    // enable cells only on active row while playing and myBet and not cashed and not failed
+    cells.forEach(c=>{
+      const rAttr = parseInt(c.dataset.row);
+      const canClick = (
+        popPhase === 'playing' &&
+        myBet && !myBet.cashed &&
+        myFailedStage === null &&
+        rAttr === currentRow
+      );
+      c.disabled = !canClick;
+      if(canClick) c.classList.add('waiting');
+      else c.classList.remove('waiting');
+    });
+  });
+}
+
+function handleStageResult(msg){
+  // msg: { stage, result, choice }
+  const rowIdx = msg.stage - 1;
+  const rowEl = document.querySelector(`.pop-row[data-row="${rowIdx}"]`);
+  if(!rowEl) return;
+
+  if(msg.result === 'win'){
+    myStage = msg.stage;
+    stageMultiplier = ROW_MULTS[Math.min(msg.stage, ROWS) - 1] || 1.30;
+    // mark row as done
+  } else {
+    myFailedStage = msg.stage;
+    stageMultiplier = ROW_MULTS[Math.min(msg.stage, ROWS) - 1] || 1.30;
+  }
+  renderAll();
+}
+
+function handleStageReveal(msg){
+  // msg: { stage, results: {uid: 'win'|'lose'}, mines: {row: [col,...]}, picks: {uid: col} }
+  // این پیام وقتی می‌رسه که همه نتیجه‌ی این مرحله رو دیدن
+  const rowIdx = msg.stage - 1;
+  const rowEl = document.querySelector(`.pop-row[data-row="${rowIdx}"]`);
+  if(!rowEl) return;
+
+  const cells = rowEl.querySelectorAll('.pop-cell');
+  const minesSet = new Set(msg.mines || []);
+  const picks = msg.picks || {};
+
+  cells.forEach((c, idx) => {
+    c.classList.remove('revealed-safe','revealed-pop','picked-safe','picked-pop');
+    if(minesSet.has(idx)){
+      c.textContent = '💩';
+      c.classList.add('revealed-pop');
+    } else {
+      c.textContent = '🤑';
+      c.classList.add('revealed-safe');
+    }
+  });
+
+  // اگه کاربر خودم تو این ردیف انتخاب کرده، نشان بده
+  const myId = getUserId();
+  if(picks[myId] !== undefined){
+    const myCol = picks[myId];
+    const myCell = cells[myCol];
+    if(myCell){
+      const isMine = minesSet.has(myCol);
+      myCell.classList.add(isMine ? 'picked-pop' : 'picked-safe');
+    }
+  }
+  renderAll();
+}
+
+function renderAll(countdown){
+  renderRowStates();
+  renderStatus(countdown);
   renderBetButton();
   renderPlayers();
   renderHistory();
 }
 
-function renderStages(){
-  const dots = document.querySelectorAll('.pop-stage-dot');
-  dots.forEach((d, i) => {
-    d.classList.remove('done','active','failed');
-    const st = i + 1;
-    if(stageResult === 'lose' && st === myStage){
-      d.classList.add('failed');
-    } else if(st < myStage || (stageResult === 'win' && st <= myStage)){
-      d.classList.add('done');
-    } else if(st === myStage && popPhase === 'playing'){
-      d.classList.add('active');
-    }
-  });
-}
-
-function renderStageTitle(){
-  const t = document.getElementById('stageTitle');
+function renderStatus(countdown){
+  const t = document.getElementById('statusTxt');
   const m = document.getElementById('stageMult');
   if(popPhase === 'betting'){
-    t.textContent = countdownLeft > 0 ? `شروع در ${toFa(countdownLeft)} ثانیه` : 'منتظر شروع راند';
-    m.textContent = '1.90x';
+    t.textContent = countdown ? `شروع در ${toFa(countdown)} ثانیه` : 'منتظر شروع راند…';
+    m.textContent = '×1.30';
   } else if(popPhase === 'playing'){
-    t.textContent = `مرحله ${toFa(Math.max(1, myStage))} از ${toFa(STAGES)}`;
-    m.textContent = (STAGE_MULTS[Math.min(Math.max(1, myStage), STAGES) - 1] || 1.90).toFixed(2) + 'x';
+    if(myFailedStage !== null){
+      t.textContent = `باختی در ردیف ${toFa(myFailedStage)}`;
+      m.textContent = '×' + (ROW_MULTS[Math.min(myFailedStage, ROWS)-1]||1.30).toFixed(2);
+    } else if(myCashedStage !== null){
+      t.textContent = `برداشت در ردیف ${toFa(myCashedStage)}`;
+      m.textContent = '×' + (ROW_MULTS[Math.min(myCashedStage, ROWS)-1]||1.30).toFixed(2);
+    } else if(myBet){
+      const stage = Math.min(myStage + 1, ROWS);
+      t.textContent = `ردیف ${toFa(stage)} از ${toFa(ROWS)} — انتخاب کن`;
+      m.textContent = '×' + (ROW_MULTS[stage-1]||1.30).toFixed(2);
+    } else {
+      t.textContent = 'راند در جریانه…';
+      m.textContent = '×1.30';
+    }
   } else {
     t.textContent = 'پایان راند';
-    m.textContent = stageResult === 'win' ? 'برد' : (stageResult === 'lose' ? 'باخت' : '—');
+    m.textContent = '—';
   }
-}
-
-function showStageResult(msg){
-  const banner = document.getElementById('resultBanner');
-  const emoji = document.getElementById('resultEmoji');
-  const text = document.getElementById('resultText');
-  const sub = document.getElementById('resultSub');
-
-  if(msg.result === 'win'){
-    emoji.textContent = msg.choice === 'smile' ? '😆' : '💩';
-    text.textContent = 'درست زدی!';
-    sub.textContent = `مرحله ${toFa(msg.stage)} • ضریب ${ (STAGE_MULTS[Math.min(msg.stage, STAGES)-1]||1.90).toFixed(2) }x`;
-    banner.classList.add('show');
-    setTimeout(()=> hideResultBanner(), 1400);
-  } else {
-    emoji.textContent = '💥';
-    text.textContent = 'اشتباه بود!';
-    sub.textContent = `مرحله ${toFa(msg.stage)} • باخت`;
-    banner.classList.add('show');
-  }
-  const big = document.getElementById('bigEmoji');
-  big.classList.remove('pop');
-  void big.offsetWidth;
-  big.classList.add('pop');
-}
-
-function showCashoutBanner(amount, mult){
-  const banner = document.getElementById('resultBanner');
-  document.getElementById('resultEmoji').textContent = '💰';
-  document.getElementById('resultText').textContent = 'برداشت موفق!';
-  document.getElementById('resultSub').textContent = `${fmtNum(amount)} • ${mult.toFixed(2)}x`;
-  banner.classList.add('show');
-  setTimeout(()=> hideResultBanner(), 2200);
-}
-
-function hideResultBanner(){
-  document.getElementById('resultBanner').classList.remove('show');
 }
 
 function renderBetButton(){
@@ -772,8 +726,6 @@ function renderBetButton(){
   const input = document.getElementById('amountInput');
   const slider = document.getElementById('sliderWrap');
   const quickRow = document.querySelector('.quick-row');
-  const chooseP = document.getElementById('choosePoop');
-  const chooseS = document.getElementById('chooseSmile');
 
   btn.classList.remove('place','cancel','cashout');
 
@@ -784,11 +736,11 @@ function renderBetButton(){
     quickRow.querySelectorAll('button').forEach(b=> b.disabled = !enabled);
   };
 
-  // playing: show cashout button if has bet, else disabled
-  if(popPhase === 'playing' && myBet && !myBet.cashed){
+  // playing: has bet, not cashed, not failed → cashout
+  if(popPhase === 'playing' && myBet && !myBet.cashed && myFailedStage === null && myStage >= 1){
     btn.classList.add('cashout');
     btn.disabled = false;
-    const mult = STAGE_MULTS[Math.min(Math.max(1, myStage), STAGES) - 1] || 1.0;
+    const mult = ROW_MULTS[Math.min(myStage, ROWS) - 1] || 1.30;
     const amt = Math.round((myBet.amount || 0) * mult);
     btn.innerHTML = `
       <div class="cashout-label">برداشت</div>
@@ -797,23 +749,46 @@ function renderBetButton(){
         <span class="co-amt">${fmtNum(amt)} 🪙</span>
       </div>`;
     setControlsEnabled(false);
-    chooseP.disabled = false;
-    chooseS.disabled = false;
     return;
   }
 
-  // playing: bet placed, lost or cashed → waiting
+  // playing: has bet but stage 0 (no choice yet) → hint
+  if(popPhase === 'playing' && myBet && !myBet.cashed && myFailedStage === null && myStage === 0){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'یک خانه انتخاب کن';
+    setControlsEnabled(false);
+    return;
+  }
+
+  // playing: failed
+  if(popPhase === 'playing' && myFailedStage !== null){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'باختی!';
+    setControlsEnabled(false);
+    return;
+  }
+
+  // playing: cashed
+  if(popPhase === 'playing' && myCashedStage !== null){
+    btn.classList.add('place');
+    btn.disabled = true;
+    btn.textContent = 'برداشت شد ✓';
+    setControlsEnabled(false);
+    return;
+  }
+
+  // playing: no bet
   if(popPhase === 'playing'){
     btn.classList.add('place');
     btn.disabled = true;
-    btn.textContent = stageResult === 'lose' ? 'باختی!' : 'در حال بازی…';
+    btn.textContent = 'راند در جریانه';
     setControlsEnabled(false);
-    chooseP.disabled = true;
-    chooseS.disabled = true;
     return;
   }
 
-  // betting: allow place
+  // betting
   if(popPhase === 'betting'){
     if(myBet){
       btn.classList.add('cancel');
@@ -826,18 +801,14 @@ function renderBetButton(){
       btn.textContent = 'ثبت شرط';
       setControlsEnabled(true);
     }
-    chooseP.disabled = true;
-    chooseS.disabled = true;
     return;
   }
 
-  // finished: wait
+  // finished / idle
   btn.classList.add('place');
   btn.disabled = true;
   btn.textContent = 'در انتظار راند بعد';
   setControlsEnabled(false);
-  chooseP.disabled = true;
-  chooseS.disabled = true;
 }
 
 function renderPlayers(){
@@ -852,13 +823,15 @@ function renderPlayers(){
     const nameCls = me ? 'name me' : 'name';
     const st = p.stage || 0;
     const cashed = p.cashed;
-    const finalMult = cashed ? (STAGE_MULTS[Math.min(p.cashedStage||1, STAGES)-1]||1.0) : null;
+    const failed = p.failedStage != null;
+    const finalMult = cashed ? (ROW_MULTS[Math.min(p.cashedStage||1, ROWS)-1]||1.30) : null;
     const finalAmt = cashed ? Math.round((p.bet||0) * finalMult) : null;
+    const cls = failed ? 'lost' : '';
     return `<tr>
-      <td class="${nameCls}">${escapeHtml(p.name||'Player')}</td>
-      <td>${st ? toFa(st) : '-'}</td>
-      <td>${fmtNum(p.bet||0)}</td>
-      <td class="${cashed ? 'hi' : ''}">${cashed ? fmtNum(finalAmt) : '-'}</td>
+      <td class="${nameCls} ${cls}">${escapeHtml(p.name||'Player')}</td>
+      <td class="${cls}">${st ? toFa(st) : '-'}</td>
+      <td class="${cls}">${fmtNum(p.bet||0)}</td>
+      <td class="${cashed ? 'hi' : cls}">${cashed ? fmtNum(finalAmt) : '-'}</td>
     </tr>`;
   }).join('');
 }
@@ -948,7 +921,6 @@ function initBetControls(){
     }
     updateSliderUI();
   });
-
   document.querySelectorAll('.quick-btn').forEach(qb=>{
     qb.addEventListener('click', ()=>{
       const factor = parseFloat(qb.dataset.quick);
@@ -965,10 +937,7 @@ function initBetControls(){
       updateSliderUI(true);
     });
   });
-
   btn.addEventListener('click', onBetButtonClick);
-  document.getElementById('choosePoop').addEventListener('click', ()=> onChoose('poop'));
-  document.getElementById('chooseSmile').addEventListener('click', ()=> onChoose('smile'));
 }
 
 function computeAmount(percent){
@@ -1006,11 +975,27 @@ function updateSliderUI(fromInput=false){
 }
 
 /* ===== ACTIONS ===== */
+function onCellClick(cell){
+  if(popPhase !== 'playing' || !myBet || myBet.cashed) return;
+  if(myFailedStage !== null) return;
+  const row = parseInt(cell.dataset.row);
+  if(row !== myStage) return;
+  const col = parseInt(cell.dataset.col);
+  if(!ws || ws.readyState !== WebSocket.OPEN) return;
+  ws.send(JSON.stringify({
+    type: "choose",
+    user_id: getUserId(),
+    row,
+    col
+  }));
+  // disable all cells on this row immediately (optimistic)
+  cell.closest('.pop-row').querySelectorAll('.pop-cell').forEach(c=> c.disabled = true);
+}
+
 function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
 
-  // CASHOUT
-  if(popPhase === 'playing' && myBet && !myBet.cashed){
+  if(popPhase === 'playing' && myBet && !myBet.cashed && myFailedStage === null && myStage >= 1){
     btn.disabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
@@ -1026,7 +1011,6 @@ function onBetButtonClick(){
     return;
   }
 
-  // CANCEL
   if(popPhase === 'betting' && myBet){
     btn.disabled = true;
     try{
@@ -1034,7 +1018,7 @@ function onBetButtonClick(){
         ws.send(JSON.stringify({ type: "cancel_bet", user_id: getUserId() }));
         myBet = null;
         showBetMsg("شرط لغو شد", "ok");
-        renderBetButton();
+        renderAll();
       } else {
         btn.disabled = false;
         showBetMsg("اتصال قطع است", "err");
@@ -1046,7 +1030,6 @@ function onBetButtonClick(){
     return;
   }
 
-  // PLACE BET
   if(popPhase === 'betting' && !myBet){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
     if(!amount || amount < MIN_BET){
@@ -1068,15 +1051,11 @@ function onBetButtonClick(){
         }));
         myBet = { amount, cashed: false };
         const myId = getUserId();
-        upsertPlayer({
-          user_id: myId,
-          name: getUserName(),
-          bet: amount,
-          stage: 0,
-          cashed: false
+        playersMap.set(myId, {
+          user_id: myId, name: getUserName(), bet: amount,
+          stage: 0, cashed: false, cashedStage: null, failedStage: null
         });
-        renderPlayers();
-        renderBetButton();
+        renderAll();
       } else {
         btn.disabled = false;
         showBetMsg("اتصال قطع است", "err");
@@ -1087,26 +1066,6 @@ function onBetButtonClick(){
     }
     return;
   }
-}
-
-function onChoose(choice){
-  if(popPhase !== 'playing' || !myBet || myBet.cashed) return;
-  if(!ws || ws.readyState !== WebSocket.OPEN) return;
-  const big = document.getElementById('bigEmoji');
-  big.textContent = choice === 'poop' ? '💩' : '😆';
-  big.classList.remove('shake');
-  void big.offsetWidth;
-  big.classList.add('shake');
-  ws.send(JSON.stringify({
-    type: "choose",
-    user_id: getUserId(),
-    choice
-  }));
-}
-
-function upsertPlayer(p){
-  if(!p) return;
-  playersMap.set(String(p.user_id), { ...p });
 }
 
 function showBetMsg(text, cls){
