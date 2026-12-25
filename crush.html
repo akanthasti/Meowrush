@@ -14,13 +14,10 @@
   --green:#3ee6a4;--red:#ff5b7c;
   --line:rgba(136,99,255,.22);--line2:rgba(178,132,255,.5);
   --chart-bg1:#1c1240;--chart-bg2:#080514;
-  --chart-line:#ffc83d;--chart-fill1:rgba(255,200,61,.28);--chart-fill2:rgba(168,85,247,.18);
-  --chart-fill3:rgba(168,85,247,0);
   --chart-grid:rgba(168,85,247,.14);
-  --chart-crash-line:#ff5b7c;--chart-crash-fill:rgba(255,91,124,.38);
   --star-a:#ffd76a;--star-b:#c4b5fd;
   --panel-bg1:rgba(27,19,60,.88);--panel-bg2:rgba(12,8,28,.92);
-  --quick-bg1:rgba(44,31,92,.85);--quick-bg2:rgba(20,14,48,.9);
+  --quick-bg1:rgba(44,31,92,.85);
   --input-bg1:rgba(20,14,48,.9);--input-bg2:rgba(12,8,30,.95);
 }
 :root[data-theme="day"]{
@@ -30,24 +27,15 @@
   --green:#0ea371;--red:#e11d48;
   --line:rgba(168,85,247,.22);--line2:rgba(168,85,247,.45);
   --chart-bg1:#f3e8ff;--chart-bg2:#ffffff;
-  --chart-line:#d18a00;--chart-fill1:rgba(255,200,61,.35);--chart-fill2:rgba(168,85,247,.14);
-  --chart-fill3:rgba(168,85,247,0);
   --chart-grid:rgba(168,85,247,.16);
-  --chart-crash-line:#e11d48;--chart-crash-fill:rgba(225,29,72,.28);
   --star-a:#a855f7;--star-b:#d18a00;
   --panel-bg1:rgba(255,255,255,.9);--panel-bg2:rgba(244,238,251,.95);
-  --quick-bg1:rgba(255,255,255,.85);--quick-bg2:rgba(244,238,251,.9);
+  --quick-bg1:rgba(255,255,255,.85);
   --input-bg1:rgba(255,255,255,.9);--input-bg2:rgba(244,238,251,.95);
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
-body{
-  margin:0;
-  background:var(--bg1);
-  font-family:Tahoma,Arial,sans-serif;
-  color:var(--ink);
-  min-height:100vh;
-}
+body{margin:0;background:var(--bg1);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px;position:relative}
 
 #loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg0)}
@@ -352,25 +340,64 @@ async function apiGet(path){
   const r = await fetch(`${API}${path}`);
   return r.json();
 }
-
-/* ===== Theme ===== */
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme', t);
-  try{ localStorage.setItem(LS_THEME_KEY, t); }catch(_){}
-  // rerender canvas با تم جدید
-  if(gameInited) buildStaticBackground();
+function debounce(fn, ms){
+  let t;
+  return function(){
+    clearTimeout(t);
+    const a = arguments, self = this;
+    t = setTimeout(()=> fn.apply(self, a), ms);
+  };
 }
-(function initTheme(){
-  let saved;
-  try{ saved = localStorage.getItem(LS_THEME_KEY); }catch(_){}
-  applyTheme(saved === 'day' ? 'day' : 'night');
-  document.getElementById('themeToggle').addEventListener('click', ()=>{
-    const cur = document.documentElement.getAttribute('data-theme');
-    applyTheme(cur === 'day' ? 'night' : 'day');
-  });
-})();
 
-/* ===== LocalStorage ===== */
+/* ===== STATE ===== */
+let currentBalance = 0;
+let myBet = null;
+let roundPhase = "idle";
+let currentMultiplier = 1.0;
+let crashPoint = 0;
+let countdownLeft = 0;
+let historyList = loadLocalHistory();
+let playersMap = new Map();
+let ws = null;
+let wsRetryTimer = null;
+let canvas = null, ctx = null;
+let staticBgCanvas = null, staticBgCtx = null;
+let rafId = null;
+let displayMultiplier = 1.0;
+let targetMultiplier = 1.0;
+let cashoutInFlight = false;
+let autoCashout = loadAutoValue();
+let autoInputFocused = false;
+let gameInited = false;
+let lastBetForHistory = null;
+let explosionParticles = [];
+let explosionFlash = 0;
+
+let _lastBetBtnHtml = '';
+let _lastBetBtnClass = '';
+let _lastBetBtnDisabled = null;
+let _lastMultText = '';
+let _lastMultClass = '';
+let _playersRenderScheduled = false;
+let _playersRenderTimer = null;
+let _betBtnThrottleLast = 0;
+
+let serverReady = false;
+let balanceFetched = false;
+let stateReceived = false;
+let preState = null;
+
+/* ===== DOM ===== */
+const loadingScreen = document.getElementById('loadingScreen');
+const entryScreen = document.getElementById('entryScreen');
+const gameScreen = document.getElementById('gameScreen');
+const loadBar = document.getElementById('loadBar');
+const loadPct = document.getElementById('loadPct');
+const entryBalance = document.getElementById('entryBalance');
+const enterBtn = document.getElementById('enterBtn');
+const entryMsg = document.getElementById('entryMsg');
+
+/* ===== LOCALSTORAGE ===== */
 function loadLocalHistory(){
   try{
     const raw = localStorage.getItem(LS_HISTORY_KEY);
@@ -404,66 +431,70 @@ function loadAutoValue(){
   return AUTO_DEFAULT;
 }
 
-let currentBalance = 0;
-let myBet = null;
-let roundPhase = "idle";
-let currentMultiplier = 1.0;
-let crashPoint = 0;
-let countdownLeft = 0;
-let historyList = loadLocalHistory();
-let playersMap = new Map();
-let ws = null;
-let wsRetryTimer = null;
-let canvas, ctx;
-let staticBgCanvas, staticBgCtx;
-let rafId = null;
-let displayMultiplier = 1.0;
-let targetMultiplier = 1.0;
-let cashoutInFlight = false;
-let autoCashout = loadAutoValue();
-let autoInputFocused = false;
-let gameInited = false;
-let lastBetForHistory = null;
+/* ===== THEME ===== */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  try{ localStorage.setItem(LS_THEME_KEY, t); }catch(_){}
+  if(typeof gameInited !== 'undefined' && gameInited){
+    buildStaticBackground();
+    drawFrame();
+  }
+}
+(function initTheme(){
+  let saved;
+  try{ saved = localStorage.getItem(LS_THEME_KEY); }catch(_){}
+  document.documentElement.setAttribute('data-theme', saved === 'day' ? 'day' : 'night');
+  const btn = document.getElementById('themeToggle');
+  if(btn){
+    btn.addEventListener('click', ()=>{
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'day' ? 'night' : 'day');
+    });
+  }
+})();
 
-let explosionParticles = [];
-let explosionFlash = 0;
-
-/* cache for renderBetButton */
-let _lastBetBtnHtml = '';
-let _lastBetBtnClass = '';
-let _lastBetBtnDisabled = null;
-
-/* cache for multiplier text */
-let _lastMultText = '';
-let _lastMultClass = '';
-
-let _playersRenderScheduled = false;
-
-const loadingScreen = document.getElementById('loadingScreen');
-const entryScreen = document.getElementById('entryScreen');
-const gameScreen = document.getElementById('gameScreen');
-const loadBar = document.getElementById('loadBar');
-const loadPct = document.getElementById('loadPct');
-const entryBalance = document.getElementById('entryBalance');
-const enterBtn = document.getElementById('enterBtn');
-const entryMsg = document.getElementById('entryMsg');
+/* ===== LOADING ===== */
+function updateLoadPct(p){
+  loadBar.style.width = p + '%';
+  loadPct.textContent = toFa(Math.floor(p)) + '٪';
+}
 
 function startLoading(){
   preconnectWS();
+  refreshEntryBalance();
+
   let p = 0;
   const iv = setInterval(()=>{
-    p += 4 + Math.random() * 8;
-    if(p >= 100){ p = 100; clearInterval(iv); }
-    loadBar.style.width = p + '%';
-    loadPct.textContent = toFa(Math.floor(p)) + '٪';
-    if(p >= 100){
+    if(p < 90){
+      p = Math.min(90, p + 2 + Math.random() * 4);
+      updateLoadPct(p);
+    }
+  }, 120);
+
+  function checkDone(){
+    if(serverReady && balanceFetched && stateReceived){
+      clearInterval(iv);
+      clearInterval(chk);
+      updateLoadPct(100);
       setTimeout(()=>{
         loadingScreen.classList.add('hide');
         entryScreen.classList.add('show');
-        refreshEntryBalance();
-      }, 300);
+      }, 250);
     }
-  }, 140);
+  }
+
+  const chk = setInterval(checkDone, 100);
+
+  /* fallback: اگر سرور اصلاً جواب نداد */
+  setTimeout(()=>{
+    if(!loadingScreen.classList.contains('hide')){
+      clearInterval(iv);
+      clearInterval(chk);
+      updateLoadPct(100);
+      loadingScreen.classList.add('hide');
+      entryScreen.classList.add('show');
+    }
+  }, 12000);
 }
 
 function preconnectWS(){
@@ -486,9 +517,12 @@ async function refreshEntryBalance(){
     }
   }catch(e){
     entryMsg.textContent = "خطا در دریافت موجودی";
+  }finally{
+    balanceFetched = true;
   }
 }
 
+/* ===== ENTRY → GAME ===== */
 enterBtn.addEventListener('click', ()=>{
   if(currentBalance < ENTRY_MIN){
     entryMsg.textContent = "موجودی کافی نیست";
@@ -506,153 +540,7 @@ document.getElementById('backBtn').addEventListener('click', ()=>{
   stopRenderLoop();
 });
 
-function initGame(){
-  if(gameInited) return;
-  gameInited = true;
-  canvas = document.getElementById('crashCanvas');
-  ctx = canvas.getContext('2d', { alpha: false });
-  staticBgCanvas = document.createElement('canvas');
-  staticBgCtx = staticBgCanvas.getContext('2d', { alpha: false });
-  resizeCanvas();
-  window.addEventListener('resize', debounce(resizeCanvas, 150));
-
-  updateBalanceUI();
-  initBetControls();
-  initAutoCashout();
-  initTabs();
-  renderHistory();
-  renderBetButton();
-  startRenderLoop();
-
-  if(ws && ws.readyState === WebSocket.OPEN){
-    try{
-      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
-    }catch(_){}
-  } else {
-    connectWS();
-  }
-}
-
-function debounce(fn, ms){
-  let t;
-  return function(){
-    clearTimeout(t);
-    const a = arguments, self = this;
-    t = setTimeout(()=> fn.apply(self, a), ms);
-  };
-}
-
-function resizeCanvas(){
-  if(!canvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  buildStaticBackground();
-  drawFrame();
-}
-
-function buildStaticBackground(){
-  if(!staticBgCanvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const rect = canvas.getBoundingClientRect();
-  const W = rect.width;
-  const H = rect.height;
-  staticBgCanvas.width = Math.round(W * dpr);
-  staticBgCanvas.height = Math.round(H * dpr);
-  const sctx = staticBgCtx;
-  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  sctx.clearRect(0, 0, W, H);
-
-  const styles = getComputedStyle(document.documentElement);
-  const bg1 = styles.getPropertyValue('--chart-bg1').trim() || '#1c1240';
-  const bg2 = styles.getPropertyValue('--chart-bg2').trim() || '#080514';
-  const grid = styles.getPropertyValue('--chart-grid').trim() || 'rgba(168,85,247,.14)';
-  const starA = styles.getPropertyValue('--star-a').trim() || '#ffd76a';
-  const starB = styles.getPropertyValue('--star-b').trim() || '#c4b5fd';
-
-  // گرادینت پس‌زمینه
-  const g = sctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, bg1);
-  g.addColorStop(1, bg2);
-  sctx.fillStyle = g;
-  sctx.fillRect(0, 0, W, H);
-
-  // ستاره‌های static (فقط یه بار)
-  sctx.globalAlpha = 0.35;
-  for(let i = 0; i < 22; i++){
-    const sx = ((i * 137.5) % W);
-    const sy = ((i * 89.3) % H);
-    sctx.fillStyle = i % 3 === 0 ? starA : starB;
-    sctx.beginPath();
-    sctx.arc(sx, sy, 0.7 + (i % 2) * 0.6, 0, Math.PI * 2);
-    sctx.fill();
-  }
-  sctx.globalAlpha = 1;
-
-  // grid
-  sctx.strokeStyle = grid;
-  sctx.lineWidth = 1;
-  for(let i = 1; i < 4; i++){
-    const y = Math.round(H * i / 4) + 0.5;
-    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(W, y); sctx.stroke();
-  }
-  for(let i = 1; i < 5; i++){
-    const x = Math.round(W * i / 5) + 0.5;
-    sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, H); sctx.stroke();
-  }
-}
-
-function updateBalanceUI(){
-  const el = document.getElementById('gameBalance');
-  if(el) el.textContent = fmtNum(currentBalance);
-  const bb = document.getElementById('betBalLabel');
-  if(bb) bb.textContent = fmtNum(currentBalance);
-}
-
-function startRenderLoop(){
-  if(rafId) return;
-  let lastTs = 0;
-  function loop(ts){
-    rafId = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
-    lastTs = ts;
-
-    if(roundPhase === 'running'){
-      // smooth interpolation
-      const diff = targetMultiplier - displayMultiplier;
-      if(Math.abs(diff) > 0.0004){
-        displayMultiplier += diff * Math.min(1, dt * 16);
-        if(displayMultiplier < 1.0) displayMultiplier = 1.0;
-        currentMultiplier = displayMultiplier;
-      }
-      renderMultiplier();
-      renderBetButtonThrottled();
-      drawFrame();
-    } else if(roundPhase === 'crashed'){
-      // فقط انیمیشن ذرات
-      if(explosionParticles.length || explosionFlash > 0){
-        updateExplosion(dt);
-        drawFrame();
-      }
-    }
-  }
-  rafId = requestAnimationFrame(loop);
-}
-
-function stopRenderLoop(){
-  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
-}
-
-let _betBtnThrottleLast = 0;
-function renderBetButtonThrottled(){
-  const now = performance.now();
-  if(now - _betBtnThrottleLast < 80) return;
-  _betBtnThrottleLast = now;
-  renderBetButton();
-}
-
+/* ===== WS ===== */
 function connectWS(){
   if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   try{
@@ -662,11 +550,14 @@ function connectWS(){
     return;
   }
   ws.onopen = ()=>{
-    ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    try{
+      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    }catch(_){}
   };
   ws.onmessage = (ev)=>{
     let msg;
     try{ msg = JSON.parse(ev.data); }catch(_){ return; }
+    serverReady = true;
     handleWSMessage(msg);
   };
   ws.onclose = ()=>{
@@ -684,8 +575,31 @@ function scheduleWSReconnect(){
   }, 2000);
 }
 
+/* ===== WS MESSAGE HANDLER ===== */
 function handleWSMessage(msg){
-  if(!gameInited) return;
+  if(msg.type === "state"){
+    stateReceived = true;
+  }
+
+  if(!gameInited){
+    if(msg.type === "state"){
+      preState = msg;
+    } else if(msg.type === "balance" && msg.balance != null){
+      currentBalance = msg.balance;
+      if(!balanceFetched){
+        entryBalance.textContent = fmtNum(currentBalance);
+        if(currentBalance >= ENTRY_MIN){
+          enterBtn.disabled = false;
+          entryMsg.textContent = "";
+        }
+        balanceFetched = true;
+      }
+    } else if(msg.type === "history" && Array.isArray(msg.history)){
+      mergeServerHistory(msg.history);
+    }
+    return;
+  }
+
   switch(msg.type){
     case "state":
       if(msg.phase) applyPhase(msg.phase);
@@ -819,102 +733,23 @@ function handleWSMessage(msg){
   }
 }
 
-let _playersRenderTimer = null;
-function schedulePlayersRender(){
-  if(_playersRenderScheduled) return;
-  _playersRenderScheduled = true;
-  if(_playersRenderTimer) return;
-  _playersRenderTimer = setTimeout(()=>{
-    _playersRenderTimer = null;
-    _playersRenderScheduled = false;
-    renderPlayers();
-  }, 120);
-}
-
-function mergeServerHistory(serverList){
-  if(!Array.isArray(serverList)) return;
-  historyList = serverList.slice(0, 20).map(h => ({
-    crash: Number(h.crash ?? 1.0),
-    myMult: h.my_mult != null ? Number(h.my_mult) : null,
-    myBet: h.my_bet != null ? Number(h.my_bet) : null,
-    myProfit: h.my_profit != null ? Number(h.my_profit) : null,
-    myWon: !!h.my_won,
-    ts: h.ts ?? 0
-  }));
-  saveLocalHistory(historyList);
-  renderHistory();
-}
-
-function applyPhase(p){
-  roundPhase = p;
-  const sl = document.getElementById('statusLine');
-  if(p === "idle") sl.textContent = "در انتظار شروع راند";
-  else if(p === "betting") sl.textContent = "زمان شرط‌بندی";
-  else if(p === "running") sl.textContent = "موشک در حال پرواز…";
-  else if(p === "crashed") sl.textContent = "انفجار!";
-  renderBetButton();
-}
-
-function renderState(){
-  renderMultiplier();
-  renderCountdown();
-  drawFrame();
-  renderBetButton();
-}
-
-function syncPlayers(list){
-  playersMap.clear();
-  list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
-  schedulePlayersRender();
-}
-function upsertPlayer(p){
-  if(!p) return;
-  playersMap.set(String(p.user_id), { ...p });
-}
-
-function finalizeRoundOnCrash(){
-  schedulePlayersRender();
-  const betInfo = myBet || lastBetForHistory;
-  if(betInfo && betInfo.amount){
-    const betAmount = betInfo.amount;
-    const cashedAt = betInfo.cashedAt || null;
-    const won = !!cashedAt;
-    const nowTs = Math.floor(Date.now() / 1000);
-    const last = historyList[0];
-    const already = last && Math.abs((last.crash||0) - crashPoint) < 0.001 &&
-                    Math.abs((last.ts||0) - nowTs) < 5;
-    if(!already){
-      const item = {
-        crash: crashPoint,
-        myMult: won ? cashedAt : null,
-        myBet: betAmount,
-        myProfit: won ? Math.round(betAmount * cashedAt - betAmount) : null,
-        myWon: won,
-        ts: nowTs
-      };
-      historyList.unshift(item);
-      if(historyList.length > 20) historyList.length = 20;
-      saveLocalHistory(historyList);
-      renderHistory();
-    }
-  }
-  myBet = null;
-  lastBetForHistory = null;
-  savePendingBet(null);
-  renderBetButton();
+/* ===== RENDER HELPERS ===== */
+function updateBalanceUI(){
+  const el = document.getElementById('gameBalance');
+  if(el) el.textContent = fmtNum(currentBalance);
+  const bb = document.getElementById('betBalLabel');
+  if(bb) bb.textContent = fmtNum(currentBalance);
 }
 
 function renderMultiplier(){
   const el = document.getElementById('multiplierText');
-  let cls = '';
+  let cls = 'multiplier';
   let text = displayMultiplier.toFixed(2) + 'x';
   if(roundPhase === 'crashed'){
     cls = 'multiplier crashed';
     text = crashPoint.toFixed(2) + 'x';
   } else if(myBet?.cashedAt){
     cls = 'multiplier cashed';
-  } else {
-    cls = 'multiplier';
   }
   if(text !== _lastMultText){
     el.textContent = text;
@@ -999,6 +834,27 @@ function renderBetButton(){
   });
 }
 
+function renderBetButtonThrottled(){
+  const now = performance.now();
+  if(now - _betBtnThrottleLast < 80) return;
+  _betBtnThrottleLast = now;
+  renderBetButton();
+}
+
+let _playersRenderScheduled = false;
+let _playersRenderTimer = null;
+
+function schedulePlayersRender(){
+  if(_playersRenderScheduled) return;
+  _playersRenderScheduled = true;
+  if(_playersRenderTimer) return;
+  _playersRenderTimer = setTimeout(()=>{
+    _playersRenderTimer = null;
+    _playersRenderScheduled = false;
+    renderPlayers();
+  }, 120);
+}
+
 function renderPlayers(){
   const tbody = document.getElementById('playersBody');
   const arr = Array.from(playersMap.values());
@@ -1042,6 +898,207 @@ function renderHistory(){
   }).join('');
 }
 
+function syncPlayers(list){
+  playersMap.clear();
+  list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
+  schedulePlayersRender();
+}
+function upsertPlayer(p){
+  if(!p) return;
+  playersMap.set(String(p.user_id), { ...p });
+}
+
+function mergeServerHistory(serverList){
+  if(!Array.isArray(serverList)) return;
+  historyList = serverList.slice(0, 20).map(h => ({
+    crash: Number(h.crash ?? 1.0),
+    myMult: h.my_mult != null ? Number(h.my_mult) : null,
+    myBet: h.my_bet != null ? Number(h.my_bet) : null,
+    myProfit: h.my_profit != null ? Number(h.my_profit) : null,
+    myWon: !!h.my_won,
+    ts: h.ts ?? 0
+  }));
+  saveLocalHistory(historyList);
+  renderHistory();
+}
+
+function applyPhase(p){
+  roundPhase = p;
+  const sl = document.getElementById('statusLine');
+  if(p === "idle") sl.textContent = "در انتظار شروع راند";
+  else if(p === "betting") sl.textContent = "زمان شرط‌بندی";
+  else if(p === "running") sl.textContent = "موشک در حال پرواز…";
+  else if(p === "crashed") sl.textContent = "انفجار!";
+  renderBetButton();
+}
+
+function renderState(){
+  renderMultiplier();
+  renderCountdown();
+  drawFrame();
+  renderBetButton();
+}
+
+function finalizeRoundOnCrash(){
+  schedulePlayersRender();
+  const betInfo = myBet || lastBetForHistory;
+  if(betInfo && betInfo.amount){
+    const betAmount = betInfo.amount;
+    const cashedAt = betInfo.cashedAt || null;
+    const won = !!cashedAt;
+    const nowTs = Math.floor(Date.now() / 1000);
+    const last = historyList[0];
+    const already = last && Math.abs((last.crash||0) - crashPoint) < 0.001 &&
+                    Math.abs((last.ts||0) - nowTs) < 5;
+    if(!already){
+      const item = {
+        crash: crashPoint,
+        myMult: won ? cashedAt : null,
+        myBet: betAmount,
+        myProfit: won ? Math.round(betAmount * cashedAt - betAmount) : null,
+        myWon: won,
+        ts: nowTs
+      };
+      historyList.unshift(item);
+      if(historyList.length > 20) historyList.length = 20;
+      saveLocalHistory(historyList);
+      renderHistory();
+    }
+  }
+  myBet = null;
+  lastBetForHistory = null;
+  savePendingBet(null);
+  renderBetButton();
+}
+
+/* ===== INIT GAME ===== */
+function initGame(){
+  if(gameInited) return;
+  gameInited = true;
+
+  canvas = document.getElementById('crashCanvas');
+  ctx = canvas.getContext('2d', { alpha: false });
+  staticBgCanvas = document.createElement('canvas');
+  staticBgCtx = staticBgCanvas.getContext('2d', { alpha: false });
+  resizeCanvas();
+  window.addEventListener('resize', debounce(resizeCanvas, 150));
+
+  updateBalanceUI();
+  initBetControls();
+  initAutoCashout();
+  initTabs();
+  renderHistory();
+  renderBetButton();
+  startRenderLoop();
+
+  if(ws && ws.readyState === WebSocket.OPEN){
+    try{
+      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    }catch(_){}
+  } else {
+    connectWS();
+  }
+
+  if(preState){
+    const st = preState;
+    preState = null;
+    handleWSMessage(st);
+  }
+}
+
+function resizeCanvas(){
+  if(!canvas || !ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  buildStaticBackground();
+  drawFrame();
+}
+
+function buildStaticBackground(){
+  if(!staticBgCanvas || !canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width;
+  const H = rect.height;
+  staticBgCanvas.width = Math.round(W * dpr);
+  staticBgCanvas.height = Math.round(H * dpr);
+  const sctx = staticBgCtx;
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.clearRect(0, 0, W, H);
+
+  const styles = getComputedStyle(document.documentElement);
+  const bg1 = styles.getPropertyValue('--chart-bg1').trim() || '#1c1240';
+  const bg2 = styles.getPropertyValue('--chart-bg2').trim() || '#080514';
+  const grid = styles.getPropertyValue('--chart-grid').trim() || 'rgba(168,85,247,.14)';
+  const starA = styles.getPropertyValue('--star-a').trim() || '#ffd76a';
+  const starB = styles.getPropertyValue('--star-b').trim() || '#c4b5fd';
+
+  const g = sctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, bg1);
+  g.addColorStop(1, bg2);
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, W, H);
+
+  sctx.globalAlpha = 0.35;
+  for(let i = 0; i < 22; i++){
+    const sx = ((i * 137.5) % W);
+    const sy = ((i * 89.3) % H);
+    sctx.fillStyle = i % 3 === 0 ? starA : starB;
+    sctx.beginPath();
+    sctx.arc(sx, sy, 0.7 + (i % 2) * 0.6, 0, Math.PI * 2);
+    sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+
+  sctx.strokeStyle = grid;
+  sctx.lineWidth = 1;
+  for(let i = 1; i < 4; i++){
+    const y = Math.round(H * i / 4) + 0.5;
+    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(W, y); sctx.stroke();
+  }
+  for(let i = 1; i < 5; i++){
+    const x = Math.round(W * i / 5) + 0.5;
+    sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, H); sctx.stroke();
+  }
+}
+
+/* ===== RENDER LOOP ===== */
+function startRenderLoop(){
+  if(rafId) return;
+  let lastTs = 0;
+  function loop(ts){
+    rafId = requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+
+    if(roundPhase === 'running'){
+      const diff = targetMultiplier - displayMultiplier;
+      if(Math.abs(diff) > 0.0004){
+        displayMultiplier += diff * Math.min(1, dt * 16);
+        if(displayMultiplier < 1.0) displayMultiplier = 1.0;
+        currentMultiplier = displayMultiplier;
+      }
+      renderMultiplier();
+      renderBetButtonThrottled();
+      drawFrame();
+    } else if(roundPhase === 'crashed'){
+      if(explosionParticles.length || explosionFlash > 0){
+        updateExplosion(dt);
+        drawFrame();
+      }
+    }
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+function stopRenderLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+}
+
+/* ===== BET CONTROLS ===== */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -1272,8 +1329,9 @@ function initAutoCashout(){
 }
 
 /* ===== BET BUTTON CLICK ===== */
-async function onBetButtonClick(){
+function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
+
   if(myBet && !myBet.cashed && roundPhase === 'running'){
     if(cashoutInFlight) return;
     cashoutInFlight = true;
@@ -1300,6 +1358,7 @@ async function onBetButtonClick(){
     }
     return;
   }
+
   if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.disabled = true;
     _lastBetBtnDisabled = true;
@@ -1325,6 +1384,7 @@ async function onBetButtonClick(){
     }
     return;
   }
+
   if(!myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
     if(!amount || amount < MIN_BET){
@@ -1409,9 +1469,7 @@ function initTabs(){
   });
 }
 
-/* ============================================================
-   CANVAS — بهینه‌شده: static bg cache + بدون shadowBlur
-   ============================================================ */
+/* ===== CANVAS ===== */
 function spawnExplosion(){
   explosionFlash = 1.0;
   explosionParticles = [];
@@ -1453,7 +1511,6 @@ function drawFrame(){
   const W = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
   const H = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
 
-  // کپی پس‌زمینه‌ی کش‌شده — super fast
   ctx.drawImage(staticBgCanvas, 0, 0, W, H);
 
   if(roundPhase === 'idle' && displayMultiplier <= 1.01) return;
@@ -1478,7 +1535,6 @@ function drawFrame(){
 
   const last = points[points.length - 1];
 
-  // مسیر
   ctx.beginPath();
   ctx.moveTo(points[0][0], H - padB);
   for(let i = 0; i < points.length; i++){
@@ -1498,12 +1554,10 @@ function drawFrame(){
   ctx.fillStyle = fillGrad;
   ctx.fill();
 
-  // خط اصلی — بدون shadowBlur، به جاش ۲ خط با ضخامت مختلف
   const mainColor = crashed ? '#ff5b7c' : '#ffc83d';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // هاله‌ی نازک (شبیه‌سازی glow به روش ارزون)
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
@@ -1511,7 +1565,6 @@ function drawFrame(){
   ctx.lineWidth = crashed ? 11 : 9;
   ctx.stroke();
 
-  // خط اصلی
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
@@ -1519,7 +1572,6 @@ function drawFrame(){
   ctx.lineWidth = crashed ? 4 : 3.4;
   ctx.stroke();
 
-  // خط باریک روشن داخل
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
@@ -1527,7 +1579,6 @@ function drawFrame(){
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  // موشک یا انفجار
   if(crashed){
     drawExplosion(last[0], last[1]);
   } else {
@@ -1572,7 +1623,6 @@ function drawExplosion(x, y){
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
 
-  // ذرات
   if(explosionParticles.length){
     for(let i = 0; i < explosionParticles.length; i++){
       const p = explosionParticles[i];
@@ -1588,7 +1638,6 @@ function drawExplosion(x, y){
     ctx.globalAlpha = 1;
   }
 
-  // فلاش
   if(explosionFlash > 0){
     ctx.fillStyle = `rgba(255,255,255,${explosionFlash * 0.3})`;
     ctx.beginPath();
