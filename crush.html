@@ -349,6 +349,40 @@ function debounce(fn, ms){
   };
 }
 
+/* ===== LOCALSTORAGE ===== */
+function loadLocalHistory(){
+  try{
+    const raw = localStorage.getItem(LS_HISTORY_KEY);
+    if(!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  }catch(_){ return []; }
+}
+function saveLocalHistory(arr){
+  try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify((arr||[]).slice(0,20))); }catch(_){}
+}
+let _lastPendingBetStr = null;
+function savePendingBet(bet){
+  try{
+    const s = bet ? JSON.stringify(bet) : '';
+    if(s === _lastPendingBetStr) return;
+    _lastPendingBetStr = s;
+    if(bet) localStorage.setItem(LS_PENDING_BET_KEY, s);
+    else localStorage.removeItem(LS_PENDING_BET_KEY);
+  }catch(_){}
+}
+function saveAutoValue(v){
+  try{ localStorage.setItem(LS_AUTO_KEY, String(v)); }catch(_){}
+}
+function loadAutoValue(){
+  try{
+    const raw = localStorage.getItem(LS_AUTO_KEY);
+    const v = parseFloat(raw);
+    if(!isNaN(v) && v >= AUTO_MIN && v <= AUTO_MAX) return v;
+  }catch(_){}
+  return AUTO_DEFAULT;
+}
+
 /* ===== STATE ===== */
 let currentBalance = 0;
 let myBet = null;
@@ -397,45 +431,11 @@ const entryBalance = document.getElementById('entryBalance');
 const enterBtn = document.getElementById('enterBtn');
 const entryMsg = document.getElementById('entryMsg');
 
-/* ===== LOCALSTORAGE ===== */
-function loadLocalHistory(){
-  try{
-    const raw = localStorage.getItem(LS_HISTORY_KEY);
-    if(!raw) return [];
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr : [];
-  }catch(_){ return []; }
-}
-function saveLocalHistory(arr){
-  try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify((arr||[]).slice(0,20))); }catch(_){}
-}
-let _lastPendingBetStr = null;
-function savePendingBet(bet){
-  try{
-    const s = bet ? JSON.stringify(bet) : '';
-    if(s === _lastPendingBetStr) return;
-    _lastPendingBetStr = s;
-    if(bet) localStorage.setItem(LS_PENDING_BET_KEY, s);
-    else localStorage.removeItem(LS_PENDING_BET_KEY);
-  }catch(_){}
-}
-function saveAutoValue(v){
-  try{ localStorage.setItem(LS_AUTO_KEY, String(v)); }catch(_){}
-}
-function loadAutoValue(){
-  try{
-    const raw = localStorage.getItem(LS_AUTO_KEY);
-    const v = parseFloat(raw);
-    if(!isNaN(v) && v >= AUTO_MIN && v <= AUTO_MAX) return v;
-  }catch(_){}
-  return AUTO_DEFAULT;
-}
-
 /* ===== THEME ===== */
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t);
   try{ localStorage.setItem(LS_THEME_KEY, t); }catch(_){}
-  if(typeof gameInited !== 'undefined' && gameInited){
+  if(gameInited){
     buildStaticBackground();
     drawFrame();
   }
@@ -453,7 +453,7 @@ function applyTheme(t){
   }
 })();
 
-/* ===== LOADING ===== */
+/* ===== LOADING (وصل به سرور) ===== */
 function updateLoadPct(p){
   loadBar.style.width = p + '%';
   loadPct.textContent = toFa(Math.floor(p)) + '٪';
@@ -482,10 +482,9 @@ function startLoading(){
       }, 250);
     }
   }
-
   const chk = setInterval(checkDone, 100);
 
-  /* fallback: اگر سرور اصلاً جواب نداد */
+  /* fallback: اگر سرور جواب نداد */
   setTimeout(()=>{
     if(!loadingScreen.classList.contains('hide')){
       clearInterval(iv);
@@ -494,7 +493,7 @@ function startLoading(){
       loadingScreen.classList.add('hide');
       entryScreen.classList.add('show');
     }
-  }, 12000);
+  }, 15000);
 }
 
 function preconnectWS(){
@@ -522,7 +521,7 @@ async function refreshEntryBalance(){
   }
 }
 
-/* ===== ENTRY → GAME ===== */
+/* ===== ENTRY -> GAME ===== */
 enterBtn.addEventListener('click', ()=>{
   if(currentBalance < ENTRY_MIN){
     entryMsg.textContent = "موجودی کافی نیست";
@@ -581,6 +580,7 @@ function handleWSMessage(msg){
     stateReceived = true;
   }
 
+  /* قبل از ورود به بازی: فقط ذخیره کن، UI نساز */
   if(!gameInited){
     if(msg.type === "state"){
       preState = msg;
@@ -840,9 +840,6 @@ function renderBetButtonThrottled(){
   _betBtnThrottleLast = now;
   renderBetButton();
 }
-
-let _playersRenderScheduled = false;
-let _playersRenderTimer = null;
 
 function schedulePlayersRender(){
   if(_playersRenderScheduled) return;
