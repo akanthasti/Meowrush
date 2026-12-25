@@ -6,420 +6,192 @@
 <meta name="theme-color" content="#0a0718">
 <title>Meowie • انفجار</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css">
 <style>
-:root{
-  --bg0:#070511;
-  --bg1:#0d0920;
-  --bg2:#160f33;
-  --panel:rgba(17,12,38,.86);
-  --card:rgba(25,18,54,.78);
-  --card2:rgba(34,25,72,.72);
-  --line:rgba(136,99,255,.22);
-  --line2:rgba(178,132,255,.5);
-  --ink:#f4efff;
-  --muted:#9d92c2;
-  --gold:#ffc83d;
-  --gold2:#ffe89a;
-  --violet:#8b5cf6;
-  --violet2:#c084fc;
-  --green:#3ee6a4;
-  --red:#ff5b7c;
-  --accent:#ffc83d;
-  --accent2:#a855f7;
-  --accent-soft:rgba(168,85,247,.18);
-  --shadow:0 14px 44px rgba(0,0,0,.55);
+:root[data-theme="night"]{
+  --bg0:#070511;--bg1:#0d0920;
+  --ink:#f4efff;--muted:#9d92c2;
+  --gold:#ffc83d;--violet2:#c084fc;
+  --green:#3ee6a4;--red:#ff5b7c;
+  --line:rgba(136,99,255,.22);--line2:rgba(178,132,255,.5);
+  --chart-bg1:#1c1240;--chart-bg2:#080514;
+  --chart-line:#ffc83d;--chart-fill1:rgba(255,200,61,.28);--chart-fill2:rgba(168,85,247,.18);
+  --chart-fill3:rgba(168,85,247,0);
+  --chart-grid:rgba(168,85,247,.14);
+  --chart-crash-line:#ff5b7c;--chart-crash-fill:rgba(255,91,124,.38);
+  --star-a:#ffd76a;--star-b:#c4b5fd;
+  --panel-bg1:rgba(27,19,60,.88);--panel-bg2:rgba(12,8,28,.92);
+  --quick-bg1:rgba(44,31,92,.85);--quick-bg2:rgba(20,14,48,.9);
+  --input-bg1:rgba(20,14,48,.9);--input-bg2:rgba(12,8,30,.95);
+}
+:root[data-theme="day"]{
+  --bg0:#f4eefb;--bg1:#faf6ff;
+  --ink:#1e1638;--muted:#7c6ea0;
+  --gold:#d18a00;--violet2:#a855f7;
+  --green:#0ea371;--red:#e11d48;
+  --line:rgba(168,85,247,.22);--line2:rgba(168,85,247,.45);
+  --chart-bg1:#f3e8ff;--chart-bg2:#ffffff;
+  --chart-line:#d18a00;--chart-fill1:rgba(255,200,61,.35);--chart-fill2:rgba(168,85,247,.14);
+  --chart-fill3:rgba(168,85,247,0);
+  --chart-grid:rgba(168,85,247,.16);
+  --chart-crash-line:#e11d48;--chart-crash-fill:rgba(225,29,72,.28);
+  --star-a:#a855f7;--star-b:#d18a00;
+  --panel-bg1:rgba(255,255,255,.9);--panel-bg2:rgba(244,238,251,.95);
+  --quick-bg1:rgba(255,255,255,.85);--quick-bg2:rgba(244,238,251,.9);
+  --input-bg1:rgba(255,255,255,.9);--input-bg2:rgba(244,238,251,.95);
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
 body{
   margin:0;
-  background:
-    radial-gradient(1100px 620px at 85% -8%, rgba(139,92,246,.28), transparent 60%),
-    radial-gradient(900px 520px at 8% 108%, rgba(255,200,61,.12), transparent 60%),
-    linear-gradient(180deg,var(--bg1) 0%, var(--bg0) 100%);
+  background:var(--bg1);
   font-family:Tahoma,Arial,sans-serif;
   color:var(--ink);
   min-height:100vh;
 }
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px;position:relative}
 
-/* ===== LOADING ===== */
-#loadingScreen{
-  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;padding:24px;
-  background:
-    radial-gradient(700px 500px at 50% 35%, rgba(139,92,246,.25), transparent 65%),
-    linear-gradient(180deg,#0c0820,#06040f);
-}
+#loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg0)}
 #loadingScreen.hide{display:none}
-.load-logo{width:96px;height:96px;margin-bottom:18px;filter:drop-shadow(0 8px 28px rgba(255,200,61,.45))}
-.load-title{font-size:20px;font-weight:900;margin-bottom:8px;color:var(--ink)}
-.load-sub{font-size:12.5px;color:var(--muted);margin-bottom:26px}
-.load-bar-wrap{width:min(80%,300px);height:8px;background:rgba(255,255,255,.07);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
-.load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--violet2));border-radius:8px;transition:width .3s ease;box-shadow:0 0 16px rgba(255,200,61,.55)}
-.load-pct{margin-top:10px;font-size:12px;color:var(--muted);font-weight:700}
+.load-logo{width:80px;height:80px;margin-bottom:16px}
+.load-title{font-size:18px;font-weight:900;margin-bottom:6px}
+.load-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.load-bar-wrap{width:min(80%,300px);height:6px;background:rgba(128,128,128,.15);border-radius:6px;overflow:hidden}
+.load-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--violet2));border-radius:6px;transition:width .3s ease}
+.load-pct{margin-top:8px;font-size:11px;color:var(--muted);font-weight:700}
 
-/* ===== ENTRY ===== */
-#entryScreen{
-  position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
-  align-items:center;justify-content:center;padding:24px;text-align:center;
-  background:
-    radial-gradient(700px 500px at 50% 30%, rgba(139,92,246,.28), transparent 65%),
-    linear-gradient(180deg,#0d0920,#06040f);
-}
+#entryScreen{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg0)}
 #entryScreen.show{display:flex}
-.entry-card{
-  width:min(100%,360px);border-radius:28px;padding:28px 22px;
-  background:linear-gradient(160deg, rgba(34,24,74,.92), rgba(14,10,32,.94));
-  border:1px solid var(--line2);
-  box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
-  position:relative;overflow:hidden;
-}
-.entry-card::before{
-  content:"";position:absolute;inset:-40% 40% 60% -40%;
-  background:radial-gradient(circle, rgba(168,85,247,.35), transparent 60%);
-  pointer-events:none;
-}
-.entry-icon{
-  width:82px;height:82px;margin:0 auto 14px;display:grid;place-items:center;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, rgba(255,232,154,.35), rgba(168,85,247,.25));
-  border:1px solid var(--line2);
-  box-shadow:0 10px 30px rgba(168,85,247,.4);
-  position:relative;z-index:1;
-}
-.entry-icon img{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.5))}
-.entry-title{font-size:19px;font-weight:900;margin:0 0 8px;position:relative;z-index:1}
-.entry-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 0 16px;position:relative;z-index:1}
+.entry-card{width:min(100%,360px);border-radius:22px;padding:24px 20px;background:var(--panel-bg1);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.entry-icon{width:72px;height:72px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--panel-bg2);border:1px solid var(--line2)}
+.entry-icon img{width:52px;height:52px;object-fit:contain}
+.entry-title{font-size:18px;font-weight:900;margin:0 0 6px}
+.entry-desc{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 14px}
 .entry-desc b{color:var(--gold)}
-.entry-balance{
-  background:rgba(255,255,255,.04);border:1px solid var(--line);
-  border-radius:16px;padding:12px;margin-bottom:16px;
-  display:flex;align-items:center;justify-content:space-between;font-size:13px;
-  position:relative;z-index:1;
-}
+.entry-balance{background:var(--input-bg1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;font-size:12px}
 .entry-balance .k{color:var(--muted);display:flex;align-items:center;gap:6px}
-.entry-balance .k img{width:20px;height:20px}
-.entry-balance .v{font-weight:900;color:var(--gold);font-size:16px;direction:ltr}
-.entry-btn{
-  width:100%;border:0;border-radius:16px;padding:15px;font-size:15px;font-weight:900;
-  cursor:pointer;font-family:inherit;position:relative;z-index:1;
-  background:linear-gradient(100deg,#8b5cf6,#d8b4fe);
-  color:#120a24;
-  box-shadow:0 12px 30px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.35);
-}
-.entry-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.entry-balance .k img{width:18px;height:18px}
+.entry-balance .v{font-weight:900;color:var(--gold);font-size:15px;direction:ltr}
+.entry-btn{width:100%;border:0;border-radius:14px;padding:13px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;background:linear-gradient(100deg,#8b5cf6,#d8b4fe);color:#120a24}
+.entry-btn:disabled{opacity:.45;cursor:not-allowed}
 .entry-btn:active:not(:disabled){transform:scale(.97)}
-.entry-msg{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;font-weight:700;position:relative;z-index:1}
-.entry-back{margin-top:16px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
+.entry-msg{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;font-weight:700}
+.entry-back{margin-top:14px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
 
-/* ===== GAME SHELL ===== */
 #gameScreen{display:none;padding:0 10px}
 #gameScreen.show{display:block}
 
-.game-topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 6px 8px;
-}
-.game-topbar .back{
-  width:42px;height:42px;border-radius:50%;
-  border:1px solid var(--line2);
-  background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.12), rgba(34,25,72,.85));
-  color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;
-  box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.2);
-  transition:transform .12s;
-}
+.game-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
+.game-topbar .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel-bg1);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .game-topbar .back:active{transform:scale(.93)}
-.game-topbar .back svg{width:20px;height:20px}
-.bal-pill{
-  display:flex;align-items:center;gap:10px;
-  background:linear-gradient(100deg, rgba(30,21,66,.92), rgba(16,11,36,.92));
-  border:1px solid var(--line2);
-  border-radius:999px;
-  padding:7px 14px 7px 12px;
-  box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
-  margin-right:auto;
-  min-width:150px;
-}
-.bal-pill img.coin{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(255,200,61,.5))}
+.game-topbar .back svg{width:18px;height:18px}
+.bal-pill{display:flex;align-items:center;gap:8px;background:var(--panel-bg1);border:1px solid var(--line2);border-radius:999px;padding:6px 12px 6px 10px;box-shadow:0 8px 22px rgba(0,0,0,.3);margin-right:auto;min-width:140px}
+.bal-pill img.coin{width:24px;height:24px;object-fit:contain}
 .bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
-.bal-pill .bal-col small{font-size:9.5px;color:var(--muted);direction:rtl;text-align:left}
-.bal-pill .bal-col strong{font-size:15px;color:var(--gold);font-weight:900;letter-spacing:.3px}
+.bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
+.bal-pill .bal-col strong{font-size:14px;color:var(--gold);font-weight:900;letter-spacing:.3px}
 
-/* ===== CHART ===== */
-.chart-wrap{
-  position:relative;width:100%;aspect-ratio:16/10;
-  border-radius:24px;
-  border:1px solid var(--line2);
-  overflow:hidden;
-  background:
-    radial-gradient(600px 320px at 78% 20%, rgba(168,85,247,.25), transparent 65%),
-    radial-gradient(500px 280px at 15% 85%, rgba(255,200,61,.16), transparent 65%),
-    linear-gradient(180deg,#140d2e 0%, #0a0620 100%);
-  box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04);
-  transition:box-shadow .2s, background .25s;
-}
-.chart-wrap::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 100%);
-}
-.chart-wrap.crashed{
-  background:
-    radial-gradient(600px 340px at 50% 50%, rgba(255,91,124,.42), transparent 68%),
-    linear-gradient(180deg,#1a0c22 0%, #0a0616 100%);
-  box-shadow:0 18px 50px rgba(255,91,124,.3), inset 0 0 0 1px rgba(255,91,124,.4);
-}
+.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;border:1px solid var(--line2);overflow:hidden;background:var(--chart-bg2);box-shadow:0 12px 32px rgba(0,0,0,.4);transition:box-shadow .2s}
+.chart-wrap.crashed{box-shadow:0 12px 40px rgba(255,91,124,.35), inset 0 0 0 1px rgba(255,91,124,.5)}
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1}
-.multiplier-overlay{
-  position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);
-  text-align:center;pointer-events:none;z-index:3;
-}
-.multiplier{
-  font-size:clamp(40px,11vw,64px);font-weight:900;
-  color:var(--gold);
-  text-shadow:0 0 26px rgba(255,200,61,.55), 0 4px 18px rgba(0,0,0,.7);
-  direction:ltr;letter-spacing:1px;font-family:Tahoma,Arial,sans-serif;
-  transition:color .15s, text-shadow .15s;
-}
-.multiplier.cashed{color:var(--green);text-shadow:0 0 26px rgba(62,230,164,.65), 0 4px 18px rgba(0,0,0,.7)}
-.multiplier.crashed{color:var(--red);text-shadow:0 0 30px rgba(255,91,124,.75), 0 4px 18px rgba(0,0,0,.7)}
-.status-line{
-  font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:800;
-  text-shadow:0 2px 8px rgba(0,0,0,.6);
-}
-.countdown{
-  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
-  background:rgba(8,5,20,.72);color:#fff;font-size:12px;font-weight:800;
-  padding:6px 14px;border-radius:12px;border:1px solid var(--line2);
-  backdrop-filter:blur(8px);direction:ltr;z-index:3;
-  box-shadow:0 6px 18px rgba(0,0,0,.45);
-}
+.multiplier-overlay{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
+.multiplier{font-size:clamp(38px,10vw,58px);font-weight:900;color:var(--gold);direction:ltr;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.5);transition:color .15s}
+.multiplier.cashed{color:var(--green)}
+.multiplier.crashed{color:var(--red)}
+.status-line{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.countdown{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:var(--input-bg2);color:var(--ink);font-size:11px;font-weight:800;padding:4px 12px;border-radius:10px;border:1px solid var(--line2);direction:ltr;z-index:3}
 .countdown.hide{display:none}
 
-/* ===== BET PANEL ===== */
-.bet-section{
-  margin-top:12px;
-  border-radius:24px;
-  padding:16px 14px 14px;
-  background:linear-gradient(160deg, rgba(27,19,60,.88), rgba(12,8,28,.92));
-  border:1px solid var(--line2);
-  box-shadow:0 16px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
-}
-.bet-label{
-  font-size:12px;color:var(--muted);margin-bottom:8px;
-  display:flex;justify-content:space-between;align-items:center;font-weight:800;
-}
-.bet-label .bet-bal{
-  font-size:11px;color:var(--gold);font-weight:800;direction:ltr;
-  background:rgba(255,200,61,.1);border:1px solid rgba(255,200,61,.25);
-  padding:3px 10px;border-radius:999px;
-}
-.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
-.quick-btn{
-  border:1px solid var(--line2);
-  background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.9));
-  color:var(--ink);border-radius:13px;padding:9px 4px;
-  font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;
-  transition:transform .1s, box-shadow .15s, border-color .15s;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
-}
+.bet-section{margin-top:10px;border-radius:18px;padding:12px 12px 12px;background:var(--panel-bg1);border:1px solid var(--line2);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.bet-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.bet-label .bet-bal{font-size:10.5px;color:var(--gold);font-weight:800;direction:ltr;background:var(--input-bg1);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.quick-btn{border:1px solid var(--line2);background:var(--quick-bg1);color:var(--ink);border-radius:11px;padding:8px 4px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .1s, border-color .15s}
 .quick-btn:active{transform:scale(.95)}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
-.quick-btn:hover:not(:disabled){border-color:var(--gold);box-shadow:0 0 14px rgba(255,200,61,.25)}
 
-.slider-wrap{margin:8px 0 6px}
-.slider-track{
-  position:relative;height:12px;border-radius:12px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);
-  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
-}
-.slider-fill{
-  position:absolute;top:0;right:0;bottom:0;border-radius:12px;
-  background:linear-gradient(90deg,#7c3aed,#c084fc,#ffc83d);
-  box-shadow:0 0 16px rgba(168,85,247,.6);
-  transition:width .05s linear;
-}
-.slider-thumb{
-  position:absolute;top:50%;transform:translate(50%,-50%);
-  width:28px;height:28px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff, #d9c9ff 55%, #7c3aed 100%);
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 4px 16px rgba(0,0,0,.5), 0 0 16px rgba(192,132,252,.6);
-  z-index:2;pointer-events:none;
-}
-.amount-input-row{display:flex;align-items:center;gap:10px;margin-top:12px}
-.amount-input-row img.coin{width:26px;height:26px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 8px rgba(255,200,61,.45))}
-.amount-input-row input{
-  flex:1;min-width:0;padding:14px 16px;border-radius:16px;
-  border:1.5px solid var(--line2);
-  background:linear-gradient(180deg, rgba(20,14,48,.9), rgba(12,8,30,.95));
-  color:#fff;font-size:18px;font-weight:900;text-align:center;direction:ltr;
-  font-family:inherit;outline:none;letter-spacing:.8px;
-  box-shadow:inset 0 2px 10px rgba(0,0,0,.5);
-}
-.amount-input-row input:focus{border-color:var(--gold);box-shadow:inset 0 2px 10px rgba(0,0,0,.5), 0 0 0 3px rgba(255,200,61,.15)}
+.slider-wrap{margin:6px 0 4px}
+.slider-track{position:relative;height:10px;border-radius:10px;background:var(--input-bg1);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(90deg,#7c3aed,#c084fc,#ffc83d)}
+.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #7c3aed;box-shadow:0 3px 10px rgba(0,0,0,.4);z-index:2;pointer-events:none}
+
+.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.amount-input-row img.coin{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
+.amount-input-row input{flex:1;min-width:0;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--input-bg1);color:var(--ink);font-size:16px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.6px}
+.amount-input-row input:focus{border-color:var(--gold)}
 .amount-input-row input:disabled{opacity:.5}
 
-.bet-btn{
-  width:100%;border:0;border-radius:18px;padding:16px;font-size:16px;font-weight:900;
-  cursor:pointer;font-family:inherit;margin-top:14px;
-  transition:transform .1s, box-shadow .2s, filter .2s;
-  position:relative;overflow:hidden;
-  letter-spacing:.2px;
-}
+.bet-btn{width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:10px;transition:transform .1s;position:relative;overflow:hidden}
 .bet-btn:active:not(:disabled){transform:scale(.97)}
-.bet-btn.place{
-  background:linear-gradient(100deg,#10b981,#34d399 55%,#a7f3d0);
-  color:#042217;
-  box-shadow:0 14px 34px rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.4);
-}
-.bet-btn.cancel{
-  background:linear-gradient(180deg, rgba(44,31,92,.9), rgba(20,14,48,.95));
-  color:var(--ink);border:1.5px solid var(--line2);
-  box-shadow:0 10px 26px rgba(0,0,0,.45);
-}
-.bet-btn.cashout{
-  background:linear-gradient(100deg,#f59e0b,#ffd76a 55%,#fff3c4);
-  color:#3a1f00;
-  box-shadow:0 14px 36px rgba(255,200,61,.55), inset 0 1px 0 rgba(255,255,255,.5);
-  padding:12px 14px;
-}
-.bet-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
-.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;line-height:1.2}
-.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:900;direction:ltr}
-.bet-btn.cashout .cashout-line .co-amt{font-size:12.5px;font-weight:800;opacity:.85;direction:ltr}
-.bet-btn.cashout .cashout-label{font-size:15px;font-weight:900;margin-bottom:4px}
-.bet-msg{font-size:12px;text-align:center;margin-top:10px;min-height:16px;font-weight:700}
+.bet-btn.place{background:linear-gradient(100deg,#10b981,#34d399 55%,#a7f3d0);color:#042217}
+.bet-btn.cancel{background:var(--quick-bg1);color:var(--ink);border:1.5px solid var(--line2)}
+.bet-btn.cashout{background:linear-gradient(100deg,#f59e0b,#ffd76a 55%,#fff3c4);color:#3a1f00;padding:10px 12px}
+.bet-btn:disabled{opacity:.42;cursor:not-allowed}
+.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;line-height:1.15}
+.bet-btn.cashout .cashout-line .co-mult{font-size:16px;font-weight:900;direction:ltr}
+.bet-btn.cashout .cashout-line .co-amt{font-size:11.5px;font-weight:800;opacity:.85;direction:ltr}
+.bet-btn.cashout .cashout-label{font-size:14px;font-weight:900;margin-bottom:2px}
+.bet-msg{font-size:11.5px;text-align:center;margin-top:6px;min-height:14px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
 
-/* ===== AUTO CASHOUT ===== */
-.auto-panel{
-  margin-top:14px;
-  background:rgba(255,255,255,.03);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:12px;
-}
-.auto-head{
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:12px;color:var(--muted);font-weight:800;margin-bottom:10px;
-}
-.auto-head .auto-title{color:var(--ink);font-size:12.5px}
-.auto-head .auto-sub{font-size:10.5px;color:var(--muted);font-weight:400}
-
-.auto-row{display:flex;gap:10px;align-items:center}
-.auto-input{
-  width:96px;flex:0 0 auto;
-  padding:11px 8px 11px 22px;border-radius:13px;
-  border:1.5px solid var(--line2);
-  background:linear-gradient(180deg, rgba(20,14,48,.9), rgba(12,8,30,.95));
-  color:var(--gold);
-  font-size:17px;font-weight:900;text-align:center;
-  direction:ltr;font-family:inherit;outline:none;letter-spacing:.5px;
-}
-.auto-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,61,.15)}
-.auto-input:disabled{opacity:.55}
-.auto-input::placeholder{color:var(--muted);font-weight:600}
+.auto-panel{margin-top:10px;background:var(--input-bg1);border:1px solid var(--line);border-radius:14px;padding:10px}
+.auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.auto-head .auto-title{color:var(--ink);font-size:12px}
+.auto-head .auto-sub{font-size:10px;color:var(--muted);font-weight:400}
+.auto-row{display:flex;gap:8px;align-items:center}
 .auto-input-wrap{position:relative;flex:0 0 auto}
-.auto-input-wrap::after{
-  content:"x";position:absolute;left:9px;top:50%;transform:translateY(-50%);
-  font-size:13px;font-weight:900;color:var(--muted);pointer-events:none;
-}
-
+.auto-input-wrap::after{content:"x";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:var(--muted);pointer-events:none}
+.auto-input{width:86px;flex:0 0 auto;padding:9px 6px 9px 20px;border-radius:11px;border:1.5px solid var(--line2);background:var(--input-bg2);color:var(--gold);font-size:15px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.4px}
+.auto-input:focus{border-color:var(--gold)}
 .auto-slider{flex:1;min-width:0}
-.auto-track{
-  position:relative;height:9px;border-radius:9px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);
-  touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;
-}
-.auto-fill{
-  position:absolute;top:0;right:0;bottom:0;border-radius:9px;
-  background:linear-gradient(90deg,#f59e0b,#ffd76a);
-  box-shadow:0 0 14px rgba(255,200,61,.55);
-}
-.auto-thumb{
-  position:absolute;top:50%;transform:translate(50%,-50%);
-  width:24px;height:24px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #fff, #ffe89a 60%, #f59e0b 100%);
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 3px 12px rgba(0,0,0,.5), 0 0 14px rgba(255,200,61,.6);
-  z-index:2;pointer-events:none;
-}
-.auto-track:disabled{opacity:.55}
-
-.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.auto-quick .aq-btn{
-  border:1px solid var(--line2);
-  background:linear-gradient(180deg, rgba(44,31,92,.85), rgba(20,14,48,.9));
-  color:var(--ink);border-radius:10px;padding:7px 2px;
-  font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;
-  transition:transform .1s, border-color .15s;direction:ltr;
-}
+.auto-track{position:relative;height:8px;border-radius:8px;background:var(--input-bg2);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f59e0b,#ffd76a)}
+.auto-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #f59e0b;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:2;pointer-events:none}
+.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.auto-quick .aq-btn{border:1px solid var(--line2);background:var(--quick-bg1);color:var(--ink);border-radius:9px;padding:6px 2px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;direction:ltr}
 .auto-quick .aq-btn:active{transform:scale(.94)}
 .auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
-.auto-quick .aq-btn:hover:not(:disabled){border-color:var(--gold)}
-
-.auto-hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.auto-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
 .auto-hint b{color:var(--gold);font-weight:800}
 
-/* ===== TABS / TABLES ===== */
-.tabs-section{margin-top:14px}
-.tabs-head{display:flex;gap:10px;margin-bottom:10px}
-.tab-btn{
-  flex:1;border:1px solid var(--line2);
-  background:linear-gradient(180deg, rgba(30,21,66,.8), rgba(16,11,36,.9));
-  color:var(--muted);border-radius:15px;padding:11px 6px;
-  font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;
-  transition:all .2s;
-}
-.tab-btn.active{
-  background:linear-gradient(100deg, rgba(139,92,246,.35), rgba(192,132,252,.25));
-  color:#fff;border-color:var(--violet2);
-  box-shadow:0 8px 22px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.2);
-}
+.tabs-section{margin-top:10px}
+.tabs-head{display:flex;gap:8px;margin-bottom:8px}
+.tab-btn{flex:1;border:1px solid var(--line2);background:var(--quick-bg1);color:var(--muted);border-radius:12px;padding:9px 6px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.tab-btn.active{background:linear-gradient(100deg,rgba(139,92,246,.35),rgba(192,132,252,.25));color:var(--ink);border-color:var(--violet2)}
 
-.table-wrap{
-  background:linear-gradient(180deg, rgba(24,17,54,.82), rgba(12,8,30,.9));
-  border:1px solid var(--line);
-  border-radius:20px;
-  overflow:hidden;
-  box-shadow:0 12px 32px rgba(0,0,0,.45);
-}
+.table-wrap{background:var(--panel-bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .rtable{width:100%;border-collapse:collapse;font-size:12px}
-.rtable th{
-  background:rgba(255,255,255,.04);color:var(--muted);
-  font-weight:800;font-size:10.5px;padding:10px 4px;text-align:center;
-  border-bottom:1px solid var(--line);white-space:nowrap;
-}
-.rtable td{
-  padding:9px 4px;text-align:center;
-  border-bottom:1px dashed rgba(136,99,255,.18);
-  font-weight:700;white-space:nowrap;direction:ltr;
-}
+.rtable th{background:var(--input-bg1);color:var(--muted);font-weight:800;font-size:10.5px;padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable td{padding:7px 4px;text-align:center;border-bottom:1px dashed var(--line);font-weight:700;white-space:nowrap;direction:ltr}
 .rtable tr:last-child td{border-bottom:0}
 .rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:10px}
 .rtable td.hi{color:var(--green)}
 .rtable td.lo{color:var(--red)}
 .rtable td.me{color:var(--violet2)}
 .rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
-.rtable .empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:12px;direction:rtl}
+.rtable .empty{text-align:center;color:var(--muted);padding:16px 8px;font-size:12px;direction:rtl}
+
+.theme-toggle{position:fixed;top:10px;left:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--panel-bg1);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:80;padding:0}
+.theme-toggle svg{width:16px;height:16px}
 
 @media (max-width:380px){
   .rtable{font-size:11px}
-  .rtable th{font-size:10px;padding:7px 2px}
-  .rtable td{padding:7px 2px}
-  .auto-quick{grid-template-columns:repeat(5,1fr);gap:4px}
-  .auto-quick .aq-btn{font-size:10px;padding:6px 1px}
-  .auto-input{width:86px;font-size:15px}
-  .multiplier{font-size:clamp(36px,12vw,58px)}
+  .rtable th{font-size:10px;padding:6px 2px}
+  .rtable td{padding:6px 2px}
+  .auto-input{width:76px;font-size:14px}
+  .multiplier{font-size:clamp(32px,11vw,50px)}
 }
 </style>
 </head>
 <body>
 
-<!-- ===== LOADING ===== -->
+<button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+  </svg>
+</button>
+
 <div id="loadingScreen">
   <img class="load-logo" src="jet.webp" alt="rocket">
   <div class="load-title">در حال آماده‌سازی میدان انفجار…</div>
@@ -428,12 +200,9 @@ body{
   <div class="load-pct" id="loadPct">۰٪</div>
 </div>
 
-<!-- ===== ENTRY ===== -->
 <div id="entryScreen">
   <div class="entry-card">
-    <div class="entry-icon">
-      <img src="jet.webp" alt="rocket">
-    </div>
+    <div class="entry-icon"><img src="jet.webp" alt="rocket"></div>
     <h2 class="entry-title">ورود به بازی انفجار</h2>
     <p class="entry-desc">برای ورود به میدان، حداقل <b>۱۰۰,۰۰۰</b> میوپوینت لازم داری.</p>
     <div class="entry-balance">
@@ -446,7 +215,6 @@ body{
   </div>
 </div>
 
-<!-- ===== GAME ===== -->
 <div id="gameScreen" class="app">
   <div class="game-topbar">
     <button class="back" id="backBtn" aria-label="بازگشت">
@@ -503,8 +271,7 @@ body{
       </div>
       <div class="auto-row">
         <div class="auto-input-wrap">
-          <input class="auto-input" id="autoInput" type="text" inputmode="decimal"
-                 placeholder="2.00" value="2.00" autocomplete="off" maxlength="6">
+          <input class="auto-input" id="autoInput" type="text" inputmode="decimal" placeholder="2.00" value="2.00" autocomplete="off" maxlength="6">
         </div>
         <div class="auto-slider">
           <div class="auto-track" id="autoTrack">
@@ -552,18 +319,15 @@ const MIN_BET = 1_000;
 const LS_HISTORY_KEY = "meowie_crash_history_v1";
 const LS_PENDING_BET_KEY = "meowie_crash_pending_bet_v1";
 const LS_AUTO_KEY = "meowie_crash_auto_v1";
+const LS_THEME_KEY = "meowie_crash_theme_v1";
 const AUTO_MIN = 1.01;
 const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
 
-/* ===== موشک و افکت‌ها ===== */
 const JET_IMG = new Image();
 JET_IMG.src = "jet.webp";
 let jetLoaded = false;
 JET_IMG.onload = ()=>{ jetLoaded = true; };
-
-/* ===== تصویر پس‌زمینه‌ی ابری (اختیاری) ===== */
-// اگر خواستی ابر اضافه کنی از گرادینت‌های canvas استفاده می‌کنیم (بدون فایل خارجی).
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -589,6 +353,23 @@ async function apiGet(path){
   return r.json();
 }
 
+/* ===== Theme ===== */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  try{ localStorage.setItem(LS_THEME_KEY, t); }catch(_){}
+  // rerender canvas با تم جدید
+  if(gameInited) buildStaticBackground();
+}
+(function initTheme(){
+  let saved;
+  try{ saved = localStorage.getItem(LS_THEME_KEY); }catch(_){}
+  applyTheme(saved === 'day' ? 'day' : 'night');
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'day' ? 'night' : 'day');
+  });
+})();
+
 /* ===== LocalStorage ===== */
 function loadLocalHistory(){
   try{
@@ -601,18 +382,15 @@ function loadLocalHistory(){
 function saveLocalHistory(arr){
   try{ localStorage.setItem(LS_HISTORY_KEY, JSON.stringify((arr||[]).slice(0,20))); }catch(_){}
 }
+let _lastPendingBetStr = null;
 function savePendingBet(bet){
   try{
-    if(bet) localStorage.setItem(LS_PENDING_BET_KEY, JSON.stringify(bet));
+    const s = bet ? JSON.stringify(bet) : '';
+    if(s === _lastPendingBetStr) return;
+    _lastPendingBetStr = s;
+    if(bet) localStorage.setItem(LS_PENDING_BET_KEY, s);
     else localStorage.removeItem(LS_PENDING_BET_KEY);
   }catch(_){}
-}
-function loadPendingBet(){
-  try{
-    const raw = localStorage.getItem(LS_PENDING_BET_KEY);
-    if(!raw) return null;
-    return JSON.parse(raw);
-  }catch(_){ return null; }
 }
 function saveAutoValue(v){
   try{ localStorage.setItem(LS_AUTO_KEY, String(v)); }catch(_){}
@@ -637,8 +415,8 @@ let playersMap = new Map();
 let ws = null;
 let wsRetryTimer = null;
 let canvas, ctx;
+let staticBgCanvas, staticBgCtx;
 let rafId = null;
-let lastFrameTime = 0;
 let displayMultiplier = 1.0;
 let targetMultiplier = 1.0;
 let cashoutInFlight = false;
@@ -647,9 +425,19 @@ let autoInputFocused = false;
 let gameInited = false;
 let lastBetForHistory = null;
 
-/* ===== حالت انفجار برای افکت ===== */
 let explosionParticles = [];
 let explosionFlash = 0;
+
+/* cache for renderBetButton */
+let _lastBetBtnHtml = '';
+let _lastBetBtnClass = '';
+let _lastBetBtnDisabled = null;
+
+/* cache for multiplier text */
+let _lastMultText = '';
+let _lastMultClass = '';
+
+let _playersRenderScheduled = false;
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -673,7 +461,7 @@ function startLoading(){
         loadingScreen.classList.add('hide');
         entryScreen.classList.add('show');
         refreshEntryBalance();
-      }, 350);
+      }, 300);
     }
   }, 140);
 }
@@ -712,28 +500,29 @@ enterBtn.addEventListener('click', ()=>{
 });
 
 document.getElementById('backBtn').addEventListener('click', ()=>{
-  if(ws){ try{ws.close();}catch(_){} ws = null; }
-  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
   gameScreen.classList.remove('show');
   entryScreen.classList.add('show');
   refreshEntryBalance();
+  stopRenderLoop();
 });
 
 function initGame(){
-  if(canvas) return;
+  if(gameInited) return;
+  gameInited = true;
   canvas = document.getElementById('crashCanvas');
-  ctx = canvas.getContext('2d');
+  ctx = canvas.getContext('2d', { alpha: false });
+  staticBgCanvas = document.createElement('canvas');
+  staticBgCtx = staticBgCanvas.getContext('2d', { alpha: false });
   resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', debounce(resizeCanvas, 150));
 
   updateBalanceUI();
   initBetControls();
   initAutoCashout();
   initTabs();
-  drawChart(1.0, 'idle');
   renderHistory();
   renderBetButton();
-  gameInited = true;
+  startRenderLoop();
 
   if(ws && ws.readyState === WebSocket.OPEN){
     try{
@@ -742,17 +531,77 @@ function initGame(){
   } else {
     connectWS();
   }
-  startRenderLoop();
+}
+
+function debounce(fn, ms){
+  let t;
+  return function(){
+    clearTimeout(t);
+    const a = arguments, self = this;
+    t = setTimeout(()=> fn.apply(self, a), ms);
+  };
 }
 
 function resizeCanvas(){
   if(!canvas) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawChart(displayMultiplier, roundPhase);
+  buildStaticBackground();
+  drawFrame();
+}
+
+function buildStaticBackground(){
+  if(!staticBgCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width;
+  const H = rect.height;
+  staticBgCanvas.width = Math.round(W * dpr);
+  staticBgCanvas.height = Math.round(H * dpr);
+  const sctx = staticBgCtx;
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.clearRect(0, 0, W, H);
+
+  const styles = getComputedStyle(document.documentElement);
+  const bg1 = styles.getPropertyValue('--chart-bg1').trim() || '#1c1240';
+  const bg2 = styles.getPropertyValue('--chart-bg2').trim() || '#080514';
+  const grid = styles.getPropertyValue('--chart-grid').trim() || 'rgba(168,85,247,.14)';
+  const starA = styles.getPropertyValue('--star-a').trim() || '#ffd76a';
+  const starB = styles.getPropertyValue('--star-b').trim() || '#c4b5fd';
+
+  // گرادینت پس‌زمینه
+  const g = sctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, bg1);
+  g.addColorStop(1, bg2);
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, W, H);
+
+  // ستاره‌های static (فقط یه بار)
+  sctx.globalAlpha = 0.35;
+  for(let i = 0; i < 22; i++){
+    const sx = ((i * 137.5) % W);
+    const sy = ((i * 89.3) % H);
+    sctx.fillStyle = i % 3 === 0 ? starA : starB;
+    sctx.beginPath();
+    sctx.arc(sx, sy, 0.7 + (i % 2) * 0.6, 0, Math.PI * 2);
+    sctx.fill();
+  }
+  sctx.globalAlpha = 1;
+
+  // grid
+  sctx.strokeStyle = grid;
+  sctx.lineWidth = 1;
+  for(let i = 1; i < 4; i++){
+    const y = Math.round(H * i / 4) + 0.5;
+    sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(W, y); sctx.stroke();
+  }
+  for(let i = 1; i < 5; i++){
+    const x = Math.round(W * i / 5) + 0.5;
+    sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, H); sctx.stroke();
+  }
 }
 
 function updateBalanceUI(){
@@ -764,30 +613,44 @@ function updateBalanceUI(){
 
 function startRenderLoop(){
   if(rafId) return;
+  let lastTs = 0;
   function loop(ts){
     rafId = requestAnimationFrame(loop);
-    const now = ts / 1000;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+    lastTs = ts;
+
     if(roundPhase === 'running'){
-      const dt = Math.min(0.1, now - (lastFrameTime || now));
-      lastFrameTime = now;
+      // smooth interpolation
       const diff = targetMultiplier - displayMultiplier;
-      if(Math.abs(diff) > 0.0005){
-        displayMultiplier += diff * Math.min(1, dt * 14);
+      if(Math.abs(diff) > 0.0004){
+        displayMultiplier += diff * Math.min(1, dt * 16);
+        if(displayMultiplier < 1.0) displayMultiplier = 1.0;
+        currentMultiplier = displayMultiplier;
       }
-      if(displayMultiplier < 1.0) displayMultiplier = 1.0;
-      currentMultiplier = displayMultiplier;
       renderMultiplier();
-      renderBetButton();
-      drawChart(displayMultiplier, 'running');
-    } else {
-      lastFrameTime = now;
-      // همچنان ذرات انفجار رو انیمیت کن
+      renderBetButtonThrottled();
+      drawFrame();
+    } else if(roundPhase === 'crashed'){
+      // فقط انیمیشن ذرات
       if(explosionParticles.length || explosionFlash > 0){
-        drawChart(displayMultiplier, roundPhase);
+        updateExplosion(dt);
+        drawFrame();
       }
     }
   }
   rafId = requestAnimationFrame(loop);
+}
+
+function stopRenderLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+}
+
+let _betBtnThrottleLast = 0;
+function renderBetButtonThrottled(){
+  const now = performance.now();
+  if(now - _betBtnThrottleLast < 80) return;
+  _betBtnThrottleLast = now;
+  renderBetButton();
 }
 
 function connectWS(){
@@ -868,7 +731,7 @@ function handleWSMessage(msg){
         explosionParticles = [];
         explosionFlash = 0;
         document.getElementById('chartWrap').classList.remove('crashed');
-        renderPlayers();
+        schedulePlayersRender();
         renderBetButton();
       }
       if(msg.phase === "crashed"){
@@ -897,13 +760,13 @@ function handleWSMessage(msg){
         } else {
           upsertPlayer(msg.player);
         }
-        renderPlayers();
+        schedulePlayersRender();
       }
       break;
 
     case "player_cashout":
       if(msg.player) upsertPlayer({ ...msg.player, cashed: true, cashedAt: msg.cashoutAt });
-      renderPlayers();
+      schedulePlayersRender();
       if(msg.user_id === getUserId()){
         if(myBet){
           myBet.cashedAt = msg.cashoutAt;
@@ -927,12 +790,14 @@ function handleWSMessage(msg){
       cashoutInFlight = false;
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
+      renderMultiplier();
       finalizeRoundOnCrash();
-      renderState();
+      renderBetButton();
       refreshBalanceOnly();
       setTimeout(()=>{
         if(roundPhase === 'crashed'){
           document.getElementById('chartWrap').classList.remove('crashed');
+          drawFrame();
         }
       }, 1800);
       break;
@@ -952,6 +817,18 @@ function handleWSMessage(msg){
       renderBetButton();
       break;
   }
+}
+
+let _playersRenderTimer = null;
+function schedulePlayersRender(){
+  if(_playersRenderScheduled) return;
+  _playersRenderScheduled = true;
+  if(_playersRenderTimer) return;
+  _playersRenderTimer = setTimeout(()=>{
+    _playersRenderTimer = null;
+    _playersRenderScheduled = false;
+    renderPlayers();
+  }, 120);
 }
 
 function mergeServerHistory(serverList){
@@ -981,14 +858,14 @@ function applyPhase(p){
 function renderState(){
   renderMultiplier();
   renderCountdown();
-  drawChart(displayMultiplier, roundPhase);
+  drawFrame();
   renderBetButton();
 }
 
 function syncPlayers(list){
   playersMap.clear();
   list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
-  renderPlayers();
+  schedulePlayersRender();
 }
 function upsertPlayer(p){
   if(!p) return;
@@ -996,7 +873,7 @@ function upsertPlayer(p){
 }
 
 function finalizeRoundOnCrash(){
-  renderPlayers();
+  schedulePlayersRender();
   const betInfo = myBet || lastBetForHistory;
   if(betInfo && betInfo.amount){
     const betAmount = betInfo.amount;
@@ -1029,15 +906,23 @@ function finalizeRoundOnCrash(){
 
 function renderMultiplier(){
   const el = document.getElementById('multiplierText');
-  el.classList.remove('cashed','crashed');
+  let cls = '';
+  let text = displayMultiplier.toFixed(2) + 'x';
   if(roundPhase === 'crashed'){
-    el.classList.add('crashed');
-    el.textContent = crashPoint.toFixed(2) + 'x';
+    cls = 'multiplier crashed';
+    text = crashPoint.toFixed(2) + 'x';
   } else if(myBet?.cashedAt){
-    el.classList.add('cashed');
-    el.textContent = displayMultiplier.toFixed(2) + 'x';
+    cls = 'multiplier cashed';
   } else {
-    el.textContent = displayMultiplier.toFixed(2) + 'x';
+    cls = 'multiplier';
+  }
+  if(text !== _lastMultText){
+    el.textContent = text;
+    _lastMultText = text;
+  }
+  if(cls !== _lastMultClass){
+    el.className = cls;
+    _lastMultClass = cls;
   }
 }
 
@@ -1059,58 +944,59 @@ function renderBetButton(){
   const input = document.getElementById('amountInput');
   const slider = document.getElementById('sliderWrap');
   const quickRow = document.querySelector('.quick-row');
-  btn.classList.remove('place','cancel','cashout');
-  const setControlsEnabled = (enabled)=>{
-    input.disabled = !enabled;
-    slider.style.pointerEvents = enabled ? 'auto' : 'none';
-    slider.style.opacity = enabled ? '1' : '.5';
-    quickRow.querySelectorAll('button').forEach(b=> b.disabled = !enabled);
-  };
+
+  let cls = 'bet-btn place';
+  let html = 'ثبت شرط';
+  let disabled = false;
+  let controlsEnabled = true;
+
   if(myBet && !myBet.cashed && roundPhase === 'running'){
-    btn.classList.add('cashout');
-    btn.disabled = cashoutInFlight;
+    cls = 'bet-btn cashout';
+    disabled = cashoutInFlight;
+    controlsEnabled = false;
     const currentAmt = Math.round((myBet.amount || 0) * displayMultiplier);
-    btn.innerHTML = `
-      <div class="cashout-label">برداشت</div>
-      <div class="cashout-line">
-        <span class="co-mult">${displayMultiplier.toFixed(2)}x</span>
-        <span class="co-amt">${fmtNum(currentAmt)} 🪙</span>
-      </div>`;
-    setControlsEnabled(false);
-    return;
+    html = `<div class="cashout-label">برداشت</div><div class="cashout-line"><span class="co-mult">${displayMultiplier.toFixed(2)}x</span><span class="co-amt">${fmtNum(currentAmt)} 🪙</span></div>`;
+  } else if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
+    cls = 'bet-btn cancel';
+    html = 'لغو شرط';
+    controlsEnabled = false;
+  } else if(myBet && myBet.cashed && roundPhase === 'running'){
+    cls = 'bet-btn place';
+    html = 'برداشت شد ✓';
+    disabled = true;
+  } else if(myBet && roundPhase === 'crashed'){
+    cls = 'bet-btn place';
+    html = 'در انتظار راند بعد';
+    disabled = true;
+  } else if(!myBet && (roundPhase === 'running' || roundPhase === 'crashed')){
+    cls = 'bet-btn place';
+    html = roundPhase === 'running' ? 'راند در جریانه' : 'در انتظار راند بعد';
+    disabled = true;
+  } else {
+    cls = 'bet-btn place';
+    html = 'ثبت شرط';
+    controlsEnabled = true;
   }
-  if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
-    btn.classList.add('cancel');
-    btn.disabled = false;
-    btn.textContent = 'لغو شرط';
-    setControlsEnabled(false);
-    return;
+
+  if(cls !== _lastBetBtnClass){
+    btn.className = cls;
+    _lastBetBtnClass = cls;
   }
-  if(myBet && myBet.cashed && roundPhase === 'running'){
-    btn.classList.add('place');
-    btn.disabled = true;
-    btn.textContent = 'برداشت شد ✓';
-    setControlsEnabled(true);
-    return;
+  if(html !== _lastBetBtnHtml){
+    btn.innerHTML = html;
+    _lastBetBtnHtml = html;
   }
-  if(myBet && roundPhase === 'crashed'){
-    btn.classList.add('place');
-    btn.disabled = true;
-    btn.textContent = 'در انتظار راند بعد';
-    setControlsEnabled(true);
-    return;
+  if(disabled !== _lastBetBtnDisabled){
+    btn.disabled = disabled;
+    _lastBetBtnDisabled = disabled;
   }
-  if(!myBet && (roundPhase === 'running' || roundPhase === 'crashed')){
-    btn.classList.add('place');
-    btn.disabled = true;
-    btn.textContent = roundPhase === 'running' ? 'راند در جریانه' : 'در انتظار راند بعد';
-    setControlsEnabled(true);
-    return;
-  }
-  btn.classList.add('place');
-  btn.disabled = false;
-  btn.textContent = 'ثبت شرط';
-  setControlsEnabled(true);
+
+  input.disabled = !controlsEnabled;
+  slider.style.pointerEvents = controlsEnabled ? 'auto' : 'none';
+  slider.style.opacity = controlsEnabled ? '1' : '.5';
+  quickRow.querySelectorAll('button').forEach(b=>{
+    if(b.disabled === controlsEnabled){ b.disabled = !controlsEnabled; }
+  });
 }
 
 function renderPlayers(){
@@ -1130,21 +1016,11 @@ function renderPlayers(){
     const nameCls = me ? 'name me' : 'name';
     if(p.cashed){
       const finalAmt = Math.round((p.bet||0) * (p.cashedAt||1));
-      return `<tr>
-        <td class="${nameCls}">${escapeHtml(p.name||'Player')}</td>
-        <td class="hi">${(p.cashedAt||0).toFixed(2)}x</td>
-        <td>${fmtNum(p.bet||0)}</td>
-        <td class="hi">${fmtNum(finalAmt)}</td>
-      </tr>`;
+      return `<tr><td class="${nameCls}">${escapeHtml(p.name||'Player')}</td><td class="hi">${(p.cashedAt||0).toFixed(2)}x</td><td>${fmtNum(p.bet||0)}</td><td class="hi">${fmtNum(finalAmt)}</td></tr>`;
     } else {
       const lost = (roundPhase === 'crashed');
       const cls = lost ? 'lost' : '';
-      return `<tr>
-        <td class="${nameCls} ${cls}">${escapeHtml(p.name||'Player')}</td>
-        <td class="${cls}">-</td>
-        <td class="${cls}">${fmtNum(p.bet||0)}</td>
-        <td class="${cls}">-</td>
-      </tr>`;
+      return `<tr><td class="${nameCls} ${cls}">${escapeHtml(p.name||'Player')}</td><td class="${cls}">-</td><td class="${cls}">${fmtNum(p.bet||0)}</td><td class="${cls}">-</td></tr>`;
     }
   }).join('');
 }
@@ -1162,12 +1038,7 @@ function renderHistory(){
     const myProfit = (h.myWon && h.myProfit != null) ? '+' + fmtNum(h.myProfit) : '-';
     const myBetStr = (h.myBet != null) ? fmtNum(h.myBet) : '-';
     const profitCls = h.myWon ? 'hi' : '';
-    return `<tr>
-      <td class="${cls}">${crashVal.toFixed(2)}x</td>
-      <td>${myMult}</td>
-      <td>${myBetStr}</td>
-      <td class="${profitCls}">${myProfit}</td>
-    </tr>`;
+    return `<tr><td class="${cls}">${crashVal.toFixed(2)}x</td><td>${myMult}</td><td>${myBetStr}</td><td class="${profitCls}">${myProfit}</td></tr>`;
   }).join('');
 }
 
@@ -1216,6 +1087,7 @@ function initBetControls(){
   track.addEventListener('lostpointercapture', endDrag);
   input.addEventListener('input', ()=>{
     let raw = input.value.replace(/[^\d]/g,'');
+    if(raw.length > 13) raw = raw.slice(0, 13);
     input.value = raw;
     if(raw === ''){ manualEdit = false; return; }
     let v = parseInt(raw, 10);
@@ -1399,13 +1271,14 @@ function initAutoCashout(){
   });
 }
 
-/* ===== BET BUTTON ===== */
+/* ===== BET BUTTON CLICK ===== */
 async function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
   if(myBet && !myBet.cashed && roundPhase === 'running'){
     if(cashoutInFlight) return;
     cashoutInFlight = true;
     btn.disabled = true;
+    _lastBetBtnDisabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({
@@ -1416,19 +1289,22 @@ async function onBetButtonClick(){
       } else {
         cashoutInFlight = false;
         btn.disabled = false;
+        _lastBetBtnDisabled = false;
         showBetMsg("اتصال قطع است", "err");
       }
     }catch(e){
       cashoutInFlight = false;
       btn.disabled = false;
+      _lastBetBtnDisabled = false;
       showBetMsg("خطا", "err");
     }
     return;
   }
   if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.disabled = true;
+    _lastBetBtnDisabled = true;
     playersMap.delete(getUserId());
-    renderPlayers();
+    schedulePlayersRender();
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({ type: "cancel_bet", user_id: getUserId() }));
@@ -1440,10 +1316,12 @@ async function onBetButtonClick(){
       } else {
         showBetMsg("اتصال قطع است", "err");
         btn.disabled = false;
+        _lastBetBtnDisabled = false;
       }
     }catch(e){
       showBetMsg("خطا", "err");
       btn.disabled = false;
+      _lastBetBtnDisabled = false;
     }
     return;
   }
@@ -1463,11 +1341,12 @@ async function onBetButtonClick(){
     autoCashout = ac;
     saveAutoValue(ac);
     btn.disabled = true;
+    _lastBetBtnDisabled = true;
     const myId = getUserId();
     const myName = getUserName();
     const myPlayer = { user_id: myId, name: myName, bet: amount, cashed: false, cashedAt: null };
     upsertPlayer(myPlayer);
-    renderPlayers();
+    schedulePlayersRender();
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
         ws.send(JSON.stringify({
@@ -1483,15 +1362,17 @@ async function onBetButtonClick(){
         renderBetButton();
       } else {
         playersMap.delete(myId);
-        renderPlayers();
+        schedulePlayersRender();
         showBetMsg("اتصال قطع است", "err");
         btn.disabled = false;
+        _lastBetBtnDisabled = false;
       }
     }catch(e){
       playersMap.delete(myId);
-      renderPlayers();
+      schedulePlayersRender();
       showBetMsg("خطا", "err");
       btn.disabled = false;
+      _lastBetBtnDisabled = false;
     }
     return;
   }
@@ -1529,162 +1410,133 @@ function initTabs(){
 }
 
 /* ============================================================
-   CANVAS CHART — تم بنفش/طلایی + موشک واقعی + شتاب بعد از 8x
+   CANVAS — بهینه‌شده: static bg cache + بدون shadowBlur
    ============================================================ */
 function spawnExplosion(){
   explosionFlash = 1.0;
   explosionParticles = [];
-  const N = 46;
+  const N = 18;
   for(let i = 0; i < N; i++){
     const ang = Math.random() * Math.PI * 2;
-    const spd = 60 + Math.random() * 260;
+    const spd = 60 + Math.random() * 200;
     explosionParticles.push({
       x: 0, y: 0,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd,
-      life: 0.7 + Math.random() * 0.7,
+      life: 0.7 + Math.random() * 0.5,
       age: 0,
-      size: 1.5 + Math.random() * 3,
+      size: 1.5 + Math.random() * 2.5,
       color: Math.random() < 0.5 ? '#ffd76a' : (Math.random() < 0.5 ? '#ff7a3d' : '#ff5b7c')
     });
   }
 }
 
-function computeAcceleration(m){
-  // شتاب پایه
-  let accel = 1.0;
-  if(m >= 8) accel = 1.9;          // بعد از ۸ خیلی سریع‌تر
-  else if(m >= 5) accel = 1.5;
-  else if(m >= 3) accel = 1.25;
-  else if(m >= 2) accel = 1.1;
-  return accel;
+function updateExplosion(dt){
+  if(!explosionParticles.length && explosionFlash <= 0) return;
+  for(let i = explosionParticles.length - 1; i >= 0; i--){
+    const p = explosionParticles[i];
+    p.age += dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 380 * dt;
+    if(p.age >= p.life){
+      explosionParticles.splice(i, 1);
+    }
+  }
+  if(explosionFlash > 0){
+    explosionFlash = Math.max(0, explosionFlash - dt * 3);
+  }
 }
 
-function drawChart(multiplier, phase){
-  if(!ctx || !canvas) return;
-  const W = canvas.width / (window.devicePixelRatio || 1);
-  const H = canvas.height / (window.devicePixelRatio || 1);
-  ctx.clearRect(0, 0, W, H);
+function drawFrame(){
+  if(!ctx || !canvas || !staticBgCanvas) return;
+  const W = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
+  const H = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
 
-  // پس‌زمینه گرادینت بنفش
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, 'rgba(28,18,64,.95)');
-  bgGrad.addColorStop(1, 'rgba(8,5,20,.98)');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
+  // کپی پس‌زمینه‌ی کش‌شده — super fast
+  ctx.drawImage(staticBgCanvas, 0, 0, W, H);
 
-  // ستاره‌های ریز
-  ctx.save();
-  for(let i = 0; i < 34; i++){
-    const sx = (i * 137.5) % W;
-    const sy = (i * 89.3) % H;
-    const tw = 0.35 + 0.65 * Math.abs(Math.sin((Date.now()/700) + i));
-    ctx.globalAlpha = 0.25 * tw;
-    ctx.fillStyle = i % 3 === 0 ? '#ffd76a' : '#c4b5fd';
-    ctx.beginPath();
-    ctx.arc(sx, sy, 0.9 + (i % 2), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
+  if(roundPhase === 'idle' && displayMultiplier <= 1.01) return;
 
-  // خطوط شبکه
-  ctx.strokeStyle = 'rgba(168,85,247,.14)';
-  ctx.lineWidth = 1;
-  for(let i = 1; i < 5; i++){
-    const y = H * i / 5;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  for(let i = 1; i < 6; i++){
-    const x = W * i / 6;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
+  const crashed = (roundPhase === 'crashed');
+  const mult = displayMultiplier;
 
-  if(phase === 'idle' && multiplier <= 1.01) return;
+  const maxMult = Math.max(2.2, mult * 1.12);
+  const padL = 24, padR = 24, padB = 28, padT = 32;
 
-  const crashed = (phase === 'crashed');
-
-  // مسیر پرواز
-  const maxMult = Math.max(2.2, multiplier * 1.12);
-  const padL = 26, padR = 26, padB = 30, padT = 36;
-
+  const N = 48;
   const points = [];
-  const N = 90;
   for(let i = 0; i <= N; i++){
     const t = i / N;
     const m = 1 + (maxMult - 1) * Math.pow(t, 1.65);
-    if(m > multiplier && i > 0) break;
+    if(m > mult && i > 0) break;
     const x = padL + (W - padL - padR) * t;
     const y = H - padB - (H - padT - padB) * (m - 1) / (maxMult - 1);
     points.push([x, y]);
   }
-
   if(points.length < 2) return;
 
   const last = points[points.length - 1];
 
-  // هاله‌ی زیر مسیر
+  // مسیر
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], H - padB);
+  for(let i = 0; i < points.length; i++){
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+  ctx.lineTo(last[0], H - padB);
+  ctx.closePath();
+
   const fillGrad = ctx.createLinearGradient(0, 0, 0, H);
   if(crashed){
     fillGrad.addColorStop(0, 'rgba(255,91,124,.38)');
     fillGrad.addColorStop(1, 'rgba(255,91,124,0)');
   } else {
     fillGrad.addColorStop(0, 'rgba(255,200,61,.28)');
-    fillGrad.addColorStop(0.5, 'rgba(168,85,247,.18)');
     fillGrad.addColorStop(1, 'rgba(168,85,247,0)');
   }
-
-  ctx.beginPath();
-  ctx.moveTo(points[0][0], H - padB);
-  points.forEach(p => ctx.lineTo(p[0], p[1]));
-  ctx.lineTo(last[0], H - padB);
-  ctx.closePath();
   ctx.fillStyle = fillGrad;
   ctx.fill();
 
-  // مسیر اصلی
-  ctx.beginPath();
-  points.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
-  ctx.strokeStyle = crashed ? '#ff5b7c' : '#ffc83d';
-  ctx.lineWidth = crashed ? 5 : 4;
+  // خط اصلی — بدون shadowBlur، به جاش ۲ خط با ضخامت مختلف
+  const mainColor = crashed ? '#ff5b7c' : '#ffc83d';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowColor = crashed ? 'rgba(255,91,124,1)' : 'rgba(255,200,61,.95)';
-  ctx.shadowBlur = crashed ? 28 : 20;
-  ctx.stroke();
-  ctx.shadowBlur = 0;
 
-  // مسیر درخشان دوم (داخلی)
+  // هاله‌ی نازک (شبیه‌سازی glow به روش ارزون)
   ctx.beginPath();
-  points.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
-  ctx.strokeStyle = crashed ? 'rgba(255,220,230,.8)' : 'rgba(255,245,200,.85)';
-  ctx.lineWidth = 1.6;
-  ctx.lineCap = 'round';
+  ctx.moveTo(points[0][0], points[0][1]);
+  for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.strokeStyle = crashed ? 'rgba(255,91,124,.35)' : 'rgba(255,200,61,.32)';
+  ctx.lineWidth = crashed ? 11 : 9;
   ctx.stroke();
 
-  // ذرات شعله پشت موشک
-  if(!crashed && points.length > 6){
-    for(let i = 0; i < 14; i++){
-      const idx = Math.max(0, points.length - 1 - i);
-      const p = points[idx];
-      const a = (i / 14) * 0.6;
-      ctx.fillStyle = i % 3 === 0 ? `rgba(255,200,61,${0.55 - a})` : `rgba(192,132,252,${0.45 - a})`;
-      ctx.beginPath();
-      ctx.arc(p[0] + (Math.random()-0.5)*6, p[1] + (Math.random()-0.5)*6 + 2, 2.2 - i*0.12, 0, Math.PI*2);
-      ctx.fill();
-    }
-  }
+  // خط اصلی
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.strokeStyle = mainColor;
+  ctx.lineWidth = crashed ? 4 : 3.4;
+  ctx.stroke();
 
-  // موشک (تصویر jet.webp) یا fallback
-  const angle = (()=>{
-    if(points.length < 2) return -0.6;
-    const a = points[points.length - 2];
-    const b = points[points.length - 1];
-    return Math.atan2(b[1] - a[1], b[0] - a[0]);
-  })();
+  // خط باریک روشن داخل
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.strokeStyle = crashed ? 'rgba(255,220,230,.7)' : 'rgba(255,245,200,.7)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
 
+  // موشک یا انفجار
   if(crashed){
     drawExplosion(last[0], last[1]);
   } else {
+    const angle = (()=>{
+      if(points.length < 2) return -0.6;
+      const a = points[points.length - 2];
+      const b = points[points.length - 1];
+      return Math.atan2(b[1] - a[1], b[0] - a[0]);
+    })();
     drawRocketImage(last[0], last[1], angle);
   }
 }
@@ -1694,25 +1546,14 @@ function drawRocketImage(x, y, angle){
   ctx.translate(x, y);
   ctx.rotate(angle);
   if(jetLoaded){
-    const size = 66;
-    ctx.shadowColor = 'rgba(255,200,61,.65)';
-    ctx.shadowBlur = 22;
-    ctx.drawImage(JET_IMG, -size*0.5, -size*0.5, size, size);
-    ctx.shadowBlur = 0;
+    const size = 54;
+    ctx.drawImage(JET_IMG, -size * 0.5, -size * 0.5, size, size);
   } else {
-    // fallback: موشک ساده
     ctx.fillStyle = '#ffc83d';
     ctx.beginPath();
-    ctx.moveTo(14, 0);
-    ctx.lineTo(-10, -9);
-    ctx.lineTo(-10, 9);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#ff7a3d';
-    ctx.beginPath();
-    ctx.moveTo(-10, -6);
-    ctx.lineTo(-22, 0);
-    ctx.lineTo(-10, 6);
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-8, -7);
+    ctx.lineTo(-8, 7);
     ctx.closePath();
     ctx.fill();
   }
@@ -1720,34 +1561,21 @@ function drawRocketImage(x, y, angle){
 }
 
 function drawExplosion(x, y){
-  // انفجار اصلی
-  const pulse = 1 + 0.15 * Math.sin(Date.now() / 60);
-  const r = 42 * pulse;
+  const r = 44;
   const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
   grad.addColorStop(0, 'rgba(255,255,220,1)');
-  grad.addColorStop(0.35, 'rgba(255,180,80,.95)');
-  grad.addColorStop(0.7, 'rgba(255,70,110,.55)');
+  grad.addColorStop(0.4, 'rgba(255,180,80,.9)');
+  grad.addColorStop(0.75, 'rgba(255,70,110,.45)');
   grad.addColorStop(1, 'rgba(255,60,0,0)');
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
 
-  // حلقه‌ی موج
-  ctx.strokeStyle = 'rgba(255,200,61,.6)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.85, 0, Math.PI * 2);
-  ctx.stroke();
-
   // ذرات
   if(explosionParticles.length){
-    const dt = 1/60;
-    for(const p of explosionParticles){
-      p.age += dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 380 * dt; // گرانش
+    for(let i = 0; i < explosionParticles.length; i++){
+      const p = explosionParticles[i];
       const lifeRatio = 1 - (p.age / p.life);
       if(lifeRatio > 0){
         ctx.globalAlpha = Math.max(0, lifeRatio);
@@ -1758,17 +1586,14 @@ function drawExplosion(x, y){
       }
     }
     ctx.globalAlpha = 1;
-    // حذف ذرات مرده
-    explosionParticles = explosionParticles.filter(p => p.age < p.life);
   }
 
-  // فلاش سفید اولیه
+  // فلاش
   if(explosionFlash > 0){
-    ctx.fillStyle = `rgba(255,255,255,${explosionFlash * 0.35})`;
+    ctx.fillStyle = `rgba(255,255,255,${explosionFlash * 0.3})`;
     ctx.beginPath();
-    ctx.arc(x, y, 90 * (1 - explosionFlash * 0.5), 0, Math.PI * 2);
+    ctx.arc(x, y, 70 * (1 - explosionFlash * 0.4), 0, Math.PI * 2);
     ctx.fill();
-    explosionFlash = Math.max(0, explosionFlash - 0.06);
   }
 }
 
