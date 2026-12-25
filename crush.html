@@ -78,11 +78,11 @@ body{margin:0;background:var(--bg1);font-family:Tahoma,Arial,sans-serif;color:va
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
 .bal-pill .bal-col strong{font-size:14px;color:var(--gold);font-weight:900;letter-spacing:.3px}
 
-.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;border:1px solid var(--line2);overflow:hidden;background:var(--chart-bg2);box-shadow:0 12px 32px rgba(0,0,0,.4);transition:box-shadow .2s}
+.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;border:1px solid var(--line2);overflow:hidden;background:var(--chart-bg2);box-shadow:0 12px 32px rgba(0,0,0,.4);transition:box-shadow .2s;touch-action:none}
 .chart-wrap.crashed{box-shadow:0 12px 40px rgba(255,91,124,.35), inset 0 0 0 1px rgba(255,91,124,.5)}
-#crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1}
-.multiplier-overlay{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
-.multiplier{font-size:clamp(38px,10vw,58px);font-weight:900;color:var(--gold);direction:ltr;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.5);transition:color .15s}
+#crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;will-change:transform}
+.multiplier-overlay{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;will-change:transform}
+.multiplier{font-size:clamp(38px,10vw,58px);font-weight:900;color:var(--gold);direction:ltr;letter-spacing:1px;text-shadow:0 2px 12px rgba(0,0,0,.5);transition:color .15s;will-change:contents}
 .multiplier.cashed{color:var(--green)}
 .multiplier.crashed{color:var(--red)}
 .status-line{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.4)}
@@ -115,8 +115,8 @@ body{margin:0;background:var(--bg1);font-family:Tahoma,Arial,sans-serif;color:va
 .bet-btn.cashout{background:linear-gradient(100deg,#f59e0b,#ffd76a 55%,#fff3c4);color:#3a1f00;padding:10px 12px}
 .bet-btn:disabled{opacity:.42;cursor:not-allowed}
 .bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;line-height:1.15}
-.bet-btn.cashout .cashout-line .co-mult{font-size:16px;font-weight:900;direction:ltr}
-.bet-btn.cashout .cashout-line .co-amt{font-size:11.5px;font-weight:800;opacity:.85;direction:ltr}
+.bet-btn.cashout .cashout-line .co-mult{font-size:16px;font-weight:900;direction:ltr;will-change:contents}
+.bet-btn.cashout .cashout-line .co-amt{font-size:11.5px;font-weight:800;opacity:.85;direction:ltr;will-change:contents}
 .bet-btn.cashout .cashout-label{font-size:14px;font-weight:900;margin-bottom:2px}
 .bet-msg{font-size:11.5px;text-align:center;margin-top:6px;min-height:14px;font-weight:700}
 .bet-msg.err{color:var(--red)}
@@ -416,6 +416,15 @@ let _playersRenderScheduled = false;
 let _playersRenderTimer = null;
 let _betBtnThrottleLast = 0;
 
+let _betCoMultEl = null;
+let _betCoAmtEl = null;
+let _betCashoutMode = false;
+
+/* gradient cache */
+let _fillGradCrashed = null;
+let _fillGradNormal = null;
+let _gradCacheH = 0;
+
 let serverReady = false;
 let balanceFetched = false;
 let stateReceived = false;
@@ -437,6 +446,9 @@ function applyTheme(t){
   try{ localStorage.setItem(LS_THEME_KEY, t); }catch(_){}
   if(gameInited){
     buildStaticBackground();
+    _fillGradCrashed = null;
+    _fillGradNormal = null;
+    _gradCacheH = 0;
     drawFrame();
   }
 }
@@ -453,7 +465,7 @@ function applyTheme(t){
   }
 })();
 
-/* ===== LOADING (وصل به سرور) ===== */
+/* ===== LOADING ===== */
 function updateLoadPct(p){
   loadBar.style.width = p + '%';
   loadPct.textContent = toFa(Math.floor(p)) + '٪';
@@ -484,7 +496,6 @@ function startLoading(){
   }
   const chk = setInterval(checkDone, 100);
 
-  /* fallback: اگر سرور جواب نداد */
   setTimeout(()=>{
     if(!loadingScreen.classList.contains('hide')){
       clearInterval(iv);
@@ -580,7 +591,6 @@ function handleWSMessage(msg){
     stateReceived = true;
   }
 
-  /* قبل از ورود به بازی: فقط ذخیره کن، UI نساز */
   if(!gameInited){
     if(msg.type === "state"){
       preState = msg;
@@ -789,8 +799,22 @@ function renderBetButton(){
     cls = 'bet-btn cashout';
     disabled = cashoutInFlight;
     controlsEnabled = false;
-    const currentAmt = Math.round((myBet.amount || 0) * displayMultiplier);
-    html = `<div class="cashout-label">برداشت</div><div class="cashout-line"><span class="co-mult">${displayMultiplier.toFixed(2)}x</span><span class="co-amt">${fmtNum(currentAmt)} 🪙</span></div>`;
+    const multStr = displayMultiplier.toFixed(2) + 'x';
+    const amtStr = fmtNum(Math.round((myBet.amount || 0) * displayMultiplier)) + ' 🪙';
+
+    /* اگه قبلاً تو حالت cashout بودیم، فقط متن‌ها رو آپدیت کن */
+    if(_betCashoutMode && _betCoMultEl && _betCoAmtEl && btn.classList.contains('cashout')){
+      if(_betCoMultEl.textContent !== multStr) _betCoMultEl.textContent = multStr;
+      if(_betCoAmtEl.textContent !== amtStr) _betCoAmtEl.textContent = amtStr;
+      if(disabled !== _lastBetBtnDisabled){
+        btn.disabled = disabled;
+        _lastBetBtnDisabled = disabled;
+      }
+      return;
+    }
+
+    html = `<div class="cashout-label">برداشت</div><div class="cashout-line"><span class="co-mult">${multStr}</span><span class="co-amt">${amtStr}</span></div>`;
+    _betCashoutMode = true;
   } else if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     cls = 'bet-btn cancel';
     html = 'لغو شرط';
@@ -813,6 +837,10 @@ function renderBetButton(){
     controlsEnabled = true;
   }
 
+  _betCashoutMode = false;
+  _betCoMultEl = null;
+  _betCoAmtEl = null;
+
   if(cls !== _lastBetBtnClass){
     btn.className = cls;
     _lastBetBtnClass = cls;
@@ -820,6 +848,10 @@ function renderBetButton(){
   if(html !== _lastBetBtnHtml){
     btn.innerHTML = html;
     _lastBetBtnHtml = html;
+    if(cls.includes('cashout')){
+      _betCoMultEl = btn.querySelector('.co-mult');
+      _betCoAmtEl = btn.querySelector('.co-amt');
+    }
   }
   if(disabled !== _lastBetBtnDisabled){
     btn.disabled = disabled;
@@ -836,7 +868,7 @@ function renderBetButton(){
 
 function renderBetButtonThrottled(){
   const now = performance.now();
-  if(now - _betBtnThrottleLast < 80) return;
+  if(now - _betBtnThrottleLast < 50) return;
   _betBtnThrottleLast = now;
   renderBetButton();
 }
@@ -974,7 +1006,7 @@ function initGame(){
   gameInited = true;
 
   canvas = document.getElementById('crashCanvas');
-  ctx = canvas.getContext('2d', { alpha: false });
+  ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
   staticBgCanvas = document.createElement('canvas');
   staticBgCtx = staticBgCanvas.getContext('2d', { alpha: false });
   resizeCanvas();
@@ -1011,6 +1043,9 @@ function resizeCanvas(){
   canvas.height = Math.round(rect.height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   buildStaticBackground();
+  _fillGradCrashed = null;
+  _fillGradNormal = null;
+  _gradCacheH = 0;
   drawFrame();
 }
 
@@ -1074,7 +1109,7 @@ function startRenderLoop(){
     if(roundPhase === 'running'){
       const diff = targetMultiplier - displayMultiplier;
       if(Math.abs(diff) > 0.0004){
-        displayMultiplier += diff * Math.min(1, dt * 16);
+        displayMultiplier += diff * Math.min(1, dt * 20);
         if(displayMultiplier < 1.0) displayMultiplier = 1.0;
         currentMultiplier = displayMultiplier;
       }
@@ -1470,17 +1505,17 @@ function initTabs(){
 function spawnExplosion(){
   explosionFlash = 1.0;
   explosionParticles = [];
-  const N = 18;
+  const N = 8;
   for(let i = 0; i < N; i++){
     const ang = Math.random() * Math.PI * 2;
-    const spd = 60 + Math.random() * 200;
+    const spd = 70 + Math.random() * 180;
     explosionParticles.push({
       x: 0, y: 0,
       vx: Math.cos(ang) * spd,
       vy: Math.sin(ang) * spd,
-      life: 0.7 + Math.random() * 0.5,
+      life: 0.65 + Math.random() * 0.45,
       age: 0,
-      size: 1.5 + Math.random() * 2.5,
+      size: 2 + Math.random() * 2,
       color: Math.random() < 0.5 ? '#ffd76a' : (Math.random() < 0.5 ? '#ff7a3d' : '#ff5b7c')
     });
   }
@@ -1518,7 +1553,7 @@ function drawFrame(){
   const maxMult = Math.max(2.2, mult * 1.12);
   const padL = 24, padR = 24, padB = 28, padT = 32;
 
-  const N = 48;
+  const N = 40;
   const points = [];
   for(let i = 0; i <= N; i++){
     const t = i / N;
@@ -1532,6 +1567,17 @@ function drawFrame(){
 
   const last = points[points.length - 1];
 
+  /* gradient cache بر اساس H */
+  if(!_fillGradNormal || !_fillGradCrashed || _gradCacheH !== H){
+    _fillGradNormal = ctx.createLinearGradient(0, 0, 0, H);
+    _fillGradNormal.addColorStop(0, 'rgba(255,200,61,.28)');
+    _fillGradNormal.addColorStop(1, 'rgba(168,85,247,0)');
+    _fillGradCrashed = ctx.createLinearGradient(0, 0, 0, H);
+    _fillGradCrashed.addColorStop(0, 'rgba(255,91,124,.38)');
+    _fillGradCrashed.addColorStop(1, 'rgba(255,91,124,0)');
+    _gradCacheH = H;
+  }
+
   ctx.beginPath();
   ctx.moveTo(points[0][0], H - padB);
   for(let i = 0; i < points.length; i++){
@@ -1539,22 +1585,13 @@ function drawFrame(){
   }
   ctx.lineTo(last[0], H - padB);
   ctx.closePath();
-
-  const fillGrad = ctx.createLinearGradient(0, 0, 0, H);
-  if(crashed){
-    fillGrad.addColorStop(0, 'rgba(255,91,124,.38)');
-    fillGrad.addColorStop(1, 'rgba(255,91,124,0)');
-  } else {
-    fillGrad.addColorStop(0, 'rgba(255,200,61,.28)');
-    fillGrad.addColorStop(1, 'rgba(168,85,247,0)');
-  }
-  ctx.fillStyle = fillGrad;
+  ctx.fillStyle = crashed ? _fillGradCrashed : _fillGradNormal;
   ctx.fill();
 
-  const mainColor = crashed ? '#ff5b7c' : '#ffc83d';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
+  /* halo */
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
@@ -1562,13 +1599,15 @@ function drawFrame(){
   ctx.lineWidth = crashed ? 11 : 9;
   ctx.stroke();
 
+  /* main line */
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
-  ctx.strokeStyle = mainColor;
+  ctx.strokeStyle = crashed ? '#ff5b7c' : '#ffc83d';
   ctx.lineWidth = crashed ? 4 : 3.4;
   ctx.stroke();
 
+  /* inner highlight */
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
   for(let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
@@ -1627,9 +1666,8 @@ function drawExplosion(x, y){
       if(lifeRatio > 0){
         ctx.globalAlpha = Math.max(0, lifeRatio);
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(x + p.x, y + p.y, p.size * lifeRatio, 0, Math.PI * 2);
-        ctx.fill();
+        const sz = p.size * lifeRatio;
+        ctx.fillRect(x + p.x - sz, y + p.y - sz, sz * 2, sz * 2);
       }
     }
     ctx.globalAlpha = 1;
