@@ -406,9 +406,14 @@ let displayCountdown = BETTING_SECONDS;
 let roundStartTime = 0;
 let roundElapsed = 0;
 
-/* ===== تاریخچه‌ی نقاط خط (برای رسم زنده) ===== */
-/* هر نقطه: {t: زمان گذشته به ثانیه, m: ضریب در آن لحظه} */
+/* ===== تاریخچه‌ی نقاط خط (برای رسم پیوسته) ===== */
 let pathHistory = [];
+
+/* آخرین tick دریافتی از سرور (برای درون‌یابی) */
+let lastTickT = 0;
+let lastTickMult = 1.0;
+let prevTickT = 0;
+let prevTickMult = 1.0;
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -568,6 +573,10 @@ function handleWSMessage(msg){
         currentMultiplier = msg.multiplier;
         displayMultiplier = msg.multiplier;
         targetMultiplier = msg.multiplier;
+        lastTickMult = msg.multiplier;
+        prevTickMult = msg.multiplier;
+        lastTickT = roundElapsed;
+        prevTickT = roundElapsed;
       }
       if(typeof msg.countdown === 'number'){
         countdownLeft = msg.countdown;
@@ -618,6 +627,10 @@ function handleWSMessage(msg){
         roundStartTime = 0;
         roundElapsed = 0;
         pathHistory = [];
+        lastTickT = 0;
+        lastTickMult = 1.0;
+        prevTickT = 0;
+        prevTickMult = 1.0;
         _axisYMax = 1.5;
         _axisXMax = 10;
         if(bettingDeadline <= performance.now()){
@@ -641,6 +654,10 @@ function handleWSMessage(msg){
 
     case "tick":
       targetMultiplier = msg.multiplier;
+      prevTickMult = lastTickMult;
+      prevTickT = lastTickT;
+      lastTickMult = msg.multiplier;
+      lastTickT = roundElapsed;
       if(roundPhase !== 'running'){
         roundPhase = "running";
         if(roundStartTime === 0){
@@ -689,9 +706,9 @@ function handleWSMessage(msg){
       displayMultiplier = crashPoint;
       currentMultiplier = crashPoint;
       targetMultiplier = crashPoint;
+      lastTickMult = crashPoint;
+      lastTickT = roundElapsed;
       cashoutInFlight = false;
-      /* ذخیره‌ی نقطه‌ی نهایی در تاریخچه */
-      pathHistory.push({ t: roundElapsed, m: crashPoint });
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
       renderMultiplier();
@@ -1043,21 +1060,34 @@ function startRenderLoop(){
       drawFrame();
     } else if(roundPhase === 'running'){
       roundElapsed = (performance.now() - roundStartTime) / 1000;
+
+      /* درون‌یابی نرم ضریب بین آخرین tick و tick بعدی */
+      const tSinceTick = Math.max(0, roundElapsed - lastTickT);
+      /* سرعت رشد اخیر ضریب (بر حسب x بر ثانیه) */
+      let slope = 0;
+      const dtTick = lastTickT - prevTickT;
+      if(dtTick > 0.001){
+        slope = (lastTickMult - prevTickMult) / dtTick;
+      }
+      if(slope < 0) slope = 0;
+      /* پیش‌بینی نرم برای تا ۰.۵ ثانیه بعد */
+      const predicted = lastTickMult + slope * Math.min(tSinceTick, 0.5);
+      targetMultiplier = Math.max(lastTickMult, predicted);
+
       const diff = targetMultiplier - displayMultiplier;
-      if(Math.abs(diff) > 0.0004){
-        displayMultiplier += diff * Math.min(1, dt * 20);
+      if(Math.abs(diff) > 0.0002){
+        displayMultiplier += diff * Math.min(1, dt * 12);
         if(displayMultiplier < 1.0) displayMultiplier = 1.0;
-        currentMultiplier = displayMultiplier;
       }
-      /* ثبت نقطه در تاریخچه برای رسم زنده */
+      currentMultiplier = displayMultiplier;
+
+      /* ثبت پیوسته‌ی نقاط */
       const lastP = pathHistory[pathHistory.length - 1];
-      if(!lastP || 
-         (roundElapsed - lastP.t) >= 0.04 || 
-         Math.abs(displayMultiplier - lastP.m) >= 0.01){
+      if(!lastP || (roundElapsed - lastP.t) >= 0.016){
         pathHistory.push({ t: roundElapsed, m: displayMultiplier });
-        /* جلوگیری از رشد بی‌نهایت */
-        if(pathHistory.length > 600) pathHistory.shift();
+        if(pathHistory.length > 1000) pathHistory.shift();
       }
+
       renderMultiplier();
       renderBetButtonThrottled();
       drawFrame();
@@ -1536,11 +1566,9 @@ function drawFrame(){
   const mult = displayMultiplier;
   const crashed = (roundPhase === 'crashed');
 
-  /* پس‌زمینه */
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  /* === انیمیشن نرم محورها === */
   const dt = 1 / 60;
 
   let targetYMax;
@@ -1564,7 +1592,6 @@ function drawFrame(){
   _axisXMax = easeAxis(_axisXMax, targetXMax, dt, 2.5);
   if(Math.abs(_axisXMax - targetXMax) < 0.05) _axisXMax = targetXMax;
 
-  /* === layout === */
   const padL = 42;
   const padR = 14;
   const padB = 22;
@@ -1578,7 +1605,7 @@ function drawFrame(){
   const x0 = padL;
   const y0 = baseY;
 
-  /* === محورها === */
+  /* محورها */
   ctx.strokeStyle = '#e3e5ea';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1587,7 +1614,7 @@ function drawFrame(){
   ctx.lineTo(W - padR, H - padB + 0.5);
   ctx.stroke();
 
-  /* === تیک‌های محور X === */
+  /* تیک X */
   ctx.fillStyle = '#7d8494';
   ctx.font = '10px Tahoma, Arial, sans-serif';
   ctx.textAlign = 'center';
@@ -1605,7 +1632,7 @@ function drawFrame(){
     ctx.fillText(String(tv), tx, H - padB + 5);
   }
 
-  /* === تیک‌های محور Y === */
+  /* تیک Y */
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   const yStep = pickMultStep(yMax);
@@ -1624,27 +1651,24 @@ function drawFrame(){
   ctx.fillStyle = '#7d8494';
   ctx.fillText('1x', padL - 7, baseY);
 
-  /* === نقطه‌ی شروع همیشه در گوشه === */
-  ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
-  ctx.beginPath();
-  ctx.arc(x0 + 2, y0 - 1, 3.5, 0, Math.PI * 2);
-  ctx.fill();
-
   if(roundPhase === 'idle' || roundPhase === 'betting'){
+    /* نقطه‌ی شروع */
+    ctx.fillStyle = '#d4a017';
+    ctx.beginPath();
+    ctx.arc(x0 + 2, y0 - 1, 3.5, 0, Math.PI * 2);
+    ctx.fill();
     return;
   }
 
-  /* === رسم خط از تاریخچه‌ی واقعی === */
   const xMax = _axisXMax;
 
-  /* تبدیل (t, m) به مختصات پیکسلی */
   function toPx(t, m){
     const px = padL + plotW * Math.min(1, t / xMax);
     const py = baseY - plotH * Math.max(0, Math.min(1, (m - yMin) / (yMax - yMin)));
     return [px, py];
   }
 
-  /* خط: از گوشه شروع، از تاریخچه رد شو، به نقطه‌ی فعلی برس */
+  /* خط مدادی — بدون نقطه‌ی نوک */
   ctx.strokeStyle = crashed ? '#e23b4e' : '#d4a017';
   ctx.lineWidth = crashed ? 3.5 : 3;
   ctx.lineCap = 'round';
@@ -1652,25 +1676,23 @@ function drawFrame(){
   ctx.beginPath();
   ctx.moveTo(x0, y0);
 
-  /* نقاط ثبت‌شده */
   for(let i = 0; i < pathHistory.length; i++){
     const p = pathHistory[i];
     const [px, py] = toPx(p.t, p.m);
     ctx.lineTo(px, py);
   }
 
-  /* نقطه‌ی فعلی (نوک خط) */
   const [tipX, tipY] = toPx(roundElapsed, mult);
   ctx.lineTo(tipX, tipY);
   ctx.stroke();
 
-  /* نقطه‌ی شروع */
+  /* نقطه‌ی شروع (کوچیک) */
   ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
   ctx.beginPath();
-  ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
+  ctx.arc(x0, y0, 3, 0, Math.PI * 2);
   ctx.fill();
 
-  /* نقطه‌ی نوک خط */
+  /* انفجار بدون نقطه‌ی نوک */
   if(crashed){
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
     ctx.beginPath();
@@ -1687,15 +1709,6 @@ function drawFrame(){
       }
     }
     ctx.globalAlpha = 1;
-  } else {
-    ctx.fillStyle = 'rgba(212,160,23,.25)';
-    ctx.beginPath();
-    ctx.arc(tipX, tipY, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#d4a017';
-    ctx.beginPath();
-    ctx.arc(tipX, tipY, 4, 0, Math.PI * 2);
-    ctx.fill();
   }
 }
 
