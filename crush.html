@@ -406,13 +406,15 @@ let displayCountdown = BETTING_SECONDS;
 let roundStartTime = 0;
 let roundElapsed = 0;
 
-/* ===== سرور تیک‌ها — نقاط واقعی ===== */
-/* فقط تیک‌هایی که سرور می‌ده به عنوان نقاط رسم ذخیره می‌شن.
-   هیچ نقطه‌ی جعلی/محاسبه‌ای در این آرایه نیست.
-   بین تیک‌ها، نوک خط با نرخ رشد آخرین سگمنت اکسترپوله می‌شه. */
-let serverTicks = [];  // [{t, m}]
+/* ===== نقاط واقعی سرور ===== */
+let serverTicks = [];
+let lastTickWallMs = 0;
 
-/* نرخ رشد آخرین سگمنت (بین دو تیک آخر) */
+/* انفجار — خط رو قفل می‌کنه */
+let crashFrozen = false;
+let crashFrozenT = 0;
+let crashFrozenM = 1.0;
+
 function getCurrentK(){
   if(serverTicks.length >= 2){
     const n = serverTicks.length;
@@ -595,25 +597,14 @@ function handleWSMessage(msg){
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
 
-      /* اگر وسط راند هستیم و هنوز سرورتیک نداریم، تخمین بزنیم */
       if(msg.phase === "running" && serverTicks.length === 0){
         let m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
-        if(m > 1.01){
-          /* فرض k=0.5 برای تخمین زمان گذشته */
-          let estK = 0.5;
-          let estT = Math.log(m) / estK;
-          if(estT < 0.1) estT = 0.1;
-          roundStartTime = performance.now() - estT * 1000;
-          roundElapsed = estT;
-          serverTicks = [
-            { t: 0, m: 1.0 },
-            { t: estT, m: m }
-          ];
-        } else {
-          roundStartTime = performance.now();
-          roundElapsed = 0;
-          serverTicks = [{ t: 0, m: 1.0 }];
-        }
+        let estK = 0.5;
+        let estT = m > 1.01 ? Math.max(0.2, Math.log(m) / estK) : 0.5;
+        roundStartTime = performance.now() - estT * 1000;
+        roundElapsed = estT;
+        serverTicks = [{ t: 0, m: 1.0 }, { t: estT, m: m }];
+        lastTickWallMs = performance.now();
       }
 
       if(typeof msg.multiplier === 'number'){
@@ -662,6 +653,10 @@ function handleWSMessage(msg){
         roundStartTime = 0;
         roundElapsed = 0;
         serverTicks = [];
+        lastTickWallMs = 0;
+        crashFrozen = false;
+        crashFrozenT = 0;
+        crashFrozenM = 1.0;
         _axisYMax = 1.5;
         _axisXMax = 10;
         if(bettingDeadline <= performance.now()){
@@ -676,6 +671,7 @@ function handleWSMessage(msg){
           roundStartTime = performance.now();
           roundElapsed = 0;
           serverTicks = [{ t: 0, m: 1.0 }];
+          lastTickWallMs = performance.now();
         }
       }
       if(msg.phase === "crashed"){
@@ -685,34 +681,36 @@ function handleWSMessage(msg){
       break;
 
     case "tick":
-      /* ثبت تیک واقعی */
-      {
-        if(roundPhase !== 'running'){
-          roundPhase = "running";
-          if(serverTicks.length === 0){
-            roundStartTime = performance.now();
-            roundElapsed = 0;
-            serverTicks = [{ t: 0, m: 1.0 }];
-          }
-          renderBetButton();
-        }
-        let nowT = (performance.now() - roundStartTime) / 1000;
-        if(nowT < 0) nowT = 0;
-        let m = msg.multiplier;
+      /* اگه انفجار شده، تیک‌ها رو نادیده بگیر */
+      if(roundPhase === 'crashed' || crashFrozen) break;
+
+      if(roundPhase !== 'running'){
+        roundPhase = "running";
         if(serverTicks.length === 0){
-          serverTicks.push({ t: nowT, m: m });
+          roundStartTime = performance.now();
+          roundElapsed = 0;
+          serverTicks = [{ t: 0, m: 1.0 }];
+        }
+        renderBetButton();
+      }
+
+      {
+        const nowT = (performance.now() - roundStartTime) / 1000;
+        const m = msg.multiplier;
+        if(serverTicks.length === 0){
+          serverTicks.push({ t: Math.max(0.001, nowT), m });
         } else {
-          let last = serverTicks[serverTicks.length - 1];
+          const last = serverTicks[serverTicks.length - 1];
           if(m > last.m + 0.0001){
-            if(nowT > last.t + 0.001){
-              serverTicks.push({ t: nowT, m: m });
+            const dtT = nowT - last.t;
+            if(dtT >= 0.001){
+              serverTicks.push({ t: nowT, m });
             } else {
-              /* خیلی سریع — به‌جای ثبت، آخرین نقطه رو آپدیت کن */
               last.m = m;
             }
           }
-          /* اگر m پایین‌تر بود، نادیده بگیر (نویز سرور) */
         }
+        lastTickWallMs = performance.now();
       }
       break;
 
@@ -749,31 +747,43 @@ function handleWSMessage(msg){
       break;
 
     case "crashed":
+      if(crashFrozen) break;
+
       crashPoint = msg.crashPoint;
       roundPhase = "crashed";
       cashoutInFlight = false;
 
-      /* فقط اگر crashPoint بالاتر از آخرین تیک بود، اضافه کن (بدون افت) */
       if(serverTicks.length === 0){
-        let nowT = (performance.now() - roundStartTime) / 1000;
-        if(nowT < 0) nowT = 0;
-        serverTicks = [{ t: 0, m: 1.0 }, { t: nowT, m: crashPoint }];
-      } else {
-        let last = serverTicks[serverTicks.length - 1];
-        if(crashPoint > last.m + 0.0001){
-          let nowT = (performance.now() - roundStartTime) / 1000;
-          let finalT = Math.max(nowT, last.t + 0.02);
-          serverTicks.push({ t: finalT, m: crashPoint });
-        }
-        /* اگر crashPoint پایین‌تر بود، تیک اضافه نکن — خط همون‌جا تموم می‌شه */
+        serverTicks = [{ t: 0, m: 1.0 }];
       }
 
-      displayMultiplier = crashPoint;
-      currentMultiplier = crashPoint;
-      targetMultiplier = crashPoint;
-      roundElapsed = serverTicks.length > 0
-        ? serverTicks[serverTicks.length - 1].t
-        : roundElapsed;
+      {
+        const last = serverTicks[serverTicks.length - 1];
+        const nowT = (performance.now() - roundStartTime) / 1000;
+        const finalT = Math.max(last.t + 0.001, nowT);
+
+        if(crashPoint > last.m + 0.0001){
+          serverTicks.push({ t: finalT, m: crashPoint });
+          crashFrozenT = finalT;
+          crashFrozenM = crashPoint;
+        } else {
+          /* crashPoint <= last.m: آخرین تیک رو نگه دار، ولی نوک خط در drawFrame
+             با displayMultiplier = crashPoint تنظیم می‌شه */
+          crashFrozenT = finalT;
+          crashFrozenM = Math.max(last.m, crashPoint);
+          /* اگه crashPoint از last.m کمتره، یه نقطه‌ی جدید با crashPoint اضافه کن */
+          if(crashPoint < last.m - 0.0001){
+            serverTicks.push({ t: finalT, m: crashPoint });
+            crashFrozenM = crashPoint;
+          }
+        }
+
+        crashFrozen = true;
+        displayMultiplier = crashFrozenM;
+        currentMultiplier = crashFrozenM;
+        targetMultiplier = crashFrozenM;
+        roundElapsed = crashFrozenT;
+      }
 
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
@@ -820,7 +830,7 @@ function renderMultiplier(){
   let text = displayMultiplier.toFixed(2) + 'x';
   if(roundPhase === 'crashed'){
     cls = 'multiplier crashed';
-    text = crashPoint.toFixed(2) + 'x';
+    text = crashFrozenM.toFixed(2) + 'x';
   } else if(myBet?.cashedAt){
     cls = 'multiplier cashed';
   }
@@ -841,7 +851,7 @@ function renderCountdown(){
     el.textContent = displayCountdown.toFixed(1);
   } else if(roundPhase === 'crashed'){
     el.classList.remove('hide');
-    el.textContent = 'ضریب انفجار: ' + crashPoint.toFixed(2) + 'x';
+    el.textContent = 'ضریب انفجار: ' + crashFrozenM.toFixed(2) + 'x';
   } else {
     el.classList.add('hide');
   }
@@ -1039,11 +1049,11 @@ function finalizeRoundOnCrash(){
     const won = !!cashedAt;
     const nowTs = Math.floor(Date.now() / 1000);
     const last = historyList[0];
-    const already = last && Math.abs((last.crash||0) - crashPoint) < 0.001 &&
+    const already = last && Math.abs((last.crash||0) - crashFrozenM) < 0.001 &&
                     Math.abs((last.ts||0) - nowTs) < 5;
     if(!already){
       const item = {
-        crash: crashPoint,
+        crash: crashFrozenM,
         myMult: won ? cashedAt : null,
         myBet: betAmount,
         myProfit: won ? Math.round(betAmount * cashedAt - betAmount) : null,
@@ -1125,12 +1135,9 @@ function startRenderLoop(){
       }
       drawFrame();
     } else if(roundPhase === 'running'){
-      /* زمان محلی */
       const nowT = (performance.now() - roundStartTime) / 1000;
       roundElapsed = nowT < 0 ? 0 : nowT;
 
-      /* ضریب = اکسترپولیشن از آخرین تیک سرور با k آخرین سگمنت.
-         این باعث می‌شه خط همیشه بالارونده باشه (k>0) و هرگز نیفته. */
       let m;
       if(serverTicks.length === 0){
         m = 1.0;
@@ -1140,12 +1147,13 @@ function startRenderLoop(){
         if(dtFromLast <= 0.001){
           m = last.m;
         } else {
-          const k = getCurrentK();
-          /* بایاس به سمت پایین تا هرگز از سرور جلو نزنه:
-             k * 0.85 یعنی کندتر از نرخ واقعی پیش‌بینی می‌کنیم */
-          const predicted = last.m * Math.exp(k * 0.85 * dtFromLast);
-          /* اما هرگز کمتر از خودِ last.m نشه (یکنوا) */
-          m = Math.max(last.m, predicted);
+          const sinceTick = (performance.now() - lastTickWallMs) / 1000;
+          if(sinceTick < 0.15){
+            m = last.m;
+          } else {
+            const k = getCurrentK();
+            m = Math.max(last.m, last.m * Math.exp(k * 0.85 * dtFromLast));
+          }
         }
       }
       displayMultiplier = m;
@@ -1623,7 +1631,7 @@ function easeAxis(current, target, dt, speed){
   return current + (target - current) * Math.min(1, dt * speed);
 }
 
-/* ===== Catmull-Rom ===== */
+/* ===== رسم منحنی نرم Catmull-Rom ===== */
 function strokeCatmullRom(pts, color, lineWidth){
   if(pts.length < 2) return;
   ctx.strokeStyle = color;
@@ -1670,18 +1678,15 @@ function drawFrame(){
     targetYMax = 1.5;
     targetXMax = 10;
   } else {
-    let maxM = displayMultiplier;
-    if(serverTicks.length > 0){
-      const last = serverTicks[serverTicks.length - 1];
-      if(last.m > maxM) maxM = last.m;
+    let maxM = crashed ? crashFrozenM : displayMultiplier;
+    for(let i = 0; i < serverTicks.length; i++){
+      if(serverTicks[i].m > maxM) maxM = serverTicks[i].m;
     }
-    if(crashed && crashPoint > maxM) maxM = crashPoint;
     targetYMax = Math.max(1.5, maxM * 1.15);
 
-    let maxT = roundElapsed;
-    if(serverTicks.length > 0){
-      const lastT = serverTicks[serverTicks.length - 1].t;
-      if(lastT > maxT) maxT = lastT;
+    let maxT = crashed ? crashFrozenT : roundElapsed;
+    for(let i = 0; i < serverTicks.length; i++){
+      if(serverTicks[i].t > maxT) maxT = serverTicks[i].t;
     }
     targetXMax = Math.max(10, maxT * 1.35);
   }
@@ -1756,7 +1761,7 @@ function drawFrame(){
     return;
   }
 
-  /* ==== نقاط منحنی ==== */
+  /* ==== نقاط ==== */
   const xMax = _axisXMax;
   const toPx = (t, m) => {
     const px = padL + plotW * Math.min(1, t / xMax);
@@ -1765,21 +1770,29 @@ function drawFrame(){
   };
 
   const pts = [];
-  /* نقاط واقعی سرور */
   for(let i = 0; i < serverTicks.length; i++){
-    const p = serverTicks[i];
-    pts.push(toPx(p.t, p.m));
+    /* اگه crashed و تیک بعد از قفل بود، رد کن */
+    if(crashed && crashFrozen && serverTicks[i].t > crashFrozenT + 0.001) break;
+    pts.push(toPx(serverTicks[i].t, serverTicks[i].m));
   }
 
-  /* نوک خط (فقط وقتی running — نه وقت انفجار) */
-  if(!crashed){
+  if(crashed && crashFrozen){
+    /* آخرین نقطه‌ی خط دقیقاً crashFrozenT/crashFrozenM */
+    const last = pts[pts.length - 1];
+    const frozenPt = toPx(crashFrozenT, crashFrozenM);
+    if(!last || Math.abs(last.x - frozenPt.x) > 0.3 || Math.abs(last.y - frozenPt.y) > 0.3){
+      pts.push(frozenPt);
+    }
+  } else {
+    /* running: نوک خط */
     if(pts.length === 0){
       pts.push({ x: x0, y: y0 });
-    }
-    const tipPt = toPx(roundElapsed, displayMultiplier);
-    const last = pts[pts.length - 1];
-    if(Math.abs(last.x - tipPt.x) > 0.3 || Math.abs(last.y - tipPt.y) > 0.3){
-      pts.push(tipPt);
+    } else {
+      const tipPt = toPx(roundElapsed, displayMultiplier);
+      const last = pts[pts.length - 1];
+      if(Math.abs(last.x - tipPt.x) > 0.3 || Math.abs(last.y - tipPt.y) > 0.3){
+        pts.push(tipPt);
+      }
     }
   }
 
@@ -1787,7 +1800,22 @@ function drawFrame(){
 
   const lineColor = crashed ? '#e23b4e' : '#d4a017';
   const lineWidth = crashed ? 3.5 : 3;
-  strokeCatmullRom(pts, lineColor, lineWidth);
+
+  /* در حالت crashed خط رو مستقیم بکش تا هیچ انحنایی ایجاد نشه */
+  if(crashed){
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i = 1; i < pts.length; i++){
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.stroke();
+  } else {
+    strokeCatmullRom(pts, lineColor, lineWidth);
+  }
 
   /* نقطه‌ی شروع */
   ctx.fillStyle = lineColor;
@@ -1795,7 +1823,7 @@ function drawFrame(){
   ctx.arc(x0, y0, 3, 0, Math.PI * 2);
   ctx.fill();
 
-  /* انفجار — در آخرین نقطه‌ی خط */
+  /* انفجار */
   if(crashed){
     const lastPt = pts[pts.length - 1];
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
