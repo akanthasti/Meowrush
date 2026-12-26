@@ -8,26 +8,14 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#f4f5f7;
-  --card:#ffffff;
-  --line:#d9dce2;
-  --line2:#c3c7d1;
-  --ink:#1f232b;
-  --muted:#7d8494;
-  --gold:#c9a227;
-  --green:#1fa855;
-  --red:#e23b4e;
-  --orange:#e59400;
-  --panel:#ffffff;
-  --panel2:#f7f8fa;
-  --input:#ffffff;
-  --btn-orange:#f0930f;
+  --bg:#f4f5f7;--card:#ffffff;--line:#d9dce2;--line2:#c3c7d1;--ink:#1f232b;--muted:#7d8494;
+  --gold:#c9a227;--green:#1fa855;--red:#e23b4e;--orange:#e59400;--panel:#ffffff;--panel2:#f7f8fa;
+  --input:#ffffff;--btn-orange:#f0930f;
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px;position:relative}
-
 #loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 #loadingScreen.hide{display:none}
 .load-logo{width:80px;height:80px;margin-bottom:16px;display:grid;place-items:center;font-size:56px}
@@ -36,7 +24,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .load-bar-wrap{width:min(80%,300px);height:6px;background:#e3e5ea;border-radius:6px;overflow:hidden}
 .load-bar{height:100%;width:0%;background:linear-gradient(90deg,#f0930f,#ffc83d);border-radius:6px;transition:width .3s ease}
 .load-pct{margin-top:8px;font-size:11px;color:var(--muted);font-weight:700}
-
 #entryScreen{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg)}
 #entryScreen.show{display:flex}
 .entry-card{width:min(100%,360px);border-radius:16px;padding:24px 20px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08)}
@@ -53,10 +40,8 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .entry-btn:active:not(:disabled){transform:scale(.97)}
 .entry-msg{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;font-weight:700}
 .entry-back{margin-top:14px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
-
 #gameScreen{display:none;padding:0 10px}
 #gameScreen.show{display:block}
-
 .game-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
 .game-topbar .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 .game-topbar .back:active{transform:scale(.93)}
@@ -66,7 +51,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
 .bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:900;letter-spacing:.3px}
-
 .chart-wrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05);contain:layout paint}
 .chart-wrap.crashed{border-color:rgba(226,59,78,.5);box-shadow:0 8px 26px rgba(226,59,78,.2)}
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;transform:translateZ(0)}
@@ -79,7 +63,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .status-line{font-size:11px;color:var(--muted);margin-top:2px;font-weight:700}
 .countdown{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:var(--ink);font-size:13px;font-weight:900;padding:4px 14px;border-radius:8px;border:1px solid var(--line);direction:ltr;z-index:3;font-family:Arial,Helvetica,sans-serif}
 .countdown.hide{display:none}
-
 .bet-section{margin-top:10px;border-radius:14px;padding:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.05)}
 .bet-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .bet-label .bet-bal{font-size:10.5px;color:var(--orange);font-weight:800;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:2px 9px;border-radius:999px}
@@ -87,17 +70,14 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 4px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
 .quick-btn:active{transform:scale(.95)}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
-
 .slider-wrap{margin:6px 0 4px}
 .slider-track{position:relative;height:14px;border-radius:8px;background:#e8eaee;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
 .slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f0930f,#ffc83d);pointer-events:none}
 .slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #f0930f;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3;pointer-events:none}
-
 .amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .amount-input-row img.coin{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
 .amount-input-row input{flex:1;min-width:0;padding:12px 6px;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.6px}
 .amount-input-row input:disabled{opacity:.5}
-
 .bet-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:10px;position:relative;overflow:hidden;box-shadow:0 6px 0 #b06d00, 0 10px 20px rgba(0,0,0,.1);will-change:transform}
 .bet-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 4px 0 #b06d00, 0 6px 14px rgba(0,0,0,.1)}
 .bet-btn.place{background:var(--btn-orange);color:#fff}
@@ -111,7 +91,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .bet-msg{font-size:11.5px;text-align:center;margin-top:6px;min-height:14px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
-
 .auto-panel{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}
 .auto-head .auto-title{color:var(--ink);font-size:12px}
@@ -131,12 +110,10 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
 .auto-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
 .auto-hint b{color:var(--orange);font-weight:800}
-
 .tabs-section{margin-top:10px}
 .tabs-head{display:flex;gap:8px;margin-bottom:8px}
 .tab-btn{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
 .tab-btn.active{background:#fff;color:var(--ink);border-color:#f0930f;box-shadow:0 2px 8px rgba(240,147,15,.15)}
-
 .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
 .rtable{width:100%;border-collapse:collapse;font-size:12px}
 .rtable th{background:var(--panel2);color:var(--muted);font-weight:800;font-size:10.5px;padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -148,7 +125,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .rtable td.me{color:var(--orange)}
 .rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
 .rtable .empty{text-align:center;color:var(--muted);padding:16px 8px;font-size:12px;direction:rtl}
-
 @media (max-width:380px){
   .rtable{font-size:11px}
   .rtable th{font-size:10px;padding:6px 2px}
@@ -159,7 +135,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 </style>
 </head>
 <body>
-
 <div id="loadingScreen">
   <div class="load-logo">🚀</div>
   <div class="load-title">در حال آماده‌سازی میدان انفجار…</div>
@@ -167,7 +142,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
   <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
   <div class="load-pct" id="loadPct">۰٪</div>
 </div>
-
 <div id="entryScreen">
   <div class="entry-card">
     <div class="entry-icon">🚀</div>
@@ -182,7 +156,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
     <button class="entry-back" onclick="history.back()">بازگشت به منو</button>
   </div>
 </div>
-
 <div id="gameScreen" class="app">
   <div class="game-topbar">
     <button class="back" id="backBtn" aria-label="بازگشت">
@@ -196,7 +169,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
       </div>
     </div>
   </div>
-
   <div class="chart-wrap" id="chartWrap">
     <canvas id="crashCanvas"></canvas>
     <div class="multiplier-overlay">
@@ -205,7 +177,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
     </div>
     <div class="countdown hide" id="countdown">—</div>
   </div>
-
   <div class="bet-section">
     <div class="bet-label">
       <span>مبلغ شرط</span>
@@ -229,7 +200,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
     </div>
     <button class="bet-btn place" id="betBtn">ثبت شرط</button>
     <div class="bet-msg" id="betMsg"></div>
-
     <div class="auto-panel" id="autoPanel">
       <div class="auto-head">
         <div>
@@ -258,7 +228,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
       <div class="auto-hint">اگه دست نزنی، خودکار روی <b>2.00x</b> برداشت می‌کنه.</div>
     </div>
   </div>
-
   <div class="tabs-section">
     <div class="tabs-head">
       <button class="tab-btn active" data-tab="history">تاریخچه</button>
@@ -278,7 +247,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
     </div>
   </div>
 </div>
-
 <script>
 const API = "https://botmewrush-production.up.railway.app";
 const WS_URL = "wss://botmewrush-production.up.railway.app/ws/crash";
@@ -326,7 +294,6 @@ function debounce(fn, ms){
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function lerp(a, b, t){ return a + (b - a) * t; }
 
-/* ===== LOCALSTORAGE ===== */
 function loadLocalHistory(){
   try{
     const raw = localStorage.getItem(LS_HISTORY_KEY);
@@ -360,7 +327,6 @@ function loadAutoValue(){
   return AUTO_DEFAULT;
 }
 
-/* ===== STATE ===== */
 let currentBalance = 0;
 let myBet = null;
 let roundPhase = "idle";
@@ -374,15 +340,13 @@ let wsRetryTimer = null;
 let canvas = null, ctx = null;
 let rafId = null;
 
-/* ==== multipliers ==== */
-let displayMultiplier = 1.0;   // نرم‌شده برای نمایش
-let rawMultiplier = 1.0;       // خام از تیک‌ها
+let displayMultiplier = 1.0;
+let rawMultiplier = 1.0;
 let targetMultiplier = 1.0;
 
-/* ==== انفجار: قفل قطعی روی سرور ==== */
-let crashFrozen = false;         // آیا انفجار رخ داده
-let crashFrozenM = 1.0;          // مقدار قطعی ضریب انفجار (از سرور)
-let crashFrozenT = 1.0;          // زمان قطعی روی نمودار (ثانیه)
+let crashFrozen = false;
+let crashFrozenM = 1.0;
+let crashFrozenT = 1.0;
 
 let cashoutInFlight = false;
 let autoCashout = loadAutoValue();
@@ -413,19 +377,36 @@ let balanceFetched = false;
 let stateReceived = false;
 let preState = null;
 
-/* ===== TIME ===== */
 let bettingDeadline = 0;
 let displayCountdown = BETTING_SECONDS;
 let roundStartTime = 0;
 let roundElapsed = 0;
 
-/* ===== نقاط واقعی سرور ===== */
 let serverTicks = [];
 let lastTickWallMs = 0;
 
-/* ==== وضعیت نرم‌سازی ==== */
 let lastFrameTs = 0;
 let frameDt = 0.016;
+
+/* ==== وضعیت قفل/خاموشی صفحه ==== */
+let lastVisibleTs = 0;
+let resumePending = false;
+const MAX_GAP_MS = 1500;   /* اگه بین دو فریم/تیک بیشتر از این فاصله افتاد، راند رو نادیده بگیر */
+
+function resetRoundCurve(){
+  serverTicks = [];
+  lastTickWallMs = 0;
+  displayMultiplier = 1.0;
+  rawMultiplier = 1.0;
+  targetMultiplier = 1.0;
+  roundElapsed = 0;
+  roundStartTime = 0;
+  crashFrozen = false;
+  crashFrozenM = 1.0;
+  crashFrozenT = 0;
+  explosionParticles = [];
+  explosionFlash = 0;
+}
 
 function getCurrentK(){
   if(serverTicks.length >= 2){
@@ -455,7 +436,6 @@ const entryBalance = document.getElementById('entryBalance');
 const enterBtn = document.getElementById('enterBtn');
 const entryMsg = document.getElementById('entryMsg');
 
-/* ===== LOADING ===== */
 function updateLoadPct(p){
   loadBar.style.width = p + '%';
   loadPct.textContent = toFa(Math.floor(p)) + '٪';
@@ -464,7 +444,6 @@ function updateLoadPct(p){
 function startLoading(){
   preconnectWS();
   refreshEntryBalance();
-
   let p = 0;
   const iv = setInterval(()=>{
     if(p < 90){
@@ -472,7 +451,6 @@ function startLoading(){
       updateLoadPct(p);
     }
   }, 120);
-
   function checkDone(){
     if(serverReady && balanceFetched && stateReceived){
       clearInterval(iv);
@@ -485,7 +463,6 @@ function startLoading(){
     }
   }
   const chk = setInterval(checkDone, 100);
-
   setTimeout(()=>{
     if(!loadingScreen.classList.contains('hide')){
       clearInterval(iv);
@@ -496,12 +473,10 @@ function startLoading(){
     }
   }, 15000);
 }
-
 function preconnectWS(){
   if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   connectWS();
 }
-
 async function refreshEntryBalance(){
   try{
     const uid = getUserId();
@@ -522,7 +497,6 @@ async function refreshEntryBalance(){
   }
 }
 
-/* ===== ENTRY -> GAME ===== */
 enterBtn.addEventListener('click', ()=>{
   if(currentBalance < ENTRY_MIN){
     entryMsg.textContent = "موجودی کافی نیست";
@@ -532,7 +506,6 @@ enterBtn.addEventListener('click', ()=>{
   gameScreen.classList.add('show');
   initGame();
 });
-
 document.getElementById('backBtn').addEventListener('click', ()=>{
   gameScreen.classList.remove('show');
   entryScreen.classList.add('show');
@@ -540,7 +513,6 @@ document.getElementById('backBtn').addEventListener('click', ()=>{
   stopRenderLoop();
 });
 
-/* ===== WS ===== */
 function connectWS(){
   if(ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
   try{
@@ -566,7 +538,6 @@ function connectWS(){
   };
   ws.onerror = ()=>{};
 }
-
 function scheduleWSReconnect(){
   if(wsRetryTimer) return;
   wsRetryTimer = setTimeout(()=>{
@@ -575,10 +546,57 @@ function scheduleWSReconnect(){
   }, 2000);
 }
 
-/* ===== WS MESSAGE HANDLER ===== */
+/* ==== تشخیص بازگشت از خواب/قفل ==== */
+function handleResumeFromSleep(){
+  if(roundPhase === 'running' || roundPhase === 'crashed'){
+    /* راند فعلی رو دور بنداز؛ از پیام‌های بعدی سرور ادامه بده */
+    resetRoundCurve();
+    roundPhase = 'idle';
+    applyPhase('idle');
+    renderMultiplier();
+    drawFrame();
+  }
+  /* اتصال WS رو دوباره بررسی کن */
+  if(!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING){
+    connectWS();
+  } else if(ws.readyState === WebSocket.OPEN){
+    try{
+      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    }catch(_){}
+  }
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  const now = performance.now();
+  if(document.visibilityState === 'visible'){
+    const gap = lastVisibleTs ? (now - lastVisibleTs) : 0;
+    lastVisibleTs = now;
+    if(gap > MAX_GAP_MS){
+      resumePending = true;
+      setTimeout(()=>{
+        if(resumePending){
+          resumePending = false;
+          handleResumeFromSleep();
+        }
+      }, 50);
+    }
+  } else {
+    lastVisibleTs = now;
+  }
+});
+
+/* ==== هم‌تراز کردن آخرین تیک با انفجار ==== */
+function alignLastTickToCrash(cp, t){
+  if(serverTicks.length === 0){
+    serverTicks.push({ t: 0, m: 1.0 });
+  }
+  const last = serverTicks[serverTicks.length - 1];
+  last.m = cp;
+  if(t > last.t) last.t = t;
+}
+
 function handleWSMessage(msg){
   if(msg.type === "state") stateReceived = true;
-
   if(!gameInited){
     if(msg.type === "state") preState = msg;
     else if(msg.type === "balance" && msg.balance != null){
@@ -606,26 +624,20 @@ function handleWSMessage(msg){
           bettingDeadline = performance.now() + countdownLeft * 1000;
         }
       }
-
-      /* ==== حالت crashed: از سرور بگیر ولی فقط اگه قبلاً قفل نکردیم ==== */
       if(msg.phase === 'crashed' && msg.crashPoint && !crashFrozen){
         const cp = Number(msg.crashPoint);
         if(cp >= 1.0){
           crashPoint = cp;
           crashFrozen = true;
           crashFrozenM = cp;
-          /* زمان: آخرین تیک موجود، یا زمان جاری */
           const lastTick = serverTicks.length ? serverTicks[serverTicks.length - 1] : { t: 0, m: 1.0 };
           crashFrozenT = Math.max(lastTick.t + 0.001, (performance.now() - roundStartTime) / 1000 || lastTick.t + 0.1);
-          /* آخرین نقطه‌ی serverTicks رو هم‌تراز crashPoint کن */
           alignLastTickToCrash(cp, crashFrozenT);
         }
       } else if(msg.crashPoint){
         crashPoint = msg.crashPoint;
       }
-
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
-
       if(msg.phase === "running" && serverTicks.length === 0){
         let m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
         let estK = 0.5;
@@ -638,7 +650,6 @@ function handleWSMessage(msg){
         displayMultiplier = m;
         crashFrozen = false;
       }
-
       if(typeof msg.multiplier === 'number'){
         currentMultiplier = msg.multiplier;
         if(msg.phase !== 'crashed' && !crashFrozen){
@@ -678,20 +689,8 @@ function handleWSMessage(msg){
         }
         if(!myBet) savePendingBet(null);
         currentMultiplier = 1.0;
-        rawMultiplier = 1.0;
-        displayMultiplier = 1.0;
-        targetMultiplier = 1.0;
-        crashPoint = 0;
         cashoutInFlight = false;
-        explosionParticles = [];
-        explosionFlash = 0;
-        roundStartTime = 0;
-        roundElapsed = 0;
-        serverTicks = [];
-        lastTickWallMs = 0;
-        crashFrozen = false;
-        crashFrozenM = 1.0;
-        crashFrozenT = 0;
+        resetRoundCurve();
         _axisYMax = 1.5;
         _axisXMax = 10;
         if(bettingDeadline <= performance.now()){
@@ -737,6 +736,20 @@ function handleWSMessage(msg){
 
     case "tick":
       if(roundPhase === 'crashed' || crashFrozen) break;
+      /* ==== ضد پرش: اگه بین تیک‌ها وقفه‌ی زیاد افتاد، تیک قدیمی رو دور بنداز ==== */
+      {
+        const nowMs = performance.now();
+        if(lastTickWallMs && (nowMs - lastTickWallMs) > MAX_GAP_MS){
+          /* وقفه‌ی طولانی => راند فعلی قابل اعتماد نیست */
+          resetRoundCurve();
+          roundStartTime = nowMs;
+          roundElapsed = 0;
+          serverTicks = [{ t: 0, m: 1.0 }];
+          displayMultiplier = 1.0;
+          rawMultiplier = 1.0;
+          targetMultiplier = 1.0;
+        }
+      }
       if(roundPhase !== 'running'){
         roundPhase = "running";
         if(serverTicks.length === 0){
@@ -805,40 +818,28 @@ function handleWSMessage(msg){
       break;
 
     case "crashed":
-      /* ==== قفل نهایی: هیچ‌وقت دو بار اجرا نشه ==== */
       if(crashFrozen) break;
-
       {
         const cp = Number(msg.crashPoint || 0);
         if(cp < 1.0) break;
-
         crashPoint = cp;
         roundPhase = "crashed";
         cashoutInFlight = false;
-
         if(serverTicks.length === 0){
           serverTicks = [{ t: 0, m: 1.0 }];
         }
-
         const last = serverTicks[serverTicks.length - 1];
         const nowT = Math.max(0.001, (performance.now() - roundStartTime) / 1000);
         const finalT = Math.max(last.t + 0.001, nowT);
-
         crashFrozen = true;
         crashFrozenM = cp;
         crashFrozenT = finalT;
-
-        /* ==== هم‌تراز کردن آخرین تیک با crashPoint (بدون نقطه‌ی جدید اضافه) ==== */
         alignLastTickToCrash(cp, finalT);
-
         rawMultiplier = cp;
         targetMultiplier = cp;
-        /* نمایش نرم: display از مقدار فعلی به سمت cp بره */
         roundElapsed = finalT;
-
         explosionStartWallMs = performance.now();
       }
-
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
       renderMultiplier();
@@ -870,22 +871,6 @@ function handleWSMessage(msg){
   }
 }
 
-/* ==== هم‌ترازسازی آخرین تیک با مقدار انفجار ====
-   - اگه crashPoint >= last.m: آخرین نقطه‌ی موجود، مقدارش رو به crashPoint ارتقا بده و زمانش رو به t
-   - اگه crashPoint < last.m: آخرین نقطه رو پایین بیار به crashPoint (بدون اضافه‌کردن نقطه‌ی جدید)
-   در هر دو حالت، هیچ نقطه‌ی جدیدی اضافه نمی‌شه که خط برگرده.
-*/
-function alignLastTickToCrash(cp, t){
-  if(serverTicks.length === 0){
-    serverTicks.push({ t: 0, m: 1.0 });
-  }
-  const last = serverTicks[serverTicks.length - 1];
-  /* همیشه فقط آخرین نقطه رو تغییر بده، نقطه‌ی جدید اضافه نکن */
-  last.m = cp;
-  if(t > last.t) last.t = t;
-}
-
-/* ===== RENDER HELPERS ===== */
 function updateBalanceUI(){
   const el = document.getElementById('gameBalance');
   if(el) el.textContent = fmtNum(currentBalance);
@@ -928,13 +913,11 @@ function renderCountdown(){
   }
 }
 
-/* ==== Bet button: minimize DOM writes ==== */
 function renderBetButton(){
   const btn = document.getElementById('betBtn');
   const input = document.getElementById('amountInput');
   const slider = document.getElementById('sliderWrap');
   const quickRow = document.querySelector('.quick-row');
-
   let cls = 'bet-btn place';
   let html = 'ثبت شرط';
   let disabled = false;
@@ -946,7 +929,6 @@ function renderBetButton(){
     controlsEnabled = false;
     const multStr = displayMultiplier.toFixed(2) + 'x';
     const amtStr = fmtNum(Math.round((myBet.amount || 0) * displayMultiplier)) + ' 🪙';
-
     if(_betCashoutMode && _betCoMultEl && _betCoAmtEl && btn.classList.contains('cashout')){
       if(_betCoMultEl.textContent !== multStr) _betCoMultEl.textContent = multStr;
       if(_betCoAmtEl.textContent !== amtStr) _betCoAmtEl.textContent = amtStr;
@@ -956,7 +938,6 @@ function renderBetButton(){
       }
       return;
     }
-
     html = `<div class="cashout-label">برداشت</div><div class="cashout-line"><span class="co-mult">${multStr}</span><span class="co-amt">${amtStr}</span></div>`;
     _betCashoutMode = true;
   } else if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
@@ -980,13 +961,11 @@ function renderBetButton(){
     html = 'ثبت شرط';
     controlsEnabled = true;
   }
-
   if(!(cls.includes('cashout') && _betCashoutMode)){
     _betCashoutMode = false;
     _betCoMultEl = null;
     _betCoAmtEl = null;
   }
-
   if(cls !== _lastBetBtnClass){
     btn.className = cls;
     _lastBetBtnClass = cls;
@@ -1003,7 +982,6 @@ function renderBetButton(){
     btn.disabled = disabled;
     _lastBetBtnDisabled = disabled;
   }
-
   input.disabled = !controlsEnabled;
   slider.style.pointerEvents = controlsEnabled ? 'auto' : 'none';
   slider.style.opacity = controlsEnabled ? '1' : '.5';
@@ -1011,14 +989,12 @@ function renderBetButton(){
     if(b.disabled === controlsEnabled){ b.disabled = !controlsEnabled; }
   });
 }
-
 function renderBetButtonThrottled(){
   const now = performance.now();
   if(now - _betBtnThrottleLast < 80) return;
   _betBtnThrottleLast = now;
   renderBetButton();
 }
-
 function schedulePlayersRender(){
   if(_playersRenderScheduled) return;
   _playersRenderScheduled = true;
@@ -1030,13 +1006,10 @@ function schedulePlayersRender(){
   }, 120);
 }
 
-/* ==== Players: diff-based updates ==== */
 let _playerRowEls = new Map();
-
 function renderPlayers(){
   const tbody = document.getElementById('playersBody');
   const arr = Array.from(playersMap.values());
-
   if(!arr.length){
     _playerRowEls.clear();
     if(tbody.dataset.empty !== '1'){
@@ -1049,13 +1022,11 @@ function renderPlayers(){
     tbody.innerHTML = '';
     tbody.dataset.empty = '0';
   }
-
   arr.sort((a,b)=>{
     if(!!a.cashed !== !!b.cashed) return a.cashed ? -1 : 1;
     if(a.cashed && b.cashed) return (b.cashedAt||0) - (a.cashedAt||0);
     return (b.bet||0) - (a.bet||0);
   });
-
   const currentIds = new Set(arr.map(p => String(p.user_id)));
   _playerRowEls.forEach((row, id)=>{
     if(!currentIds.has(id)){
@@ -1063,7 +1034,6 @@ function renderPlayers(){
       _playerRowEls.delete(id);
     }
   });
-
   arr.forEach((p, idx)=>{
     const id = String(p.user_id);
     let row = _playerRowEls.get(id);
@@ -1075,10 +1045,8 @@ function renderPlayers(){
     const me = id === getUserId();
     const cells = row.children;
     const nameTd = cells[0], multTd = cells[1], betTd = cells[2], finalTd = cells[3];
-
     nameTd.textContent = p.name || 'Player';
     nameTd.className = 'name' + (me ? ' me' : '');
-
     if(p.cashed){
       const finalAmt = Math.round((p.bet||0) * (p.cashedAt||1));
       multTd.textContent = (p.cashedAt||0).toFixed(2) + 'x';
@@ -1097,14 +1065,12 @@ function renderPlayers(){
       finalTd.textContent = '-';
       finalTd.className = c;
     }
-
     const currentAtIdx = tbody.children[idx];
     if(currentAtIdx !== row){
       tbody.insertBefore(row, currentAtIdx || null);
     }
   });
 }
-
 function renderHistory(){
   const tbody = document.getElementById('historyBody');
   if(!historyList.length){
@@ -1121,7 +1087,6 @@ function renderHistory(){
     return `<tr><td class="${cls}">${crashVal.toFixed(2)}x</td><td>${myMult}</td><td>${myBetStr}</td><td class="${profitCls}">${myProfit}</td></tr>`;
   }).join('');
 }
-
 function syncPlayers(list){
   playersMap.clear();
   list.forEach(p => playersMap.set(String(p.user_id), { ...p }));
@@ -1131,7 +1096,6 @@ function upsertPlayer(p){
   if(!p) return;
   playersMap.set(String(p.user_id), { ...p });
 }
-
 function mergeServerHistory(serverList){
   if(!Array.isArray(serverList)) return;
   historyList = serverList.slice(0, 20).map(h => ({
@@ -1145,7 +1109,6 @@ function mergeServerHistory(serverList){
   saveLocalHistory(historyList);
   renderHistory();
 }
-
 function applyPhase(p){
   roundPhase = p;
   const sl = document.getElementById('statusLine');
@@ -1155,14 +1118,12 @@ function applyPhase(p){
   else if(p === "crashed") sl.textContent = "انفجار!";
   renderBetButton();
 }
-
 function renderState(){
   renderMultiplier();
   renderCountdown();
   drawFrame();
   renderBetButton();
 }
-
 function finalizeRoundOnCrash(){
   schedulePlayersRender();
   const betInfo = myBet || lastBetForHistory;
@@ -1195,16 +1156,13 @@ function finalizeRoundOnCrash(){
   renderBetButton();
 }
 
-/* ===== INIT GAME ===== */
 function initGame(){
   if(gameInited) return;
   gameInited = true;
-
   canvas = document.getElementById('crashCanvas');
   ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
   resizeCanvas();
   window.addEventListener('resize', debounce(resizeCanvas, 150));
-
   updateBalanceUI();
   initBetControls();
   initAutoCashout();
@@ -1212,7 +1170,6 @@ function initGame(){
   renderHistory();
   renderBetButton();
   startRenderLoop();
-
   if(ws && ws.readyState === WebSocket.OPEN){
     try{
       ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
@@ -1220,14 +1177,13 @@ function initGame(){
   } else {
     connectWS();
   }
-
   if(preState){
     const st = preState;
     preState = null;
     handleWSMessage(st);
   }
+  lastVisibleTs = performance.now();
 }
-
 function resizeCanvas(){
   if(!canvas || !ctx) return;
   _dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1240,7 +1196,6 @@ function resizeCanvas(){
   drawFrame();
 }
 
-/* ===== RENDER LOOP ===== */
 function startRenderLoop(){
   if(rafId) return;
   lastFrameTs = 0;
@@ -1250,6 +1205,17 @@ function startRenderLoop(){
     const dt = clamp((ts - lastFrameTs) / 1000, 0.001, 0.05);
     lastFrameTs = ts;
     frameDt = dt;
+
+    /* ==== ضد پرش: اگه بعد از خواب/قفل برگشتیم، فریم رو نادیده بگیر ==== */
+    if(document.visibilityState === 'visible'){
+      const now = performance.now();
+      if(lastVisibleTs && (now - lastVisibleTs) > MAX_GAP_MS){
+        lastVisibleTs = now;
+        handleResumeFromSleep();
+      } else {
+        lastVisibleTs = now;
+      }
+    }
 
     if(roundPhase === 'betting'){
       const remain = Math.max(0, (bettingDeadline - performance.now()) / 1000);
@@ -1263,7 +1229,6 @@ function startRenderLoop(){
     } else if(roundPhase === 'running'){
       const nowT = (performance.now() - roundStartTime) / 1000;
       roundElapsed = nowT < 0 ? 0 : nowT;
-
       let rawM;
       if(serverTicks.length === 0){
         rawM = 1.0;
@@ -1284,18 +1249,14 @@ function startRenderLoop(){
       }
       rawMultiplier = rawM;
       targetMultiplier = rawM;
-
       const smooth = 1 - Math.exp(-dt * 28);
       displayMultiplier = displayMultiplier + (rawM - displayMultiplier) * smooth;
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
-
       currentMultiplier = displayMultiplier;
-
       renderMultiplier();
       renderBetButtonThrottled();
       drawFrame();
     } else if(roundPhase === 'crashed'){
-      /* display به سمت crashFrozenM بره ولی در drawFrame از خود crashFrozenM استفاده می‌کنیم */
       if(crashFrozen){
         const smooth = 1 - Math.exp(-dt * 30);
         displayMultiplier = displayMultiplier + (crashFrozenM - displayMultiplier) * smooth;
@@ -1308,12 +1269,10 @@ function startRenderLoop(){
   }
   rafId = requestAnimationFrame(loop);
 }
-
 function stopRenderLoop(){
   if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
 }
 
-/* ===== BET CONTROLS ===== */
 let sliderPercent = 1;
 let sliderAmount = MIN_BET;
 let manualEdit = false;
@@ -1327,7 +1286,6 @@ function initBetControls(){
   input.value = String(sliderAmount);
   updateSliderUI();
   let activeId = null;
-
   function setFromClientX(clientX){
     manualEdit = false;
     const rect = track.getBoundingClientRect();
@@ -1337,7 +1295,6 @@ function initBetControls(){
     sliderAmount = computeAmount(sliderPercent);
     updateSliderUI();
   }
-
   track.addEventListener('pointerdown', e=>{
     e.preventDefault();
     e.stopPropagation();
@@ -1367,7 +1324,6 @@ function initBetControls(){
   track.addEventListener('touchmove', e=>{
     if(activeId !== null){ e.preventDefault(); e.stopPropagation(); }
   }, {passive: false});
-
   input.addEventListener('input', ()=>{
     let raw = input.value.replace(/[^\d]/g,'');
     if(raw.length > 13) raw = raw.slice(0, 13);
@@ -1408,7 +1364,6 @@ function initBetControls(){
   });
   btn.addEventListener('click', onBetButtonClick);
 }
-
 function computeAmount(percent){
   const b = currentBalance || 0;
   if(b <= MIN_BET) return b || MIN_BET;
@@ -1443,7 +1398,6 @@ function updateSliderUI(fromInput=false){
   }
 }
 
-/* ===== AUTO CASHOUT ===== */
 function autoValueToPercent(v){
   const clamped = Math.max(AUTO_MIN, Math.min(AUTO_MAX, v));
   const logMin = Math.log(AUTO_MIN);
@@ -1562,10 +1516,8 @@ function initAutoCashout(){
   });
 }
 
-/* ===== BET BUTTON CLICK ===== */
 function onBetButtonClick(){
   const btn = document.getElementById('betBtn');
-
   if(myBet && !myBet.cashed && roundPhase === 'running'){
     if(cashoutInFlight) return;
     cashoutInFlight = true;
@@ -1592,7 +1544,6 @@ function onBetButtonClick(){
     }
     return;
   }
-
   if(myBet && !myBet.cashed && (roundPhase === 'betting' || roundPhase === 'idle')){
     btn.disabled = true;
     _lastBetBtnDisabled = true;
@@ -1618,7 +1569,6 @@ function onBetButtonClick(){
     }
     return;
   }
-
   if(!myBet && (roundPhase === 'betting' || roundPhase === 'idle')){
     const amount = parseInt(document.getElementById('amountInput').value, 10);
     if(!amount || amount < MIN_BET){
@@ -1671,7 +1621,6 @@ function onBetButtonClick(){
     return;
   }
 }
-
 function showBetMsg(text, cls){
   const el = document.getElementById('betMsg');
   el.textContent = text;
@@ -1682,7 +1631,6 @@ function showBetMsg(text, cls){
     el.className = 'bet-msg';
   }, 3000);
 }
-
 async function refreshBalanceOnly(){
   try{
     const uid = getUserId();
@@ -1691,7 +1639,6 @@ async function refreshBalanceOnly(){
     updateBalanceUI();
   }catch(_){}
 }
-
 function initTabs(){
   document.querySelectorAll('.tab-btn').forEach(b=>{
     b.addEventListener('click', ()=>{
@@ -1703,7 +1650,6 @@ function initTabs(){
   });
 }
 
-/* ===== CANVAS ===== */
 function spawnExplosion(){
   explosionFlash = 1.0;
   explosionParticles = [];
@@ -1722,7 +1668,6 @@ function spawnExplosion(){
     });
   }
 }
-
 function updateExplosion(dt){
   if(!explosionParticles.length && explosionFlash <= 0) return;
   for(let i = explosionParticles.length - 1; i >= 0; i--){
@@ -1735,7 +1680,6 @@ function updateExplosion(dt){
   if(explosionFlash > 0) explosionFlash = Math.max(0, explosionFlash - dt * 4);
 }
 
-/* ===== DYNAMIC AXIS SCALING ===== */
 function pickMultStep(maxY){
   const targets = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
   for(let i = 0; i < targets.length; i++){
@@ -1763,7 +1707,6 @@ function fmtAxisY(v){
 let _axisYMax = 1.5;
 let _axisXMax = 10;
 
-/* ===== رسم منحنی نرم Catmull-Rom (فقط برای running) ===== */
 function strokeCatmullRom(pts, color, lineWidth){
   if(pts.length < 2) return;
   ctx.strokeStyle = color;
@@ -1791,8 +1734,6 @@ function strokeCatmullRom(pts, color, lineWidth){
   }
   ctx.stroke();
 }
-
-/* ===== خط مستقیم (برای crashed) ===== */
 function strokePolyline(pts, color, lineWidth){
   if(pts.length < 2) return;
   ctx.strokeStyle = color;
@@ -1807,21 +1748,16 @@ function strokePolyline(pts, color, lineWidth){
   ctx.stroke();
 }
 
-/* ==== drawFrame: خط نرم در running، خط مستقیم در crashed ==== */
 function drawFrame(){
   if(!ctx || !canvas) return;
   const W = _canvasW;
   const H = _canvasH;
   if(W <= 0 || H <= 0) return;
-
   const crashed = (roundPhase === 'crashed');
-
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
-
   const dt = frameDt;
 
-  /* ==== محورها (با lerp نرم در همه‌ی حالت‌ها) ==== */
   let targetYMax;
   let targetXMax;
   if(roundPhase === 'idle' || roundPhase === 'betting'){
@@ -1836,18 +1772,15 @@ function drawFrame(){
       if(serverTicks[i].m > maxM) maxM = serverTicks[i].m;
     }
     targetYMax = Math.max(1.5, maxM * 1.15);
-
     let maxT = roundElapsed;
     for(let i = 0; i < serverTicks.length; i++){
       if(serverTicks[i].t > maxT) maxT = serverTicks[i].t;
     }
     targetXMax = Math.max(10, maxT * 1.35);
   }
-
   const ySpeed = targetYMax > _axisYMax ? 6 : 3;
   _axisYMax += (targetYMax - _axisYMax) * Math.min(1, dt * ySpeed);
   if(_axisYMax < 1.5) _axisYMax = 1.5;
-
   const xSpeed = targetXMax > _axisXMax ? 5 : 3;
   _axisXMax += (targetXMax - _axisXMax) * Math.min(1, dt * xSpeed);
   if(_axisXMax < 10) _axisXMax = 10;
@@ -1859,7 +1792,6 @@ function drawFrame(){
   const baseY = H - padB;
   const x0 = padL, y0 = baseY;
 
-  /* محورها */
   ctx.strokeStyle = '#e3e5ea';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1868,7 +1800,6 @@ function drawFrame(){
   ctx.lineTo(W - padR, H - padB + 0.5);
   ctx.stroke();
 
-  /* تیک X */
   ctx.fillStyle = '#7d8494';
   ctx.font = '10px Tahoma, Arial, sans-serif';
   ctx.textAlign = 'center';
@@ -1886,7 +1817,6 @@ function drawFrame(){
     ctx.fillText(String(tv), tx, H - padB + 5);
   }
 
-  /* تیک Y */
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   const yStep = pickMultStep(yMax);
@@ -1913,7 +1843,6 @@ function drawFrame(){
     return;
   }
 
-  /* ==== نقاط ==== */
   const xMax = _axisXMax;
   const toPx = (t, m) => {
     const px = padL + plotW * Math.min(1, t / xMax);
@@ -1927,38 +1856,24 @@ function drawFrame(){
   }
 
   if(crashed && crashFrozen){
-    /* ==== آخرین نقطه دقیقاً (crashFrozenT, crashFrozenM) ====
-       سرور نقطه رو با alignLastTickToCrash قبلاً هم‌تراز کرده،
-       پس اینجا فقط یه نقطه‌ی نهایی اضافه می‌کنیم که مطمئن بشیم
-       دقیقاً در همون‌جاست. هیچ نقطه‌ی جدیدی با مقدار پایین‌تر اضافه نمی‌شه. */
     const frozenPt = toPx(crashFrozenT, crashFrozenM);
     const last = pts[pts.length - 1];
     if(!last){
       pts.push(frozenPt);
     } else {
-      /* آخرین نقطه‌ی pts رو با frozenPt جایگزین کن (نه اضافه‌کردن) */
       pts[pts.length - 1] = frozenPt;
     }
   } else {
-    /* ==== running: نوک خط ====
-       به جای اینکه یه نقطه‌ی جدا از serverTicks اضافه کنی،
-       آخرین نقطه‌ی pts رو با مقدار displayMultiplier به‌روز کن.
-       این باعث می‌شه خط پرش نکنه و نرم به سمت بالا بره. */
     if(pts.length === 0){
       pts.push({ x: x0, y: y0 });
     } else {
-      /* tip رو از interpolate بین آخرین تیک و مقدار displayMultiplier می‌سازیم،
-         اما همیشه روی مسیر منحنی سرور، یعنی از last.t و last.m به سمت roundElapsed و displayMultiplier */
       const lastTick = serverTicks[serverTicks.length - 1];
-      /* اگه displayMultiplier از lastTick.m کمتره (مثلاً وسط lerp)،
-         همون lastTick رو نگه دار تا خط عقب نره */
       if(displayMultiplier > lastTick.m + 0.0001 && roundElapsed > lastTick.t){
         const tipPt = toPx(roundElapsed, displayMultiplier);
         const last = pts[pts.length - 1];
         if(Math.abs(last.x - tipPt.x) > 0.3 || Math.abs(last.y - tipPt.y) > 0.3){
           pts.push(tipPt);
         } else {
-          /* جایگزینی به‌جای اضافه‌کردن */
           pts[pts.length - 1] = tipPt;
         }
       }
@@ -1966,31 +1881,24 @@ function drawFrame(){
   }
 
   if(pts.length < 2) return;
-
   const lineColor = crashed ? '#e23b4e' : '#d4a017';
   const lineWidth = crashed ? 3.5 : 3;
-
-  /* ==== در crashed خط مستقیم، در running منحنی نرم ==== */
   if(crashed){
     strokePolyline(pts, lineColor, lineWidth);
   } else {
     strokeCatmullRom(pts, lineColor, lineWidth);
   }
-
-  /* نقطه‌ی شروع */
   ctx.fillStyle = lineColor;
   ctx.beginPath();
   ctx.arc(x0, y0, 3, 0, Math.PI * 2);
   ctx.fill();
 
-  /* انفجار */
   if(crashed){
     const lastPt = pts[pts.length - 1];
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
     ctx.beginPath();
     ctx.arc(lastPt.x, lastPt.y, 12 * (1.2 - explosionFlash * 0.5), 0, Math.PI * 2);
     ctx.fill();
-
     for(let i = 0; i < explosionParticles.length; i++){
       const pp = explosionParticles[i];
       const lr = 1 - (pp.age / pp.life);
