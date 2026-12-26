@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 
 #loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 #loadingScreen.hide{display:none}
-.load-logo{width:80px;height:80px;margin-bottom:16px}
+.load-logo{width:80px;height:80px;margin-bottom:16px;display:grid;place-items:center;font-size:56px}
 .load-title{font-size:18px;font-weight:900;margin-bottom:6px}
 .load-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
 .load-bar-wrap{width:min(80%,300px);height:6px;background:#e3e5ea;border-radius:6px;overflow:hidden}
@@ -40,8 +40,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 #entryScreen{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg)}
 #entryScreen.show{display:flex}
 .entry-card{width:min(100%,360px);border-radius:16px;padding:24px 20px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.entry-icon{width:72px;height:72px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
-.entry-icon img{width:52px;height:52px;object-fit:contain}
+.entry-icon{width:72px;height:72px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:40px}
 .entry-title{font-size:18px;font-weight:900;margin:0 0 6px}
 .entry-desc{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 14px}
 .entry-desc b{color:var(--orange)}
@@ -76,7 +75,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .multiplier.cashed{color:var(--green)}
 .multiplier.crashed{color:var(--red)}
 .status-line{font-size:11px;color:var(--muted);margin-top:2px;font-weight:700}
-.countdown{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:var(--ink);font-size:11px;font-weight:800;padding:4px 12px;border-radius:8px;border:1px solid var(--line);direction:ltr;z-index:3}
+.countdown{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:var(--ink);font-size:13px;font-weight:900;padding:4px 14px;border-radius:8px;border:1px solid var(--line);direction:ltr;z-index:3;font-family:Arial,Helvetica,sans-serif}
 .countdown.hide{display:none}
 
 .bet-section{margin-top:10px;border-radius:14px;padding:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.05)}
@@ -87,7 +86,6 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 .quick-btn:active{transform:scale(.95)}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
 
-/* اسلایدر مبلغ - فقط ناحیه خودش لمسی و اسکرول رو بلاک می‌کنه */
 .slider-wrap{margin:6px 0 4px}
 .slider-track{position:relative;height:14px;border-radius:8px;background:#e8eaee;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
 .slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f0930f,#ffc83d);pointer-events:none}
@@ -161,7 +159,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 <body>
 
 <div id="loadingScreen">
-  <img class="load-logo" src="jet.webp" alt="rocket">
+  <div class="load-logo">🚀</div>
   <div class="load-title">در حال آماده‌سازی میدان انفجار…</div>
   <div class="load-sub">لطفاً صبر کن</div>
   <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
@@ -170,7 +168,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var
 
 <div id="entryScreen">
   <div class="entry-card">
-    <div class="entry-icon"><img src="jet.webp" alt="rocket"></div>
+    <div class="entry-icon">🚀</div>
     <h2 class="entry-title">ورود به بازی انفجار</h2>
     <p class="entry-desc">برای ورود به میدان، حداقل <b>۱۰۰,۰۰۰</b> میوپوینت لازم داری.</p>
     <div class="entry-balance">
@@ -290,11 +288,7 @@ const LS_AUTO_KEY = "meowie_crash_auto_v1";
 const AUTO_MIN = 1.01;
 const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
-
-const JET_IMG = new Image();
-JET_IMG.src = "jet.webp";
-let jetLoaded = false;
-JET_IMG.onload = ()=>{ jetLoaded = true; };
+const BETTING_SECONDS = 7;
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -405,6 +399,12 @@ let serverReady = false;
 let balanceFetched = false;
 let stateReceived = false;
 let preState = null;
+
+/* ===== TIME / BETTING COUNTDOWN ===== */
+let bettingDeadline = 0;
+let displayCountdown = BETTING_SECONDS;
+let roundStartTime = 0;
+let roundElapsed = 0;
 
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
@@ -565,7 +565,12 @@ function handleWSMessage(msg){
         displayMultiplier = msg.multiplier;
         targetMultiplier = msg.multiplier;
       }
-      if(typeof msg.countdown === 'number') countdownLeft = msg.countdown;
+      if(typeof msg.countdown === 'number'){
+        countdownLeft = msg.countdown;
+        if(msg.phase === 'betting'){
+          bettingDeadline = performance.now() + countdownLeft * 1000;
+        }
+      }
       if(msg.crashPoint) crashPoint = msg.crashPoint;
       if(msg.balance != null){ currentBalance = msg.balance; updateBalanceUI(); }
       if(msg.myBet){
@@ -586,7 +591,12 @@ function handleWSMessage(msg){
 
     case "phase":
       applyPhase(msg.phase);
-      if(msg.countdown != null) countdownLeft = msg.countdown;
+      if(msg.countdown != null){
+        countdownLeft = msg.countdown;
+        if(msg.phase === 'betting'){
+          bettingDeadline = performance.now() + countdownLeft * 1000;
+        }
+      }
       if(msg.phase === "betting"){
         playersMap.clear();
         if(myBet && (myBet.cashed || myBet.cashedAt)){
@@ -601,9 +611,20 @@ function handleWSMessage(msg){
         cashoutInFlight = false;
         explosionParticles = [];
         explosionFlash = 0;
+        roundStartTime = 0;
+        roundElapsed = 0;
+        if(bettingDeadline <= performance.now()){
+          bettingDeadline = performance.now() + BETTING_SECONDS * 1000;
+        }
         document.getElementById('chartWrap').classList.remove('crashed');
         schedulePlayersRender();
         renderBetButton();
+      }
+      if(msg.phase === "running"){
+        if(roundStartTime === 0){
+          roundStartTime = performance.now();
+          roundElapsed = 0;
+        }
       }
       if(msg.phase === "crashed"){
         crashPoint = msg.crashPoint || crashPoint;
@@ -615,13 +636,19 @@ function handleWSMessage(msg){
       targetMultiplier = msg.multiplier;
       if(roundPhase !== 'running'){
         roundPhase = "running";
+        if(roundStartTime === 0){
+          roundStartTime = performance.now();
+          roundElapsed = 0;
+        }
         renderBetButton();
       }
       break;
 
     case "countdown":
       countdownLeft = msg.countdown;
-      renderCountdown();
+      if(roundPhase === 'betting'){
+        bettingDeadline = performance.now() + countdownLeft * 1000;
+      }
       break;
 
     case "player_bet":
@@ -717,9 +744,9 @@ function renderMultiplier(){
 
 function renderCountdown(){
   const el = document.getElementById('countdown');
-  if(roundPhase === 'betting' && countdownLeft > 0){
+  if(roundPhase === 'betting'){
     el.classList.remove('hide');
-    el.textContent = 'شروع در ' + toFa(countdownLeft) + ' ثانیه';
+    el.textContent = displayCountdown.toFixed(1);
   } else if(roundPhase === 'crashed'){
     el.classList.remove('hide');
     el.textContent = 'ضریب انفجار: ' + crashPoint.toFixed(2) + 'x';
@@ -899,7 +926,7 @@ function applyPhase(p){
   const sl = document.getElementById('statusLine');
   if(p === "idle") sl.textContent = "در انتظار شروع راند";
   else if(p === "betting") sl.textContent = "زمان شرط‌بندی";
-  else if(p === "running") sl.textContent = "موشک در حال پرواز…";
+  else if(p === "running") sl.textContent = "در حال پرواز…";
   else if(p === "crashed") sl.textContent = "انفجار!";
   renderBetButton();
 }
@@ -997,7 +1024,16 @@ function startRenderLoop(){
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
     lastTs = ts;
 
-    if(roundPhase === 'running'){
+    if(roundPhase === 'betting'){
+      const remain = Math.max(0, (bettingDeadline - performance.now()) / 1000);
+      const disp = Math.min(BETTING_SECONDS, remain);
+      if(Math.abs(disp - displayCountdown) > 0.02){
+        displayCountdown = disp;
+        renderCountdown();
+      }
+      drawFrame();
+    } else if(roundPhase === 'running'){
+      roundElapsed = (performance.now() - roundStartTime) / 1000;
       const diff = targetMultiplier - displayMultiplier;
       if(Math.abs(diff) > 0.0004){
         displayMultiplier += diff * Math.min(1, dt * 20);
@@ -1411,7 +1447,7 @@ function initTabs(){
   });
 }
 
-/* ===== CANVAS (سبک + ظاهر انفجار واقعی) ===== */
+/* ===== CANVAS ===== */
 function spawnExplosion(){
   explosionFlash = 1.0;
   explosionParticles = [];
@@ -1443,15 +1479,45 @@ function updateExplosion(dt){
   if(explosionFlash > 0) explosionFlash = Math.max(0, explosionFlash - dt * 4);
 }
 
-/* فرمت عدد محور: 1x, 2x, ... 10x, 20x, 50x... */
-function formatAxisMult(m){
-  if(m < 10) return (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, '') + 'x';
-  if(m < 100) return Math.round(m) + 'x';
-  if(m < 1000) return Math.round(m / 10) * 10 + 'x';
-  return Math.round(m / 100) * 100 + 'x';
+/* ===== DYNAMIC AXIS SCALING ===== */
+
+/* انتخاب پله‌ی مناسب ضریب (گرید) بر اساس max Y */
+function pickMultStep(maxY){
+  const targets = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  for(let i = 0; i < targets.length; i++){
+    const step = targets[i];
+    if((maxY - 1) / step <= 5) return step;
+  }
+  return targets[targets.length - 1];
 }
 
-let _lastJitterKey = '';
+/* انتخاب پله‌ی زمانی محور X بر اساس elapsed */
+function pickTimeStep(elapsedSec){
+  const targets = [1, 2, 5, 10, 20, 30, 60, 120, 300, 600];
+  for(let i = 0; i < targets.length; i++){
+    const step = targets[i];
+    if(elapsedSec / step <= 6) return step;
+  }
+  return targets[targets.length - 1];
+}
+
+/* فرمت عدد ضریب روی محور Y */
+function fmtAxisY(v){
+  if(v < 10) return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '') + 'x';
+  if(v < 100) return Math.round(v) + 'x';
+  if(v < 1000) return Math.round(v / 10) * 10 + 'x';
+  if(v < 10000) return Math.round(v / 100) * 100 + 'x';
+  return Math.round(v / 1000) + 'k x';
+}
+
+/* انیمیشن نرم برای مقیاس محورها */
+let _axisYMin = 1.0;
+let _axisYMax = 1.5;
+let _axisXMax = 8;
+
+function easeAxis(current, target, dt, speed = 4){
+  return current + (target - current) * Math.min(1, dt * speed);
+}
 
 function drawFrame(){
   if(!ctx || !canvas) return;
@@ -1460,13 +1526,39 @@ function drawFrame(){
   const mult = displayMultiplier;
   const crashed = (roundPhase === 'crashed');
 
-  /* پس‌زمینه‌ی سفید */
+  /* پس‌زمینه */
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  /* === ساخت مختصات داینامیک === */
-  /* مبنای محور Y: از ۱x شروع می‌شه و تا بالای فعلی (mult*1.15) می‌ره */
-  const padL = 34;
+  /* === محاسبه‌ی محدوده‌ی هدف برای محورها === */
+  let targetYMax;
+  if(roundPhase === 'idle' || roundPhase === 'betting'){
+    targetYMax = 1.5;
+  } else if(crashed){
+    targetYMax = Math.max(1.5, crashPoint * 1.15);
+  } else {
+    targetYMax = Math.max(1.5, mult * 1.15);
+  }
+
+  /* انیمیشن نرم محدوده‌ی Y */
+  const dt = 1 / 60;
+  _axisYMax = easeAxis(_axisYMax, targetYMax, dt, 5);
+  if(_axisYMax < 1.5) _axisYMax = 1.5;
+  if(Math.abs(_axisYMax - targetYMax) < 0.01) _axisYMax = targetYMax;
+
+  /* محور X (زمان) */
+  let targetXMax;
+  if(roundPhase === 'idle' || roundPhase === 'betting'){
+    targetXMax = 8;
+  } else if(crashed){
+    targetXMax = Math.max(8, roundElapsed * 1.1);
+  } else {
+    targetXMax = Math.max(8, roundElapsed * 1.1);
+  }
+  _axisXMax = easeAxis(_axisXMax, targetXMax, dt, 3);
+
+  /* === layout === */
+  const padL = 42;
   const padR = 14;
   const padB = 22;
   const padT = 14;
@@ -1474,7 +1566,7 @@ function drawFrame(){
   const plotH = H - padB - padT;
 
   const yMin = 1.0;
-  const yMax = Math.max(1.5, mult * 1.15);
+  const yMax = _axisYMax;
 
   /* === محورها === */
   ctx.strokeStyle = '#e3e5ea';
@@ -1490,46 +1582,76 @@ function drawFrame(){
   ctx.font = '10px Tahoma, Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  const xTicks = 5;
-  for(let i = 0; i <= xTicks; i++){
-    const tx = padL + (plotW * i / xTicks);
+  const xStep = pickTimeStep(_axisXMax);
+  const xCount = Math.floor(_axisXMax / xStep);
+  for(let i = 0; i <= xCount; i++){
+    const tv = i * xStep;
+    const tx = padL + (plotW * tv / _axisXMax);
     ctx.strokeStyle = '#e3e5ea';
     ctx.beginPath();
     ctx.moveTo(tx + 0.5, H - padB);
     ctx.lineTo(tx + 0.5, H - padB + 4);
     ctx.stroke();
-    ctx.fillText(String(i * 2), tx, H - padB + 5);
+    ctx.fillText(String(tv), tx, H - padB + 5);
   }
 
-  /* === تیک‌های محور Y (داینامیک با کوچک شدن اعداد) === */
+  /* === تیک‌های محور Y با پله‌ی هوشمند === */
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const steps = 4;
-  for(let i = 0; i <= steps; i++){
-    const val = yMin + (yMax - yMin) * (i / steps);
-    const ty = H - padB - (plotH * i / steps);
+  const yStep = pickMultStep(yMax);
+  /* شروع از اولین مضرب yStep بالای 1 */
+  const startMult = Math.ceil((yMin - 0.0001) / yStep) * yStep;
+  if(startMult > yMin) {
+    /* یه خط هم برای خود 1x می‌کشیم */
+  }
+  for(let v = startMult; v <= yMax + 0.0001; v += yStep){
+    if(v < yMin) continue;
+    const ty = H - padB - plotH * ((v - yMin) / (yMax - yMin));
     ctx.strokeStyle = '#e3e5ea';
     ctx.beginPath();
     ctx.moveTo(padL - 4, ty + 0.5);
     ctx.lineTo(padL, ty + 0.5);
     ctx.stroke();
     ctx.fillStyle = '#7d8494';
-    ctx.fillText(formatAxisMult(val), padL - 7, ty);
+    ctx.fillText(fmtAxisY(v), padL - 7, ty);
+  }
+  /* خط پایه (1x) */
+  const baseY = H - padB;
+  ctx.fillStyle = '#7d8494';
+  ctx.fillText('1x', padL - 7, baseY);
+
+  /* === حالت‌های idle و betting: خط از گوشه === */
+  if(roundPhase === 'idle' || roundPhase === 'betting'){
+    /* نقطه‌ی شروع در گوشه‌ی پایین-چپ */
+    ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
+    ctx.beginPath();
+    ctx.arc(padL + 3, baseY - 2, 4, 0, Math.PI * 2);
+    ctx.fill();
+    return;
   }
 
-  if(roundPhase === 'idle' && mult <= 1.01) return;
+  /* === منحنی === */
+  const elapsed = roundElapsed;
+  const xMax = _axisXMax;
 
-  /* === منحنی با کمی موج/نویز و نقطه‌گذاری === */
-  /* x نسبت به زمان پیش می‌ره، y نسبت به ضریب */
-  const N = 32;
+  /* نقطه‌ی شروع = گوشه‌ی پایین-چپ (padL, baseY) */
+  const x0 = padL;
+  const y0 = baseY;
+
+  /* نقطه‌ی پایان = موقعیت فعلی روی محور */
+  const curX = padL + plotW * Math.min(1, elapsed / xMax);
+  const curY = baseY - plotH * Math.max(0, Math.min(1, (mult - yMin) / (yMax - yMin)));
+
+  /* مسیر منحنی: از گوشه شروع و با انحنای صعودی به نقطه‌ی فعلی */
+  const N = 36;
   const pts = [];
-  for(let i = 0; i <= N; i++){
+  pts.push([x0, y0]);
+  for(let i = 1; i <= N; i++){
     const t = i / N;
-    const m = 1 + (mult - 1) * Math.pow(t, 1.55);
-    const x = padL + plotW * t * 0.94;
-    const normY = (m - yMin) / (yMax - yMin);
-    const y = H - padB - plotH * normY;
-    pts.push([x, y]);
+    /* منحنی: x با t خطی، y با t^1.55 (شتاب صعودی) */
+    const px = x0 + (curX - x0) * t;
+    const py = y0 + (curY - y0) * Math.pow(t, 1.55);
+    pts.push([px, py]);
   }
 
   /* خط اصلی */
@@ -1541,16 +1663,20 @@ function drawFrame(){
   ctx.moveTo(pts[0][0], pts[0][1]);
   for(let i = 1; i < pts.length; i++){
     const [x, y] = pts[i];
-    /* کمی نویز روی خط برای حس دست‌کشیده */
-    const wob = (i === pts.length - 1) ? 0 : (Math.sin(i * 1.7 + mult * 0.3) * 0.8);
+    const wob = (i === pts.length - 1) ? 0 : (Math.sin(i * 1.7 + mult * 0.3) * 0.7);
     ctx.lineTo(x, y + wob);
   }
   ctx.stroke();
 
+  /* نقطه‌ی شروع (دایره‌ی کوچک) */
+  ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
+  ctx.beginPath();
+  ctx.arc(pts[0][0], pts[0][1], 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
   /* نقطه‌ی آخر */
   const last = pts[pts.length - 1];
   if(crashed){
-    /* انفجار ساده */
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
     ctx.beginPath();
     ctx.arc(last[0], last[1], 12 * (1.2 - explosionFlash * 0.5), 0, Math.PI * 2);
@@ -1567,22 +1693,15 @@ function drawFrame(){
     }
     ctx.globalAlpha = 1;
   } else {
-    /* موشک */
-    ctx.save();
-    ctx.translate(last[0], last[1]);
-    if(jetLoaded){
-      const size = 40;
-      ctx.drawImage(JET_IMG, -size * 0.5, -size * 0.5, size, size);
-    } else {
-      ctx.fillStyle = '#d4a017';
-      ctx.beginPath();
-      ctx.moveTo(9, 0);
-      ctx.lineTo(-7, -5);
-      ctx.lineTo(-7, 5);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
+    /* نقطه‌ی درخشان در نوک خط */
+    ctx.fillStyle = '#d4a017';
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(212,160,23,.25)';
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 10, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
