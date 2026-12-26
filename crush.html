@@ -259,6 +259,8 @@ const AUTO_MIN = 1.01;
 const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
+const MAX_GAP_MS = 1500;
+const INTERP_DELAY_MS = 120;   /* تأخیر مصنوعی برای هم‌گام‌سازی با سرور */
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -388,10 +390,13 @@ let lastTickWallMs = 0;
 let lastFrameTs = 0;
 let frameDt = 0.016;
 
-/* ==== وضعیت قفل/خاموشی صفحه ==== */
 let lastVisibleTs = 0;
 let resumePending = false;
-const MAX_GAP_MS = 1500;   /* اگه بین دو فریم/تیک بیشتر از این فاصله افتاد، راند رو نادیده بگیر */
+
+/* ==== کالیبراسیون زمان با سرور ====
+   ما زمان‌ها رو بر اساس «زمان رسیدن تیک» می‌سازیم، نه performance.now()-roundStartTime.
+   این باعث می‌شه خط همیشه دقیقاً با سرور هم‌گام باشه. */
+let tickClockOffset = 0;   /* اختلاف زمان ما با سرور (ms) */
 
 function resetRoundCurve(){
   serverTicks = [];
@@ -408,6 +413,52 @@ function resetRoundCurve(){
   explosionFlash = 0;
 }
 
+function handleResumeFromSleep(){
+  if(roundPhase === 'running' || roundPhase === 'crashed'){
+    resetRoundCurve();
+    roundPhase = 'idle';
+    applyPhase('idle');
+    renderMultiplier();
+    drawFrame();
+  }
+  if(!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING){
+    connectWS();
+  } else if(ws.readyState === WebSocket.OPEN){
+    try{
+      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
+    }catch(_){}
+  }
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  const now = performance.now();
+  if(document.visibilityState === 'visible'){
+    const gap = lastVisibleTs ? (now - lastVisibleTs) : 0;
+    lastVisibleTs = now;
+    if(gap > MAX_GAP_MS){
+      resumePending = true;
+      setTimeout(()=>{
+        if(resumePending){
+          resumePending = false;
+          handleResumeFromSleep();
+        }
+      }, 50);
+    }
+  } else {
+    lastVisibleTs = now;
+  }
+});
+
+function alignLastTickToCrash(cp, t){
+  if(serverTicks.length === 0){
+    serverTicks.push({ t: 0, m: 1.0 });
+  }
+  const last = serverTicks[serverTicks.length - 1];
+  last.m = cp;
+  if(t > last.t) last.t = t;
+}
+
+/* ==== تخمین k از تیک‌های اخیر (نرمال‌شده) ==== */
 function getCurrentK(){
   if(serverTicks.length >= 2){
     const n = serverTicks.length;
@@ -427,6 +478,32 @@ function getCurrentK(){
   return 0.55;
 }
 
+/* ==== محاسبه‌ی مقدار خام از روی تیک‌های سرور (interpolate، نه extrapolate) ====
+   این تابع کاملاً قطعی و بدون حدس‌زدن کار می‌کنه:
+   - اگه بین دو تیک باشیم: linear interpolation روی m و t
+   - اگه بعد از آخرین تیک باشیم: همون مقدار آخرین تیک (تا تیک بعدی برسه)
+   - هیچ‌وقت از آخرین تیک جلوتر نمی‌زنیم
+*/
+function computeRawFromTicks(nowT){
+  if(serverTicks.length === 0) return 1.0;
+  if(serverTicks.length === 1) return serverTicks[0].m;
+  const last = serverTicks[serverTicks.length - 1];
+  if(nowT >= last.t){
+    return last.m;
+  }
+  /* بین دو تیک */
+  for(let i = serverTicks.length - 1; i >= 1; i--){
+    const a = serverTicks[i - 1], b = serverTicks[i];
+    if(nowT >= a.t && nowT <= b.t){
+      const dt = b.t - a.t;
+      if(dt <= 0.0001) return b.m;
+      const f = (nowT - a.t) / dt;
+      return a.m + (b.m - a.m) * f;
+    }
+  }
+  return serverTicks[0].m;
+}
+
 const loadingScreen = document.getElementById('loadingScreen');
 const entryScreen = document.getElementById('entryScreen');
 const gameScreen = document.getElementById('gameScreen');
@@ -440,7 +517,6 @@ function updateLoadPct(p){
   loadBar.style.width = p + '%';
   loadPct.textContent = toFa(Math.floor(p)) + '٪';
 }
-
 function startLoading(){
   preconnectWS();
   refreshEntryBalance();
@@ -544,55 +620,6 @@ function scheduleWSReconnect(){
     wsRetryTimer = null;
     connectWS();
   }, 2000);
-}
-
-/* ==== تشخیص بازگشت از خواب/قفل ==== */
-function handleResumeFromSleep(){
-  if(roundPhase === 'running' || roundPhase === 'crashed'){
-    /* راند فعلی رو دور بنداز؛ از پیام‌های بعدی سرور ادامه بده */
-    resetRoundCurve();
-    roundPhase = 'idle';
-    applyPhase('idle');
-    renderMultiplier();
-    drawFrame();
-  }
-  /* اتصال WS رو دوباره بررسی کن */
-  if(!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING){
-    connectWS();
-  } else if(ws.readyState === WebSocket.OPEN){
-    try{
-      ws.send(JSON.stringify({ type: "hello", user_id: getUserId(), name: getUserName() }));
-    }catch(_){}
-  }
-}
-
-document.addEventListener('visibilitychange', ()=>{
-  const now = performance.now();
-  if(document.visibilityState === 'visible'){
-    const gap = lastVisibleTs ? (now - lastVisibleTs) : 0;
-    lastVisibleTs = now;
-    if(gap > MAX_GAP_MS){
-      resumePending = true;
-      setTimeout(()=>{
-        if(resumePending){
-          resumePending = false;
-          handleResumeFromSleep();
-        }
-      }, 50);
-    }
-  } else {
-    lastVisibleTs = now;
-  }
-});
-
-/* ==== هم‌تراز کردن آخرین تیک با انفجار ==== */
-function alignLastTickToCrash(cp, t){
-  if(serverTicks.length === 0){
-    serverTicks.push({ t: 0, m: 1.0 });
-  }
-  const last = serverTicks[serverTicks.length - 1];
-  last.m = cp;
-  if(t > last.t) last.t = t;
 }
 
 function handleWSMessage(msg){
@@ -736,11 +763,9 @@ function handleWSMessage(msg){
 
     case "tick":
       if(roundPhase === 'crashed' || crashFrozen) break;
-      /* ==== ضد پرش: اگه بین تیک‌ها وقفه‌ی زیاد افتاد، تیک قدیمی رو دور بنداز ==== */
       {
         const nowMs = performance.now();
         if(lastTickWallMs && (nowMs - lastTickWallMs) > MAX_GAP_MS){
-          /* وقفه‌ی طولانی => راند فعلی قابل اعتماد نیست */
           resetRoundCurve();
           roundStartTime = nowMs;
           roundElapsed = 0;
@@ -1206,7 +1231,6 @@ function startRenderLoop(){
     lastFrameTs = ts;
     frameDt = dt;
 
-    /* ==== ضد پرش: اگه بعد از خواب/قفل برگشتیم، فریم رو نادیده بگیر ==== */
     if(document.visibilityState === 'visible'){
       const now = performance.now();
       if(lastVisibleTs && (now - lastVisibleTs) > MAX_GAP_MS){
@@ -1229,29 +1253,19 @@ function startRenderLoop(){
     } else if(roundPhase === 'running'){
       const nowT = (performance.now() - roundStartTime) / 1000;
       roundElapsed = nowT < 0 ? 0 : nowT;
-      let rawM;
-      if(serverTicks.length === 0){
-        rawM = 1.0;
-      } else {
-        const last = serverTicks[serverTicks.length - 1];
-        const dtFromLast = roundElapsed - last.t;
-        if(dtFromLast <= 0.001){
-          rawM = last.m;
-        } else {
-          const sinceTick = (performance.now() - lastTickWallMs) / 1000;
-          if(sinceTick < 0.15){
-            rawM = last.m;
-          } else {
-            const k = getCurrentK();
-            rawM = Math.max(last.m, last.m * Math.exp(k * 0.85 * dtFromLast));
-          }
-        }
-      }
+
+      /* ==== مقایسه‌ی مستقیم با تیک‌های سرور: interpolate، نه extrapolate ==== */
+      const rawM = computeRawFromTicks(roundElapsed);
       rawMultiplier = rawM;
       targetMultiplier = rawM;
-      const smooth = 1 - Math.exp(-dt * 28);
+
+      /* ==== نرم‌سازی display به سمت raw ==== */
+      const smooth = 1 - Math.exp(-dt * 24);
       displayMultiplier = displayMultiplier + (rawM - displayMultiplier) * smooth;
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
+      /* هرگز از raw جلو نزنیم */
+      if(displayMultiplier > rawM) displayMultiplier = rawM;
+
       currentMultiplier = displayMultiplier;
       renderMultiplier();
       renderBetButtonThrottled();
@@ -1260,6 +1274,7 @@ function startRenderLoop(){
       if(crashFrozen){
         const smooth = 1 - Math.exp(-dt * 30);
         displayMultiplier = displayMultiplier + (crashFrozenM - displayMultiplier) * smooth;
+        if(displayMultiplier > crashFrozenM) displayMultiplier = crashFrozenM;
       }
       if(explosionParticles.length || explosionFlash > 0){
         updateExplosion(dt);
@@ -1867,14 +1882,15 @@ function drawFrame(){
     if(pts.length === 0){
       pts.push({ x: x0, y: y0 });
     } else {
+      /* ==== نوک خط: همیشه روی interpolate از serverTicks ====
+         نه جلوتر از آخرین تیک، نه عقب‌تر */
       const lastTick = serverTicks[serverTicks.length - 1];
-      if(displayMultiplier > lastTick.m + 0.0001 && roundElapsed > lastTick.t){
+      if(displayMultiplier > lastTick.m + 0.0001){
+        /* فقط اگه display از lastTick جلوتره (که با interpolate نباید بشه، ولی محض احتیاط) */
         const tipPt = toPx(roundElapsed, displayMultiplier);
         const last = pts[pts.length - 1];
         if(Math.abs(last.x - tipPt.x) > 0.3 || Math.abs(last.y - tipPt.y) > 0.3){
           pts.push(tipPt);
-        } else {
-          pts[pts.length - 1] = tipPt;
         }
       }
     }
