@@ -1685,15 +1685,23 @@ function strokeSmooth(pts, color, lineWidth){
   ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
+  if(pts.length === 2){
+    ctx.lineTo(pts[1].x, pts[1].y);
+    ctx.stroke();
+    return;
+  }
   for(let i = 1; i < pts.length - 1; i++){
+    const p0 = pts[i - 1];
     const p1 = pts[i];
     const p2 = pts[i + 1];
     const midX = (p1.x + p2.x) / 2;
     const midY = (p1.y + p2.y) / 2;
-    ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+    const cX = p1.x + (p2.x - p0.x) / 6;
+    const cY = p1.y + (p2.y - p0.y) / 6;
+    ctx.quadraticCurveTo(cX, cY, midX, midY);
   }
-  const last = pts[pts.length - 1];
-  ctx.lineTo(last.x, last.y);
+  const n = pts.length;
+  ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
   ctx.stroke();
 }
 
