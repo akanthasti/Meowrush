@@ -276,6 +276,14 @@ function multiplierAt(t){
   }
   return Math.round(m * 100) / 100;
 }
+function tFromMultiplier(m){
+  if(m <= 1.0) return 0;
+  if(m <= CRASH_FAST_AFTER){
+    return Math.log(m) / CRASH_GROWTH_RATE;
+  }
+  const extra = Math.log(m / CRASH_FAST_AFTER) / (CRASH_GROWTH_RATE * CRASH_FAST_MULT);
+  return T_AT_FAST + extra;
+}
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -395,7 +403,6 @@ let preState = null;
 let bettingDeadline = 0;
 let displayCountdown = BETTING_SECONDS;
 
-let curveSamples = [];
 let roundStartLocalMs = 0;
 let pathStarted = false;
 
@@ -410,7 +417,6 @@ let lastVisibleTs = 0;
 let resumePending = false;
 
 function resetAll(){
-  curveSamples = [];
   pathStarted = false;
   roundStartLocalMs = 0;
   displayMultiplier = 1.0;
@@ -431,32 +437,10 @@ function computePlotMetrics(){
   _baseY = _canvasH - PAD_B;
 }
 
-function niceCeil(v){
-  if(v <= 1.5) return 1.5;
-  const pow = Math.pow(10, Math.floor(Math.log10(Math.max(1, v - 1))));
-  const n = Math.ceil((v - 1) / pow) * pow;
-  return 1 + n;
-}
-function niceCeilX(v){
-  if(v <= 10) return 10;
-  const pow = Math.pow(10, Math.floor(Math.log10(v)));
-  const n = Math.ceil(v / pow) * pow;
-  return n;
-}
-
-function computeAxis(nowElapsed, curM){
-  let maxM = curM;
-  let maxT = nowElapsed;
-  for(let i = 0; i < curveSamples.length; i++){
-    const s = curveSamples[i];
-    if(s.m > maxM) maxM = s.m;
-    if(s.t > maxT) maxT = s.t;
-  }
-  if(roundPhase === 'crashed'){
-    if(crashFrozenM > maxM) maxM = crashFrozenM;
-  }
-  _axisYMax = niceCeil(maxM * 1.08);
-  _axisXMax = niceCeilX(maxT * 1.12);
+function toPxT(t, m){
+  const px = PAD_L + _plotW * Math.max(0, Math.min(1, t / _axisXMax));
+  const py = _baseY - _plotH * Math.max(0, Math.min(1, (m - 1.0) / (_axisYMax - 1.0)));
+  return { x: px, y: py };
 }
 
 const loadingScreen = document.getElementById('loadingScreen');
@@ -655,7 +639,6 @@ function handleWSMessage(msg){
             elapsed = tFromMultiplier(m);
           }
           roundStartLocalMs = nowMs - elapsed * 1000;
-          curveSamples = [{ t: 0, m: 1.0 }];
         }
         displayMultiplier = m;
         rawMultiplier = m;
@@ -728,7 +711,6 @@ function handleWSMessage(msg){
         roundPhase = "running";
         pathStarted = true;
         roundStartLocalMs = performance.now();
-        curveSamples = [{ t: 0, m: 1.0 }];
       }
       if(msg.phase === "crashed" && msg.crashPoint && !crashFrozen){
         const cp = Number(msg.crashPoint);
@@ -762,8 +744,7 @@ function handleWSMessage(msg){
         roundPhase = "running";
         if(!pathStarted){
           pathStarted = true;
-          roundStartLocalMs = performance.now();
-          curveSamples = [{ t: 0, m: 1.0 }];
+          roundStartLocalMs = performance.now() - tFromMultiplier(msg.multiplier) * 1000;
         }
         renderBetButton();
       }
@@ -847,16 +828,6 @@ function handleWSMessage(msg){
       renderBetButton();
       break;
   }
-}
-
-function tFromMultiplier(m){
-  if(m <= 1.0) return 0;
-  if(m <= CRASH_FAST_AFTER){
-    return Math.log(m) / CRASH_GROWTH_RATE;
-  }
-  const tAtFast = T_AT_FAST;
-  const extra = Math.log(m / CRASH_FAST_AFTER) / (CRASH_GROWTH_RATE * CRASH_FAST_MULT);
-  return tAtFast + extra;
 }
 
 function updateBalanceUI(){
@@ -1224,14 +1195,6 @@ function startRenderLoop(){
         displayMultiplier = m;
         rawMultiplier = m;
         currentMultiplier = m;
-
-        const lastSample = curveSamples[curveSamples.length - 1];
-        if(!lastSample || elapsed >= lastSample.t){
-          if(elapsed - (lastSample ? lastSample.t : -1) >= 0.015){
-            curveSamples.push({ t: elapsed, m: m });
-            if(curveSamples.length > 600) curveSamples.shift();
-          }
-        }
         renderMultiplier();
         renderBetButtonThrottled();
         drawFrame();
@@ -1680,30 +1643,7 @@ function fmtAxisY(v){
   return Math.round(v / 1000) + 'k x';
 }
 
-function toPxT(t, m){
-  const px = PAD_L + _plotW * Math.max(0, Math.min(1, t / _axisXMax));
-  const py = _baseY - _plotH * Math.max(0, Math.min(1, (m - 1.0) / (_axisYMax - 1.0)));
-  return { x: px, y: py };
-}
-
-function buildDisplayCurve(nowElapsed, curM){
-  const out = [];
-  const maxT = Math.max(_axisXMax, 0.001);
-  const step = Math.max(0.015, maxT / 400);
-  for(let t = 0; t < nowElapsed; t += step){
-    const m = multiplierAt(t);
-    if(crashPoint > 0 && m > crashPoint) break;
-    out.push({ t: t, m: m });
-  }
-  if(crashPoint > 0 && nowElapsed >= tFromMultiplier(crashPoint)){
-    out.push({ t: tFromMultiplier(crashPoint), m: crashPoint });
-  } else {
-    out.push({ t: nowElapsed, m: curM });
-  }
-  return out;
-}
-
-function strokeCurveSmooth(pts, color, lineWidth){
+function strokeSmooth(pts, color, lineWidth){
   if(pts.length < 2) return;
   ctx.strokeStyle = color;
   ctx.lineWidth = lineWidth;
@@ -1716,14 +1656,12 @@ function strokeCurveSmooth(pts, color, lineWidth){
     const p1 = pts[i - 1];
     const p2 = pts[i];
     const p3 = pts[i + 1 < pts.length ? i + 1 : pts.length - 1];
-    const mid1x = (p1.x + p2.x) / 2;
-    const mid1y = (p1.y + p2.y) / 2;
-    const mid2x = (p2.x + p3.x) / 2;
-    const mid2y = (p2.y + p3.y) / 2;
-    ctx.quadraticCurveTo(p1.x, p1.y, mid1x, mid1y);
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2.x, p2.y);
   }
-  const last = pts[pts.length - 1];
-  ctx.lineTo(last.x, last.y);
   ctx.stroke();
 }
 
@@ -1736,19 +1674,33 @@ function drawFrame(){
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  const nowElapsed = pathStarted && roundStartLocalMs > 0
-    ? Math.max(0, (performance.now() - roundStartLocalMs) / 1000)
-    : 0;
-
-  if(roundPhase === 'running' && pathStarted){
-    computeAxis(nowElapsed, displayMultiplier);
-  } else if(crashed){
-    const cpT = tFromMultiplier(crashFrozenM);
-    computeAxis(cpT, crashFrozenM);
-  } else {
-    _axisYMax = 1.5;
-    _axisXMax = 10;
+  let nowElapsed = 0;
+  let curM = displayMultiplier;
+  if(pathStarted && roundStartLocalMs > 0){
+    nowElapsed = Math.max(0, (performance.now() - roundStartLocalMs) / 1000);
   }
+  if(crashed && crashFrozen){
+    nowElapsed = tFromMultiplier(crashFrozenM);
+    curM = crashFrozenM;
+  } else if(roundPhase === 'running'){
+    curM = displayMultiplier;
+  } else {
+    nowElapsed = 0;
+  }
+
+  let targetYMax, targetXMax;
+  if(roundPhase === 'idle' || roundPhase === 'betting'){
+    targetYMax = 1.5;
+    targetXMax = 10;
+  } else {
+    targetYMax = Math.max(1.5, curM * 1.15);
+    targetXMax = Math.max(10, nowElapsed * 1.35);
+  }
+
+  _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 4);
+  if(_axisYMax < 1.5) _axisYMax = 1.5;
+  _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 4);
+  if(_axisXMax < 10) _axisXMax = 10;
 
   const padL = PAD_L, padR = PAD_R, padB = PAD_B, padT = PAD_T;
   const plotW = _plotW, plotH = _plotH;
@@ -1807,23 +1759,29 @@ function drawFrame(){
     return;
   }
 
-  let curve;
-  let curM;
-  if(crashed){
-    const cpT = tFromMultiplier(crashFrozenM);
-    curve = buildDisplayCurve(cpT, crashFrozenM);
-    curM = crashFrozenM;
-  } else {
-    curve = buildDisplayCurve(nowElapsed, displayMultiplier);
-    curM = displayMultiplier;
+  let curveEnd = nowElapsed;
+  if(crashed && crashFrozen){
+    curveEnd = tFromMultiplier(crashFrozenM);
   }
 
-  const pts = curve.map(s => toPxT(s.t, s.m));
+  const pts = [];
+  if(curveEnd > 0){
+    const stepCount = 180;
+    const step = Math.max(0.02, curveEnd / stepCount);
+    for(let t = 0; t < curveEnd; t += step){
+      let m = multiplierAt(t);
+      if(crashPoint > 0 && m > crashPoint) m = crashPoint;
+      pts.push(toPxT(t, m));
+    }
+    let lastM = crashed && crashFrozen ? crashFrozenM : curM;
+    if(crashPoint > 0 && lastM > crashPoint) lastM = crashPoint;
+    pts.push(toPxT(curveEnd, lastM));
+  }
 
   if(pts.length >= 2){
     const lineColor = crashed ? '#e23b4e' : '#d4a017';
     const lineWidth = crashed ? 3.5 : 3;
-    strokeCurveSmooth(pts, lineColor, lineWidth);
+    strokeSmooth(pts, lineColor, lineWidth);
   }
 
   ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
