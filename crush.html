@@ -261,6 +261,21 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
+/* ========================================================================
+   موتور زمان‌بندی مستقل از شبکه
+   ========================================================================
+   اصول:
+   1. داده‌های سرور (تیک‌ها) فقط «نقاط مرجع» هستن، نه موتور حرکت.
+   2. حرکت خط از یه ساعت محلی یکنواخت میاد (performance.now).
+   3. هر تیک سرور با «زمان محلی» ثبت می‌شه که دقیقاً همون لحظه‌ی
+      دریافت بوده. اینطوری تأخیر شبکه به حرکت خط منتقل نمی‌شه.
+   4. بین تیک‌های معتبر، درون‌یابی خطی/منحنی انجام می‌شه.
+   5. اگه تیک جدید نرسید، خط با همون سرعت k ادامه می‌ده (extrapolate)
+      ولی هیچ‌وقت از crashPoint جلوتر نمی‌ره.
+   6. هیچ‌وقت مسیر بازسازی نمی‌شه؛ فقط نقطه‌ی جدید اضافه می‌شه.
+   7. تیک‌های تکراری، قدیمی‌تر یا خارج از ترتیب نادیده گرفته می‌شن.
+   ======================================================================== */
+
 function getUserId(){
   const tg = window.Telegram?.WebApp;
   if(tg?.initDataUnsafe?.user?.id) return String(tg.initDataUnsafe.user.id);
@@ -293,6 +308,7 @@ function debounce(fn, ms){
   };
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t){ return a + (b - a) * t; }
 
 function loadLocalHistory(){
   try{
@@ -378,117 +394,193 @@ let preState = null;
 let bettingDeadline = 0;
 let displayCountdown = BETTING_SECONDS;
 
-let serverTicks = [];
+/* ==== داده‌های مرجع سرور ====
+   هر تیک با زمان محلی ثبت می‌شه. این آرایه همیشه مرتب بر اساس wallMs هست.
+   چون از performance.now() استفاده می‌کنیم، زمان‌ها یکنوا صعودی هستن. */
+let tickRefs = [];          // [{ wallMs, t, m }]  مرتب بر اساس wallMs
 let lastTickWallMs = 0;
+let tickK = 0.55;           // نرخ رشد (ثابت در طول ران، از تیک‌ها تخمین زده می‌شه)
+
+/* ==== مسیر رسم ====
+   فقط مختصات پیکسلی ذخیره می‌شن. هر فریم یه نقطه‌ی جدید اضافه می‌شه. */
+let pathPoints = [];        // [{ x, y, mult, t }]
+let pathStarted = false;
+let pathStartWallMs = 0;    // زمان محلی شروع ران
+
+/* ==== تنظیمات رسم ==== */
+const PAD_L = 42, PAD_R = 14, PAD_B = 22, PAD_T = 14;
+let _axisYMax = 1.5;
+let _axisXMax = 10;
 
 let lastFrameTs = 0;
 let frameDt = 0.016;
-
 let lastVisibleTs = 0;
 let resumePending = false;
 
-/* ========================================================================
-   الگوریتم نمودار
-   ========================================================================
-   مسیر با یه منحنی پیوسته ساخته می‌شه:
-   - مبدأ (0, 1) = تقاطع محور افقی و عمودی
-   - هر فریم، زمان ران = elapsedSec
-   - ضریب = exp(k * elapsedSec) (k = نرخ رشد ران)
-   - نقطه‌ی فعلی = toPx(elapsedSec, exp(k * elapsedSec))
-   - این نقطه‌ها به ترتیب به یه آرایه‌ی pathPoints اضافه می‌شن
-   - همه‌ی نقاط قبلی حفظ می‌شن؛ فقط نقطه‌ی نو اضافه می‌شه
-   - نقطه‌ی نو همیشه از نقطه‌ی قبلی جلوتر (x بزرگ‌تر) و بالاتر (y کوچک‌تر) هست
-   - مبدأ همیشه اول آرایه‌ست و ثابت
-   - هیچ‌وقت مسیر بازسازی نمی‌شه
-*/
-let pathPoints = [];       // [{x, y, mult, t}] مختصات پیکسلی حفظ‌شده
-let pathK = 0.55;          // نرخ رشد ران (ثابت در طول ران)
-let pathStartWallMs = 0;   // زمان شروع ران (performance.now)
-let pathStartT = 0;        // زمان (ثانیه) که مسیر از اونجا شروع می‌شه
-let pathStarted = false;
-let pathBaseMultiplier = 1.0;
-let pathBaseT = 0;
+/* ==== تنظیمات همگام‌سازی ==== */
+const DELAY_MS = 0;         // تأخیر اضافه برای همگام‌سازی (فعلاً ۰)
 
-function resetPath(){
+function resetAll(){
+  tickRefs = [];
+  lastTickWallMs = 0;
+  tickK = 0.55;
   pathPoints = [];
-  pathK = 0.55;
-  pathStartWallMs = 0;
-  pathStartT = 0;
   pathStarted = false;
-  pathBaseMultiplier = 1.0;
-  pathBaseT = 0;
+  pathStartWallMs = 0;
+  displayMultiplier = 1.0;
+  rawMultiplier = 1.0;
+  currentMultiplier = 1.0;
+  crashFrozen = false;
+  crashFrozenM = 1.0;
+  crashPoint = 0;
+  explosionParticles = [];
+  explosionFlash = 0;
+  _axisYMax = 1.5;
+  _axisXMax = 10;
 }
 
-/* ==== این تابع مهم‌ترین بخشه: مسیر رو از مبدأ شروع می‌کنه ==== */
-function initPath(nowWallMs, currentMult, currentElapsed){
-  /* محاسبه‌ی k از روی زمان و ضریب فعلی */
-  let k = 0.55;
-  if(currentElapsed > 0.05 && currentMult > 1.01){
-    k = Math.log(currentMult) / currentElapsed;
-    if(k < 0.001) k = 0.55;
-    if(k > 5) k = 5;
+/* ==== تخمین k از تیک‌های مرجع ====
+   چون ممکنه تیک‌ها با تأخیر برسن، از تیک‌های ثبت‌شده‌ی معتبر استفاده می‌کنیم. */
+function estimateK(){
+  const n = tickRefs.length;
+  if(n >= 2){
+    const a = tickRefs[n-2];
+    const b = tickRefs[n-1];
+    const dt = (b.wallMs - a.wallMs) / 1000;
+    if(dt > 0.01 && b.m > a.m * 1.0001){
+      const k = Math.log(b.m / a.m) / dt;
+      if(k > 0.001 && k < 10){
+        /* میانگین متحرک برای نرمی */
+        tickK = tickK * 0.5 + k * 0.5;
+        return;
+      }
+    }
   }
-  pathK = k;
-  pathBaseMultiplier = currentMult;
-  pathBaseT = currentElapsed;
-  pathStartWallMs = nowWallMs - currentElapsed * 1000;
-  pathStartT = currentElapsed;
-  pathStarted = true;
-  pathPoints = [];
+  if(n === 1){
+    const a = tickRefs[0];
+    const dt = (a.wallMs - pathStartWallMs) / 1000;
+    if(dt > 0.05 && a.m > 1.01){
+      const k = Math.log(a.m) / dt;
+      if(k > 0.001 && k < 10){
+        tickK = k;
+        return;
+      }
+    }
+  }
 }
 
-/* ==== مختصات پیکسلی برای یه ضریب و زمان مشخص ==== */
-let _padL = 42, _padR = 14, _padB = 22, _padT = 14;
-let _axisYMax = 1.5;
-let _axisXMax = 10;
+/* ==== درون‌یابی/برون‌یابی ضریب در زمان فعلی ====
+   - اگه زمان فعلی قبل از اولین تیک: 1.0
+   - اگه بین دو تیک: درون‌یابی خطی
+   - اگه بعد از آخرین تیک: extrapolate با exp(k*dt) از آخرین تیک
+   - هیچ‌وقت از crashPoint جلوتر نمی‌ره */
+function computeMultiplierAt(nowWallMs){
+  if(tickRefs.length === 0){
+    return 1.0;
+  }
+  if(nowWallMs <= tickRefs[0].wallMs){
+    return tickRefs[0].m;
+  }
+  /* پیدا کردن بازه‌ی مناسب */
+  const lastIdx = tickRefs.length - 1;
+  const last = tickRefs[lastIdx];
+  if(nowWallMs >= last.wallMs){
+    /* extrapolate از آخرین تیک با k */
+    const dt = (nowWallMs - last.wallMs) / 1000;
+    /* سقف زمانی برای جلوگیری از انفجار خیلی بزرگ */
+    if(dt > 2.0) return last.m;
+    const m = last.m * Math.exp(tickK * dt);
+    if(crashPoint > 0 && m > crashPoint) return crashPoint;
+    return Math.max(last.m, m);
+  }
+  /* درون‌یابی بین دو تیک */
+  for(let i = lastIdx; i >= 1; i--){
+    const a = tickRefs[i-1];
+    const b = tickRefs[i];
+    if(nowWallMs >= a.wallMs && nowWallMs <= b.wallMs){
+      const dt = (b.wallMs - a.wallMs) / 1000;
+      if(dt <= 0.0001) return b.m;
+      const f = (nowWallMs - a.wallMs) / (b.wallMs - a.wallMs);
+      return a.m + (b.m - a.m) * f;
+    }
+  }
+  return last.m;
+}
+
+/* ==== مختصات پیکسلی ==== */
+function computePlotMetrics(){
+  _plotW = _canvasW - PAD_L - PAD_R;
+  _plotH = _canvasH - PAD_B - PAD_T;
+  _baseY = _canvasH - PAD_B;
+}
 let _plotW = 0, _plotH = 0, _baseY = 0;
 
-function computePlotMetrics(){
-  _plotW = _canvasW - _padL - _padR;
-  _plotH = _canvasH - _padB - _padT;
-  _baseY = _canvasH - _padB;
-}
-
 function toPx(t, m){
-  const px = _padL + _plotW * Math.min(1, t / _axisXMax);
+  const px = PAD_L + _plotW * Math.min(1, t / _axisXMax);
   const py = _baseY - _plotH * Math.max(0, Math.min(1, (m - 1.0) / (_axisYMax - 1.0)));
   return { x: px, y: py };
 }
 
-/* ==== به‌روزرسانی مسیر با نقطه‌ی جدید ====
-   فقط یه نقطه‌ی جدید اضافه می‌کنه (نه بازسازی) */
-function advancePath(currentT, currentM){
+/* ==== افزودن نقطه به مسیر ====
+   فقط اگه نقطه‌ی جدید واقعاً جلوتر باشه اضافه می‌شه.
+   این تضمین می‌کنه مسیر هیچ‌وقت عقب نره. */
+function advancePath(t, m){
   if(!pathStarted) return;
-  /* نقطه‌ی فعلی */
-  const pt = toPx(currentT, currentM);
+  const pt = toPx(t, m);
   const last = pathPoints[pathPoints.length - 1];
-
-  /* اگه نقطه‌ی اوله، از مبدأ شروع کن */
   if(!last){
+    /* نقطه‌ی اول: از مبدأ */
     const startPt = toPx(0, 1.0);
     pathPoints.push({ x: startPt.x, y: startPt.y, mult: 1.0, t: 0 });
-    pathPoints.push({ x: pt.x, y: pt.y, mult: currentM, t: currentT });
+    pathPoints.push({ x: pt.x, y: pt.y, mult: m, t: t });
     return;
   }
-
-  /* فقط اگه واقعاً جلوتر رفته باشیم، اضافه کن */
-  if(pt.x > last.x + 0.15 || pt.y < last.y - 0.15){
-    pathPoints.push({ x: pt.x, y: pt.y, mult: currentM, t: currentT });
+  /* فقط اگه به اندازه‌ی کافی جلوتره اضافه کن */
+  if(pt.x > last.x + 0.2 && pt.y <= last.y + 0.2){
+    pathPoints.push({ x: pt.x, y: pt.y, mult: m, t: t });
+  } else if(pt.y < last.y - 0.2){
+    /* اگه فقط بالا رفته (x ثابت)، باز اضافه کن */
+    pathPoints.push({ x: pt.x, y: pt.y, mult: m, t: t });
   }
 }
 
-/* ==== کوتاه کردن مسیر: وقتی انفجار می‌شه، نقطه‌ی آخر رو با ضریب انفجار هم‌تراز کن ==== */
-function finalizePath(crashMult){
+/* ==== قفل مسیر هنگام انفجار ==== */
+function freezePath(crashMult){
   if(!pathStarted || pathPoints.length === 0) return;
   const last = pathPoints[pathPoints.length - 1];
+  /* فقط آخرین نقطه رو با ضریب واقعی انفجار هم‌تراز کن */
   const target = toPx(last.t, crashMult);
-  /* فقط نقطه‌ی آخر رو تغییر بده، نه کل مسیر */
   pathPoints[pathPoints.length - 1] = {
     x: target.x,
     y: target.y,
     mult: crashMult,
     t: last.t
   };
+}
+
+/* ==== ثبت تیک جدید از سرور ====
+   - اگه راند شروع نشده باشه (pathStarted false)، راند رو شروع کن
+   - اگه تیک معتبر باشه (m بزرگ‌تر از آخرین)، اضافه کن
+   - تیک‌های تکراری/قدیمی نادیده گرفته می‌شن */
+function pushTickFromServer(m, serverT){
+  const nowMs = performance.now();
+  if(!pathStarted){
+    /* اولین تیک راند؛ راند رو شروع کن */
+    pathStarted = true;
+    pathStartWallMs = nowMs - (serverT || 0) * 1000;
+  }
+  const localT = (nowMs - pathStartWallMs) / 1000;
+  /* بررسی معتبر بودن: m باید بزرگ‌تر از آخرین باشه */
+  if(tickRefs.length > 0){
+    const last = tickRefs[tickRefs.length - 1];
+    if(m <= last.m + 0.0001) return;        // تکراری یا قدیمی
+    if(nowMs <= last.wallMs + 1) return;     // همون لحظه
+  }
+  tickRefs.push({ wallMs: nowMs, t: localT, m: m });
+  /* نگه‌داری فقط ۵۰ تیک آخر برای عملکرد */
+  if(tickRefs.length > 50) tickRefs.shift();
+  lastTickWallMs = nowMs;
+  estimateK();
 }
 
 const loadingScreen = document.getElementById('loadingScreen');
@@ -611,7 +703,7 @@ function scheduleWSReconnect(){
 
 function handleResumeFromSleep(){
   if(roundPhase === 'running' || roundPhase === 'crashed'){
-    resetPath();
+    resetAll();
     roundPhase = 'idle';
     applyPhase('idle');
     renderMultiplier();
@@ -645,6 +737,7 @@ document.addEventListener('visibilitychange', ()=>{
   }
 });
 
+/* ==== پردازش پیام‌های سرور ==== */
 function handleWSMessage(msg){
   if(msg.type === "state") stateReceived = true;
   if(!gameInited){
@@ -675,11 +768,27 @@ function handleWSMessage(msg){
         }
       }
 
-      if(msg.phase === "running" && !pathStarted){
+      if(msg.phase === "running"){
         const m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
-        let estK = 0.55;
-        let estT = m > 1.01 ? Math.max(0.2, Math.log(m) / estK) : 0;
-        initPath(performance.now(), m, estT);
+        if(!pathStarted){
+          /* راند جاری شروع شده؛ مسیر رو از مبدأ بساز */
+          pathStarted = true;
+          pathStartWallMs = performance.now();
+          /* اولین نقطه = ضریب فعلی */
+          pushTickFromServer(m, 0);
+          /* اگه ضریب فعلی > 1 باشه، یه نقطه‌ی میانی از 1 به m اضافه کن
+             تا مبدأ حفظ بشه */
+          if(m > 1.01){
+            /* نقطه‌ی مبدأ رو اضافه کن */
+            const startPt = toPx(0, 1.0);
+            const currentT = (performance.now() - pathStartWallMs) / 1000;
+            const currentPt = toPx(currentT, m);
+            pathPoints = [
+              { x: startPt.x, y: startPt.y, mult: 1.0, t: 0 },
+              { x: currentPt.x, y: currentPt.y, mult: m, t: currentT }
+            ];
+          }
+        }
         displayMultiplier = m;
         rawMultiplier = m;
       }
@@ -690,8 +799,8 @@ function handleWSMessage(msg){
           crashPoint = cp;
           crashFrozen = true;
           crashFrozenM = cp;
-          roundPhase = 'crashed';
-          finalizePath(cp);
+          roundPhase = "crashed";
+          freezePath(cp);
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -738,18 +847,8 @@ function handleWSMessage(msg){
           savePendingBet(null);
         }
         if(!myBet) savePendingBet(null);
-        currentMultiplier = 1.0;
-        displayMultiplier = 1.0;
-        rawMultiplier = 1.0;
         cashoutInFlight = false;
-        crashPoint = 0;
-        crashFrozen = false;
-        crashFrozenM = 1.0;
-        explosionParticles = [];
-        explosionFlash = 0;
-        resetPath();
-        _axisYMax = 1.5;
-        _axisXMax = 10;
+        resetAll();
         if(bettingDeadline <= performance.now()){
           bettingDeadline = performance.now() + BETTING_SECONDS * 1000;
         }
@@ -758,10 +857,16 @@ function handleWSMessage(msg){
         renderBetButton();
       }
       if(msg.phase === "running"){
-        /* ران شروع شد؛ مسیر از مبدأ (0, 1) آغاز می‌شه */
-        initPath(performance.now(), 1.0, 0);
-        displayMultiplier = 1.0;
-        rawMultiplier = 1.0;
+        /* ران شروع شد. مسیر از مبدأ آغاز می‌شه */
+        resetAll();
+        roundPhase = "running";
+        pathStarted = true;
+        pathStartWallMs = performance.now();
+        /* نقطه‌ی مبدأ (0, 1) */
+        const startPt = toPx(0, 1.0);
+        pathPoints = [{ x: startPt.x, y: startPt.y, mult: 1.0, t: 0 }];
+        tickRefs = [{ wallMs: performance.now(), t: 0, m: 1.0 }];
+        lastTickWallMs = performance.now();
       }
       if(msg.phase === "crashed" && msg.crashPoint && !crashFrozen){
         const cp = Number(msg.crashPoint);
@@ -771,7 +876,7 @@ function handleWSMessage(msg){
           crashFrozenM = cp;
           roundPhase = "crashed";
           cashoutInFlight = false;
-          finalizePath(cp);
+          freezePath(cp);
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -791,23 +896,34 @@ function handleWSMessage(msg){
 
     case "tick":
       if(roundPhase === 'crashed' || crashFrozen) break;
+      if(typeof msg.multiplier !== 'number') break;
       {
         const nowMs = performance.now();
         if(lastTickWallMs && (nowMs - lastTickWallMs) > MAX_GAP_MS){
-          resetPath();
-          initPath(nowMs, 1.0, 0);
-          displayMultiplier = 1.0;
-          rawMultiplier = 1.0;
+          /* وقفه‌ی طولانی => راند قابل اعتماد نیست */
+          resetAll();
+          roundPhase = 'running';
+          pathStarted = true;
+          pathStartWallMs = nowMs;
+          const startPt = toPx(0, 1.0);
+          pathPoints = [{ x: startPt.x, y: startPt.y, mult: 1.0, t: 0 }];
+          tickRefs = [{ wallMs: nowMs, t: 0, m: 1.0 }];
+          lastTickWallMs = nowMs;
         }
       }
       if(roundPhase !== 'running'){
         roundPhase = "running";
         if(!pathStarted){
-          initPath(performance.now(), 1.0, 0);
+          pathStarted = true;
+          pathStartWallMs = performance.now();
+          const startPt = toPx(0, 1.0);
+          pathPoints = [{ x: startPt.x, y: startPt.y, mult: 1.0, t: 0 }];
+          tickRefs = [{ wallMs: performance.now(), t: 0, m: 1.0 }];
+          lastTickWallMs = performance.now();
         }
         renderBetButton();
       }
-      lastTickWallMs = performance.now();
+      pushTickFromServer(msg.multiplier, 0);
       break;
 
     case "countdown":
@@ -858,7 +974,7 @@ function handleWSMessage(msg){
         cashoutInFlight = false;
         crashFrozen = true;
         crashFrozenM = cp;
-        finalizePath(cp);
+        freezePath(cp);
       }
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
@@ -1217,6 +1333,9 @@ function resizeCanvas(){
   drawFrame();
 }
 
+/* ==== حلقه‌ی انیمیشن مستقل از شبکه ====
+   این حلقه هر فریم اجرا می‌شه و فقط به زمان محلی نگاه می‌کنه.
+   داده‌های سرور فقط نقاط مرجع هستن. */
 function startRenderLoop(){
   if(rafId) return;
   lastFrameTs = 0;
@@ -1246,24 +1365,31 @@ function startRenderLoop(){
       }
       drawFrame();
     } else if(roundPhase === 'running'){
-      /* ==== محاسبه‌ی ضریب فعلی از منحنی exp ==== */
-      const elapsed = pathStarted ? Math.max(0, (performance.now() - pathStartWallMs) / 1000) : 0;
-      let m = pathBaseMultiplier * Math.exp(pathK * (elapsed - pathBaseT));
-      if(m < 1.0) m = 1.0;
+      if(!pathStarted){
+        /* اگه هنوز شروع نشده، فقط مبدأ رو نشون بده */
+        drawFrame();
+      } else {
+        /* ==== زمان محلی فعلی ==== */
+        const nowMs = performance.now();
+        const elapsed = Math.max(0, (nowMs - pathStartWallMs) / 1000);
 
-      /* اگه crashPoint معلومه، ازش جلو نزن */
-      if(crashPoint > 0 && m > crashPoint) m = crashPoint;
+        /* ==== ضریب از داده‌های مرجع ==== */
+        let m = computeMultiplierAt(nowMs);
 
-      displayMultiplier = m;
-      rawMultiplier = m;
-      currentMultiplier = m;
+        /* اگه crashPoint معلومه، ازش جلو نرو */
+        if(crashPoint > 0 && m > crashPoint) m = crashPoint;
 
-      /* ==== اضافه کردن نقطه‌ی جدید به مسیر ==== */
-      advancePath(elapsed, m);
+        displayMultiplier = m;
+        rawMultiplier = m;
+        currentMultiplier = m;
 
-      renderMultiplier();
-      renderBetButtonThrottled();
-      drawFrame();
+        /* ==== اضافه کردن نقطه‌ی جدید به مسیر ==== */
+        advancePath(elapsed, m);
+
+        renderMultiplier();
+        renderBetButtonThrottled();
+        drawFrame();
+      }
     } else if(roundPhase === 'crashed'){
       if(explosionParticles.length || explosionFlash > 0){
         updateExplosion(dt);
@@ -1711,9 +1837,9 @@ function fmtAxisY(v){
 /* ========================================================================
    رسم مسیر
    ========================================================================
-   - مسیر از pathPoints خونده می‌شه (که فریم‌به‌فریم فقط اضافه می‌شه)
-   - نقاط قبلی حفظ می‌شن
-   - منحنی نرم Catmull-Rom
+   - مسیر از pathPoints خونده می‌شه (فریم‌به‌فریم اضافه می‌شه، هرگز بازسازی نمی‌شه)
+   - منحنی نرم Catmull-Rom در حالت running
+   - خط مستقیم در حالت crashed
 */
 function strokeSmoothPath(pts, color, lineWidth){
   if(pts.length < 2) return;
@@ -1798,7 +1924,7 @@ function drawFrame(){
   _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 5);
   if(_axisXMax < 10) _axisXMax = 10;
 
-  const padL = _padL, padR = _padR, padB = _padB, padT = _padT;
+  const padL = PAD_L, padR = PAD_R, padB = PAD_B, padT = PAD_T;
   const plotW = _plotW, plotH = _plotH;
   const yMin = 1.0, yMax = _axisYMax;
   const baseY = _baseY;
@@ -1859,18 +1985,14 @@ function drawFrame(){
     return;
   }
 
-  /* ==== رسم مسیر از pathPoints ==== */
+  /* ==== رسم مسیر ==== */
   if(pathPoints.length >= 2){
     const lineColor = crashed ? '#e23b4e' : '#d4a017';
     const lineWidth = crashed ? 3.5 : 3;
-
-    /* نقاط را به‌روز نگه دار (مختصات فعلی) */
     const pts = [];
     for(let i = 0; i < pathPoints.length; i++){
-      const p = pathPoints[i];
-      pts.push({ x: p.x, y: p.y });
+      pts.push({ x: pathPoints[i].x, y: pathPoints[i].y });
     }
-
     if(crashed){
       strokePolyline(pts, lineColor, lineWidth);
     } else {
