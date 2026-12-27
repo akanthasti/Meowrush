@@ -260,8 +260,9 @@ const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
-const LEAD_CLAMP = 0.08;
 
+// ضریب فقط از سرور — هیچ محاسبه محلی برای نمایش
+// فرمول فقط برای رسم منحنی استفاده می‌شه
 const CRASH_GROWTH_RATE = 0.09;
 const CRASH_FAST_AFTER = 8.0;
 const CRASH_FAST_MULT = 1.9;
@@ -318,7 +319,6 @@ function debounce(fn, ms){
   };
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
-function lerp(a, b, t){ return a + (b - a) * t; }
 
 function loadLocalHistory(){
   try{
@@ -407,11 +407,12 @@ let displayCountdown = BETTING_SECONDS;
 let roundStartLocalMs = 0;
 let pathStarted = false;
 
-let lastServerMult = 0;
-let lastServerMultAt = 0;
-
-let displayedServerMult = 0;
-let displayedServerMultAt = 0;
+// ====== مقادیر سرور برای درون‌یابی ======
+let lastServerMult = 0;        // آخرین ضریب دریافتی از سرور
+let lastServerMultAt = 0;      // زمان دریافت آخرین تیک
+let prevServerMult = 0;        // ضریب تیک قبلی (برای درون‌یابی)
+let prevServerMultAt = 0;      // زمان تیک قبلی
+// =========================================
 
 const PAD_L = 42, PAD_R = 14, PAD_B = 22, PAD_T = 14;
 let _axisYMax = 1.5;
@@ -438,8 +439,8 @@ function resetAll(){
   _axisXMax = 10;
   lastServerMult = 0;
   lastServerMultAt = 0;
-  displayedServerMult = 0;
-  displayedServerMultAt = 0;
+  prevServerMult = 0;
+  prevServerMultAt = 0;
 }
 
 function computePlotMetrics(){
@@ -641,10 +642,10 @@ function handleWSMessage(msg){
       if(msg.phase === "running"){
         const m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
         if(m > 0){
+          prevServerMult = lastServerMult > 0 ? lastServerMult : m;
+          prevServerMultAt = lastServerMultAt > 0 ? lastServerMultAt : performance.now();
           lastServerMult = m;
           lastServerMultAt = performance.now();
-          displayedServerMult = m;
-          displayedServerMultAt = lastServerMultAt;
         }
         if(!pathStarted){
           pathStarted = true;
@@ -670,8 +671,8 @@ function handleWSMessage(msg){
           roundPhase = "crashed";
           lastServerMult = cp;
           lastServerMultAt = performance.now();
-          displayedServerMult = cp;
-          displayedServerMultAt = lastServerMultAt;
+          prevServerMult = cp;
+          prevServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -743,8 +744,8 @@ function handleWSMessage(msg){
           cashoutInFlight = false;
           lastServerMult = cp;
           lastServerMultAt = performance.now();
-          displayedServerMult = cp;
-          displayedServerMultAt = lastServerMultAt;
+          prevServerMult = cp;
+          prevServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -765,6 +766,9 @@ function handleWSMessage(msg){
     case "tick":
       if(roundPhase === 'crashed' || crashFrozen) break;
       if(typeof msg.multiplier !== 'number') break;
+      // ذخیره تیک قبلی برای درون‌یابی
+      prevServerMult = lastServerMult > 0 ? lastServerMult : 1.0;
+      prevServerMultAt = lastServerMultAt > 0 ? lastServerMultAt : performance.now();
       lastServerMult = msg.multiplier;
       lastServerMultAt = performance.now();
       if(roundPhase !== 'running'){
@@ -827,8 +831,8 @@ function handleWSMessage(msg){
         crashFrozenM = cp;
         lastServerMult = cp;
         lastServerMultAt = performance.now();
-        displayedServerMult = cp;
-        displayedServerMultAt = lastServerMultAt;
+        prevServerMult = cp;
+        prevServerMultAt = lastServerMultAt;
       }
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
@@ -1216,16 +1220,28 @@ function startRenderLoop(){
       }
       drawFrame();
     } else if(roundPhase === 'running'){
-      if(!pathStarted){
+      if(!pathStarted || lastServerMult <= 0){
         drawFrame();
       } else {
+        // ============================================================
+        // ضریب فقط از سرور — با درون‌یابی خطی بین دو تیک آخر
+        // هرگز از آخرین تیک سرور جلو نمی‌زنیم
+        // ============================================================
         const nowMs = performance.now();
-        const elapsed = Math.max(0, (nowMs - roundStartLocalMs) / 1000);
-        let m = multiplierAt(elapsed);
-        if(lastServerMult > 0 && m > lastServerMult + LEAD_CLAMP){
-          m = lastServerMult + LEAD_CLAMP;
+        let m;
+        if(lastServerMultAt > 0 && prevServerMultAt > 0 && nowMs > lastServerMultAt){
+          const tickGap = lastServerMultAt - prevServerMultAt;
+          const sinceLast = nowMs - lastServerMultAt;
+          // حداکثر به اندازه یک فاصله تیک جلو می‌ریم
+          let t = tickGap > 0 ? Math.min(1, sinceLast / tickGap) : 0;
+          m = prevServerMult + (lastServerMult - prevServerMult) * t;
+          // اگه به تیک آخر رسیدیم، همون آخرین مقدار سرور
+          if(t >= 1) m = lastServerMult;
+        } else {
+          m = lastServerMult;
         }
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
+        if(m < 1.0) m = 1.0;
         displayMultiplier = m;
         rawMultiplier = m;
         currentMultiplier = m;
@@ -1498,10 +1514,10 @@ function onBetButtonClick(){
     _lastBetBtnDisabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
+        // cashoutAt دیگر فرستاده نمی‌شود — سرور خودش ضریب را می‌داند
         ws.send(JSON.stringify({
           type: "cashout",
-          user_id: getUserId(),
-          cashoutAt: displayMultiplier
+          user_id: getUserId()
         }));
       } else {
         cashoutInFlight = false;
@@ -1716,14 +1732,14 @@ function drawFrame(){
 
   let nowElapsed = 0;
   let curM = displayMultiplier;
-  if(pathStarted && roundStartLocalMs > 0){
-    nowElapsed = Math.max(0, (performance.now() - roundStartLocalMs) / 1000);
-  }
   if(crashed && crashFrozen){
-    nowElapsed = tFromMultiplier(crashFrozenM);
     curM = crashFrozenM;
+    nowElapsed = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
     curM = displayMultiplier;
+    // زمان منحنی = زمان متناظر با ضریب نمایش‌داده‌شده (نه elapsed محلی)
+    // اینطوری نوک منحنی دقیقاً همون‌جاست که ضریب نشون می‌ده
+    nowElapsed = tFromMultiplier(displayMultiplier);
   } else {
     nowElapsed = 0;
   }
@@ -1802,6 +1818,13 @@ function drawFrame(){
   let curveEnd = nowElapsed;
   if(crashed && crashFrozen){
     curveEnd = tFromMultiplier(crashFrozenM);
+  } else if(roundPhase === 'running'){
+    curveEnd = tFromMultiplier(displayMultiplier);
+    // هرگز از زمان معادل آخرین تیک سرور جلو نمی‌رود
+    if(lastServerMult > 0){
+      const serverT = tFromMultiplier(lastServerMult);
+      if(curveEnd > serverT) curveEnd = serverT;
+    }
   }
 
   const pts = [];
@@ -1811,10 +1834,12 @@ function drawFrame(){
     for(let t = 0; t < curveEnd; t += step){
       let m = multiplierAt(t);
       if(crashPoint > 0 && m > crashPoint) m = crashPoint;
+      if(lastServerMult > 0 && m > lastServerMult) m = lastServerMult;
       pts.push(toPxT(t, m));
     }
-    let lastM = crashed && crashFrozen ? crashFrozenM : curM;
+    let lastM = crashed && crashFrozen ? crashFrozenM : displayMultiplier;
     if(crashPoint > 0 && lastM > crashPoint) lastM = crashPoint;
+    if(lastServerMult > 0 && lastM > lastServerMult) lastM = lastServerMult;
     pts.push(toPxT(curveEnd, lastM));
   }
 
