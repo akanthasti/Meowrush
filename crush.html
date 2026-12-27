@@ -260,6 +260,7 @@ const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
+const LEAD_CLAMP = 0.08;
 
 const CRASH_GROWTH_RATE = 0.09;
 const CRASH_FAST_AFTER = 8.0;
@@ -409,6 +410,9 @@ let pathStarted = false;
 let lastServerMult = 0;
 let lastServerMultAt = 0;
 
+let displayedServerMult = 0;
+let displayedServerMultAt = 0;
+
 const PAD_L = 42, PAD_R = 14, PAD_B = 22, PAD_T = 14;
 let _axisYMax = 1.5;
 let _axisXMax = 10;
@@ -434,6 +438,8 @@ function resetAll(){
   _axisXMax = 10;
   lastServerMult = 0;
   lastServerMultAt = 0;
+  displayedServerMult = 0;
+  displayedServerMultAt = 0;
 }
 
 function computePlotMetrics(){
@@ -634,9 +640,11 @@ function handleWSMessage(msg){
 
       if(msg.phase === "running"){
         const m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
-        if(typeof m === 'number' && m > 0){
+        if(m > 0){
           lastServerMult = m;
           lastServerMultAt = performance.now();
+          displayedServerMult = m;
+          displayedServerMultAt = lastServerMultAt;
         }
         if(!pathStarted){
           pathStarted = true;
@@ -662,6 +670,8 @@ function handleWSMessage(msg){
           roundPhase = "crashed";
           lastServerMult = cp;
           lastServerMultAt = performance.now();
+          displayedServerMult = cp;
+          displayedServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -733,6 +743,8 @@ function handleWSMessage(msg){
           cashoutInFlight = false;
           lastServerMult = cp;
           lastServerMultAt = performance.now();
+          displayedServerMult = cp;
+          displayedServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -815,6 +827,8 @@ function handleWSMessage(msg){
         crashFrozenM = cp;
         lastServerMult = cp;
         lastServerMultAt = performance.now();
+        displayedServerMult = cp;
+        displayedServerMultAt = lastServerMultAt;
       }
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
@@ -1208,8 +1222,8 @@ function startRenderLoop(){
         const nowMs = performance.now();
         const elapsed = Math.max(0, (nowMs - roundStartLocalMs) / 1000);
         let m = multiplierAt(elapsed);
-        if(lastServerMult > 0 && m > lastServerMult + 0.15){
-          m = lastServerMult + 0.15;
+        if(lastServerMult > 0 && m > lastServerMult + LEAD_CLAMP){
+          m = lastServerMult + LEAD_CLAMP;
         }
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
         displayMultiplier = m;
