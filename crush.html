@@ -260,7 +260,11 @@ const AUTO_MAX = 100;
 const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
-const INTERP_DELAY_MS = 120;   /* تأخیر مصنوعی برای هم‌گام‌سازی با سرور */
+
+/* ==== تأخیر مصنوعی برای هم‌گام‌سازی با سرور ====
+   چون تیک‌های سرور با تأخیر شبکه می‌رسن، ما هم به همون اندازه
+   تأخیر به زمان نمایش اضافه می‌کنیم تا خط از سرور جلو نزنه. */
+const DISPLAY_DELAY_MS = 120;
 
 function getUserId(){
   const tg = window.Telegram?.WebApp;
@@ -393,10 +397,12 @@ let frameDt = 0.016;
 let lastVisibleTs = 0;
 let resumePending = false;
 
-/* ==== کالیبراسیون زمان با سرور ====
-   ما زمان‌ها رو بر اساس «زمان رسیدن تیک» می‌سازیم، نه performance.now()-roundStartTime.
-   این باعث می‌شه خط همیشه دقیقاً با سرور هم‌گام باشه. */
-let tickClockOffset = 0;   /* اختلاف زمان ما با سرور (ms) */
+/* ==== کالیبراسیون زمان ====
+   وقتی هر تیک از سرور می‌رسه، ما «زمان سرور» رو با «زمان محلی» تطبیق می‌دیم.
+   این باعث می‌شه roundStartTime دقیقاً با زمانی که سرور راند رو شروع کرده هم‌گام بشه. */
+let serverTimeOffset = 0;   /* سرور - محلی (ms) */
+let offsetSamples = 0;
+let lastTickTimeServer = 0;
 
 function resetRoundCurve(){
   serverTicks = [];
@@ -411,6 +417,9 @@ function resetRoundCurve(){
   crashFrozenT = 0;
   explosionParticles = [];
   explosionFlash = 0;
+  serverTimeOffset = 0;
+  offsetSamples = 0;
+  lastTickTimeServer = 0;
 }
 
 function handleResumeFromSleep(){
@@ -449,59 +458,24 @@ document.addEventListener('visibilitychange', ()=>{
   }
 });
 
-function alignLastTickToCrash(cp, t){
-  if(serverTicks.length === 0){
-    serverTicks.push({ t: 0, m: 1.0 });
-  }
-  const last = serverTicks[serverTicks.length - 1];
-  last.m = cp;
-  if(t > last.t) last.t = t;
-}
-
-/* ==== تخمین k از تیک‌های اخیر (نرمال‌شده) ==== */
-function getCurrentK(){
+/* ==== تخمین k از تیک‌های اخیر (نرمال‌شده با میانگین متحرک) ==== */
+let kEstimate = 0.55;
+function updateKEstimate(){
   if(serverTicks.length >= 2){
     const n = serverTicks.length;
     const a = serverTicks[n-2], b = serverTicks[n-1];
     if(b.t > a.t + 0.001 && b.m > a.m + 0.0001){
       const k = Math.log(b.m / a.m) / (b.t - a.t);
-      if(k > 0.001 && k < 5) return k;
+      if(k > 0.001 && k < 5){
+        /* میانگین متحرک برای نرمی */
+        kEstimate = kEstimate * 0.6 + k * 0.4;
+      }
     }
   }
-  if(serverTicks.length >= 1){
-    const last = serverTicks[serverTicks.length - 1];
-    if(last.t > 0.1 && last.m > 1.01){
-      const k = Math.log(last.m) / last.t;
-      if(k > 0.001 && k < 5) return k;
-    }
-  }
-  return 0.55;
 }
 
-/* ==== محاسبه‌ی مقدار خام از روی تیک‌های سرور (interpolate، نه extrapolate) ====
-   این تابع کاملاً قطعی و بدون حدس‌زدن کار می‌کنه:
-   - اگه بین دو تیک باشیم: linear interpolation روی m و t
-   - اگه بعد از آخرین تیک باشیم: همون مقدار آخرین تیک (تا تیک بعدی برسه)
-   - هیچ‌وقت از آخرین تیک جلوتر نمی‌زنیم
-*/
-function computeRawFromTicks(nowT){
-  if(serverTicks.length === 0) return 1.0;
-  if(serverTicks.length === 1) return serverTicks[0].m;
-  const last = serverTicks[serverTicks.length - 1];
-  if(nowT >= last.t){
-    return last.m;
-  }
-  /* بین دو تیک */
-  for(let i = serverTicks.length - 1; i >= 1; i--){
-    const a = serverTicks[i - 1], b = serverTicks[i];
-    if(nowT >= a.t && nowT <= b.t){
-      const dt = b.t - a.t;
-      if(dt <= 0.0001) return b.m;
-      const f = (nowT - a.t) / dt;
-      return a.m + (b.m - a.m) * f;
-    }
-  }
-  return serverTicks[0].m;
+function getCurrentK(){
+  return kEstimate || 0.55;
 }
 
 const loadingScreen = document.getElementById('loadingScreen');
@@ -622,6 +596,52 @@ function scheduleWSReconnect(){
   }, 2000);
 }
 
+function alignLastTickToCrash(cp, t){
+  if(serverTicks.length === 0){
+    serverTicks.push({ t: 0, m: 1.0 });
+  }
+  const last = serverTicks[serverTicks.length - 1];
+  last.m = cp;
+  if(t > last.t) last.t = t;
+}
+
+/* ==== محاسبه‌ی مقدار خام با منحنی نرم exp ====
+   - اگه زمان از آخرین تیک جلوتره: از exp(k * dt) استفاده کن (نرم و پیوسته)
+   - اگه بین دو تیک باشیم: درون‌یابی خطی (برای دقت)
+   - ولی هیچ‌وقت از crashPoint جلوتر نرو
+*/
+function computeRawMultiplier(nowT){
+  if(serverTicks.length === 0) return 1.0;
+  if(serverTicks.length === 1) return serverTicks[0].m;
+
+  const last = serverTicks[serverTicks.length - 1];
+  if(nowT >= last.t){
+    /* از exp استفاده کن ولی محدود به یه سقف زمانی */
+    const dt = nowT - last.t;
+    if(dt > 0.5){
+      /* اگه خیلی عقبیم، همون last.m رو نگه دار */
+      return last.m;
+    }
+    const k = getCurrentK();
+    const m = last.m * Math.exp(k * dt);
+    /* اگه crashPoint معلومه، از اون جلوتر نرو */
+    if(crashPoint > 0 && m > crashPoint) return crashPoint;
+    /* اگه سرور تیک بعدی رو فرستاده ولی ما هنوز نرسیدیم، از last.m جلو نرو */
+    return Math.max(last.m, m);
+  }
+  /* بین دو تیک: درون‌یابی خطی */
+  for(let i = serverTicks.length - 1; i >= 1; i--){
+    const a = serverTicks[i - 1], b = serverTicks[i];
+    if(nowT >= a.t && nowT <= b.t){
+      const dt = b.t - a.t;
+      if(dt <= 0.0001) return b.m;
+      const f = (nowT - a.t) / dt;
+      return a.m + (b.m - a.m) * f;
+    }
+  }
+  return serverTicks[0].m;
+}
+
 function handleWSMessage(msg){
   if(msg.type === "state") stateReceived = true;
   if(!gameInited){
@@ -676,6 +696,7 @@ function handleWSMessage(msg){
         rawMultiplier = m;
         displayMultiplier = m;
         crashFrozen = false;
+        kEstimate = estK;
       }
       if(typeof msg.multiplier === 'number'){
         currentMultiplier = msg.multiplier;
@@ -733,6 +754,7 @@ function handleWSMessage(msg){
           roundElapsed = 0;
           serverTicks = [{ t: 0, m: 1.0 }];
           lastTickWallMs = performance.now();
+          kEstimate = 0.55;
         }
       }
       if(msg.phase === "crashed" && msg.crashPoint && !crashFrozen){
@@ -798,6 +820,7 @@ function handleWSMessage(msg){
             } else {
               last.m = m;
             }
+            updateKEstimate();
           }
         }
         lastTickWallMs = performance.now();
@@ -1254,17 +1277,19 @@ function startRenderLoop(){
       const nowT = (performance.now() - roundStartTime) / 1000;
       roundElapsed = nowT < 0 ? 0 : nowT;
 
-      /* ==== مقایسه‌ی مستقیم با تیک‌های سرور: interpolate، نه extrapolate ==== */
-      const rawM = computeRawFromTicks(roundElapsed);
+      /* ==== محاسبه‌ی مقدار خام ==== */
+      const rawM = computeRawMultiplier(roundElapsed);
       rawMultiplier = rawM;
       targetMultiplier = rawM;
 
       /* ==== نرم‌سازی display به سمت raw ==== */
-      const smooth = 1 - Math.exp(-dt * 24);
+      const smooth = 1 - Math.exp(-dt * 20);
       displayMultiplier = displayMultiplier + (rawM - displayMultiplier) * smooth;
       if(displayMultiplier < 1.0) displayMultiplier = 1.0;
-      /* هرگز از raw جلو نزنیم */
-      if(displayMultiplier > rawM) displayMultiplier = rawM;
+      /* هرگز از crashPoint جلو نزنیم */
+      if(crashPoint > 0 && displayMultiplier > crashPoint){
+        displayMultiplier = crashPoint;
+      }
 
       currentMultiplier = displayMultiplier;
       renderMultiplier();
@@ -1882,11 +1907,9 @@ function drawFrame(){
     if(pts.length === 0){
       pts.push({ x: x0, y: y0 });
     } else {
-      /* ==== نوک خط: همیشه روی interpolate از serverTicks ====
-         نه جلوتر از آخرین تیک، نه عقب‌تر */
+      /* نوک خط: با منحنی نرم exp بین آخرین تیک و زمان حال */
       const lastTick = serverTicks[serverTicks.length - 1];
       if(displayMultiplier > lastTick.m + 0.0001){
-        /* فقط اگه display از lastTick جلوتره (که با interpolate نباید بشه، ولی محض احتیاط) */
         const tipPt = toPx(roundElapsed, displayMultiplier);
         const last = pts[pts.length - 1];
         if(Math.abs(last.x - tipPt.x) > 0.3 || Math.abs(last.y - tipPt.y) > 0.3){
