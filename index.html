@@ -7,6 +7,27 @@
 <title>Meowie • مینی‌اپ</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="style.css">
+<style>
+/* دکمه پنل — فقط وقتی نمایش داده می‌شه که مالک باشه */
+#panelBtn{
+  display:none;
+  align-items:center;
+  justify-content:center;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--accent);
+  cursor:pointer;
+  padding:0;
+  flex:0 0 auto;
+  box-shadow:0 4px 12px rgba(0,0,0,.06);
+}
+#panelBtn.show{ display:inline-flex; }
+#panelBtn:active{ transform:scale(.93); }
+#panelBtn svg{ width:20px; height:20px; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -39,6 +60,12 @@
     </svg>
     <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+    </svg>
+   </button>
+   <button class="icon-btn" id="panelBtn" aria-label="پنل مدیریت">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>
    </button>
   </div>
@@ -600,6 +627,31 @@ async function fetchBalance(){
  }catch(e){ console.warn("fetchBalance error:", e); }
 }
 
+// ====== بررسی مالک بودن ======
+async function checkIsOwner(){
+ try{
+   const r = await fetch(`${API}/api/owner_id`);
+   const j = await r.json();
+   const ownerId = String(j.owner_id || "");
+   const myId = getUserId();
+   if(ownerId && myId === ownerId){
+     const btn = document.getElementById('panelBtn');
+     if(btn) btn.classList.add('show');
+   }
+ }catch(e){ /* silent */ }
+}
+
+// ====== کلیک دکمه پنل (فعلاً بدون عمل) ======
+document.addEventListener('DOMContentLoaded', ()=>{
+ const btn = document.getElementById('panelBtn');
+ if(btn){
+   btn.addEventListener('click', ()=>{
+     console.log("panel clicked (not wired yet)");
+     // TODO: اتصال به پنل در مرحله بعد
+   });
+ }
+});
+
 const onboard = document.getElementById('onboard');
 const onboardInput = document.getElementById('onboardInput');
 const onboardBtn = document.getElementById('onboardBtn');
@@ -1020,6 +1072,7 @@ document.querySelectorAll('.game-banner').forEach(btn=>{
 async function init(){
  setProfilePhoto();
  setProfileName();
+ checkIsOwner();  // ← بررسی مالک بودن
  const card = await fetchAccount();
  if(!card) showOnboard("first");
  fetchBalance();
