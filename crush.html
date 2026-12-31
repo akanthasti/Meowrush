@@ -261,7 +261,7 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-// ====== سرور-محور: فقط growth_rate و start_ts از سرور می‌آد ======
+// ====== ضریب کاملاً از start_ts + growth_rate (سرور-محور) ======
 let growthRate = 0.062;
 let roundStartTs = 0;
 let serverTimeOffsetMs = 0;
@@ -619,15 +619,10 @@ function handleWSMessage(msg){
           bettingDeadline = performance.now() + countdownLeft * 1000;
         }
       }
-      if(typeof msg.growth_rate === 'number'){
-        growthRate = msg.growth_rate;
-      }
-      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
-        serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
-      }
+      if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0) serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
 
       if(msg.phase === "running"){
-        const m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
         if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
           roundStartTs = msg.start_ts;
           if(!pathStarted){
@@ -691,12 +686,8 @@ function handleWSMessage(msg){
           bettingDeadline = performance.now() + countdownLeft * 1000;
         }
       }
-      if(typeof msg.growth_rate === 'number'){
-        growthRate = msg.growth_rate;
-      }
-      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
-        serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
-      }
+      if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0) serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
       if(msg.phase === "betting"){
         playersMap.clear();
         if(myBet && (myBet.cashed || myBet.cashedAt)){
