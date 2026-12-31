@@ -74,7 +74,6 @@ body{
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
 .bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:700;letter-spacing:.3px;font-family:'RadikalWP-poppins',Arial,sans-serif}
 
-/* ====== نمودار: سفید یکدست، بدون قاب ====== */
 .chart-wrap{
   position:relative;
   width:100%;
@@ -336,7 +335,6 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-// ====== growth_rate مطابق جدول مرجع: 0.0582 ======
 let growthRate = 0.0582;
 let roundStartTs = 0;
 let serverTimeOffsetMs = 0;
@@ -354,14 +352,12 @@ function nowServerSec(){
   return (Date.now() - serverTimeOffsetMs) / 1000;
 }
 
-// ====== نقطه‌ی شروع خط ======
-let curvePoints = [];   // {t, m} - نقاط ذخیره‌شده برای spline
-let lastCurveEnd = 0;   // آخرین زمان رسم‌شده
+let curvePoints = [];
+let lastCurveEnd = 0;
 
 function resetCurve(){
   curvePoints = [];
   lastCurveEnd = 0;
-  // نقطه‌ی شروع (0, 1.0)
   curvePoints.push({ t: 0, m: 1.0 });
   lastCurveEnd = 0;
 }
@@ -704,7 +700,7 @@ function handleWSMessage(msg){
       if(typeof msg.countdown === 'number'){
         countdownLeft = msg.countdown;
         if(msg.phase === 'betting'){
-          bettingDeadline = performance.now() + countdownLeft * 1000;
+          bettingDeadline = performance.now() + Math.max(0, countdownLeft * 1000 - 150);
         }
       }
       if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
@@ -738,6 +734,12 @@ function handleWSMessage(msg){
           crashFrozen = true;
           crashFrozenM = cp;
           roundPhase = "crashed";
+          /* قفل کردن آخرین نقطه‌ی curve روی crashPoint واقعی */
+          if(curvePoints.length === 0) resetCurve();
+          const lastT = tFromMultiplier(cp);
+          curvePoints[curvePoints.length - 1].m = cp;
+          curvePoints[curvePoints.length - 1].t = lastT;
+          lastCurveEnd = lastT;
           spawnExplosion();
           renderMultiplier();
           finalizeRoundOnCrash();
@@ -773,7 +775,7 @@ function handleWSMessage(msg){
       if(msg.countdown != null){
         countdownLeft = msg.countdown;
         if(msg.phase === 'betting'){
-          bettingDeadline = performance.now() + countdownLeft * 1000;
+          bettingDeadline = performance.now() + Math.max(0, countdownLeft * 1000 - 150);
         }
       }
       if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
@@ -793,14 +795,16 @@ function handleWSMessage(msg){
         cashoutInFlight = false;
         resetAll();
         if(bettingDeadline <= performance.now()){
-          bettingDeadline = performance.now() + BETTING_SECONDS * 1000;
+          bettingDeadline = performance.now() + Math.max(0, BETTING_SECONDS * 1000 - 150);
         }
         schedulePlayersRender();
         renderBetButton();
       }
       if(msg.phase === "running"){
         const wasAlreadyRunning = (roundPhase === "running" && pathStarted);
-        resetAll();
+        if(!wasAlreadyRunning){
+          resetAll();
+        }
         roundPhase = "running";
         if(!wasAlreadyRunning){
           if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
@@ -813,8 +817,10 @@ function handleWSMessage(msg){
             roundStartLocalMs = performance.now();
           }
         }
-        displayMultiplier = 1.0;
-        rawMultiplier = 1.0;
+        if(!wasAlreadyRunning){
+          displayMultiplier = 1.0;
+          rawMultiplier = 1.0;
+        }
       }
       if(msg.phase === "crashed" && msg.crashPoint && !crashFrozen){
         const cp = Number(msg.crashPoint);
@@ -824,6 +830,11 @@ function handleWSMessage(msg){
           crashFrozenM = cp;
           roundPhase = "crashed";
           cashoutInFlight = false;
+          if(curvePoints.length === 0) resetCurve();
+          const lastT = tFromMultiplier(cp);
+          curvePoints[curvePoints.length - 1].m = cp;
+          curvePoints[curvePoints.length - 1].t = lastT;
+          lastCurveEnd = lastT;
           spawnExplosion();
           renderMultiplier();
           finalizeRoundOnCrash();
@@ -835,12 +846,15 @@ function handleWSMessage(msg){
       break;
 
     case "tick":
+      if(typeof msg.growth_rate === 'number' && msg.growth_rate !== growthRate){
+        growthRate = msg.growth_rate;
+      }
       break;
 
     case "countdown":
       countdownLeft = msg.countdown;
       if(roundPhase === 'betting'){
-        bettingDeadline = performance.now() + countdownLeft * 1000;
+        bettingDeadline = performance.now() + Math.max(0, countdownLeft * 1000 - 150);
       }
       break;
 
@@ -885,6 +899,11 @@ function handleWSMessage(msg){
         cashoutInFlight = false;
         crashFrozen = true;
         crashFrozenM = cp;
+        if(curvePoints.length === 0) resetCurve();
+        const lastT = tFromMultiplier(cp);
+        curvePoints[curvePoints.length - 1].m = cp;
+        curvePoints[curvePoints.length - 1].t = lastT;
+        lastCurveEnd = lastT;
       }
       spawnExplosion();
       renderMultiplier();
@@ -1287,7 +1306,6 @@ function startRenderLoop(){
       if(!pathStarted){
         drawFrame();
       } else {
-        // ضریب کاملاً از time - roundStartTs (بدون پمپ)
         const elapsed = Math.max(0, nowServerSec() - roundStartTs);
         let m = multiplierAt(elapsed);
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
@@ -1742,7 +1760,6 @@ function fmtAxisY(v){
   return Math.round(v / 1000) + 'k x';
 }
 
-// ====== رسم منحنی نرم با Catmull-Rom ======
 function drawSmoothCurve(points, color, lineWidth){
   if(points.length < 2) return;
   ctx.strokeStyle = color;
@@ -1761,7 +1778,6 @@ function drawSmoothCurve(points, color, lineWidth){
     const p1 = points[i];
     const p2 = points[i + 1];
     const p3 = points[Math.min(points.length - 1, i + 2)];
-    // Catmull-Rom به Bezier مکعبی
     const cp1x = p1.x + (p2.x - p0.x) / 6;
     const cp1y = p1.y + (p2.y - p0.y) / 6;
     const cp2x = p2.x - (p3.x - p1.x) / 6;
@@ -1792,7 +1808,6 @@ function drawFrame(){
     nowElapsed = 0;
   }
 
-  // سقف نرم (بدون پرش)
   let targetYMax, targetXMax;
   if(roundPhase === 'idle' || roundPhase === 'betting'){
     targetYMax = 1.5;
@@ -1810,9 +1825,7 @@ function drawFrame(){
   const plotW = _plotW, plotH = _plotH;
   const yMin = 1.0, yMax = _axisYMax;
   const baseY = _baseY;
-  const x0 = padL, y0 = baseY;
 
-  // محورها
   ctx.strokeStyle = '#e3e0d8';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1860,7 +1873,6 @@ function drawFrame(){
     return;
   }
 
-  // ====== رسم منحنی ======
   let curveEnd = nowElapsed;
   if(crashed && crashFrozen){
     curveEnd = tFromMultiplier(crashFrozenM);
@@ -1868,10 +1880,9 @@ function drawFrame(){
     curveEnd = Math.max(0, nowServerSec() - roundStartTs);
   }
 
-  // نقاط جدید رو اضافه کن
   if(curvePoints.length === 0) resetCurve();
 
-  const minStep = 0.15; // هر ۱۵۰ms یه نقطه (نرم)
+  const minStep = 0.15;
   if(curveEnd > lastCurveEnd + minStep){
     const fromT = lastCurveEnd;
     const toT = curveEnd;
@@ -1890,7 +1901,6 @@ function drawFrame(){
     lastCurveEnd = toT;
   }
 
-  // تبدیل به پیکسل و رسم
   if(curvePoints.length >= 2){
     const ptsPx = curvePoints.map(p => toPxT(p.t, p.m));
     const lineColor = crashed ? '#e23b4e' : '#d4b800';
