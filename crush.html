@@ -261,30 +261,22 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-// ضریب فقط از سرور — هیچ محاسبه محلی برای نمایش
-// فرمول فقط برای رسم منحنی استفاده می‌شه
-const CRASH_GROWTH_RATE = 0.09;
-const CRASH_FAST_AFTER = 8.0;
-const CRASH_FAST_MULT = 1.9;
-const T_AT_FAST = Math.log(CRASH_FAST_AFTER) / CRASH_GROWTH_RATE;
+// ====== سرور-محور: فقط growth_rate و start_ts از سرور می‌آد ======
+let growthRate = 0.062;
+let roundStartTs = 0;
+let serverTimeOffsetMs = 0;
 
 function multiplierAt(t){
-  let m;
-  if(t <= T_AT_FAST){
-    m = Math.exp(CRASH_GROWTH_RATE * t);
-  } else {
-    const extra = t - T_AT_FAST;
-    m = CRASH_FAST_AFTER * Math.exp(CRASH_GROWTH_RATE * CRASH_FAST_MULT * extra);
-  }
+  if(t <= 0) return 1.0;
+  const m = Math.exp(growthRate * t);
   return Math.round(m * 100) / 100;
 }
 function tFromMultiplier(m){
   if(m <= 1.0) return 0;
-  if(m <= CRASH_FAST_AFTER){
-    return Math.log(m) / CRASH_GROWTH_RATE;
-  }
-  const extra = Math.log(m / CRASH_FAST_AFTER) / (CRASH_GROWTH_RATE * CRASH_FAST_MULT);
-  return T_AT_FAST + extra;
+  return Math.log(m) / growthRate;
+}
+function nowServerSec(){
+  return (Date.now() - serverTimeOffsetMs) / 1000;
 }
 
 function getUserId(){
@@ -407,13 +399,6 @@ let displayCountdown = BETTING_SECONDS;
 let roundStartLocalMs = 0;
 let pathStarted = false;
 
-// ====== مقادیر سرور برای درون‌یابی ======
-let lastServerMult = 0;        // آخرین ضریب دریافتی از سرور
-let lastServerMultAt = 0;      // زمان دریافت آخرین تیک
-let prevServerMult = 0;        // ضریب تیک قبلی (برای درون‌یابی)
-let prevServerMultAt = 0;      // زمان تیک قبلی
-// =========================================
-
 const PAD_L = 42, PAD_R = 14, PAD_B = 22, PAD_T = 14;
 let _axisYMax = 1.5;
 let _axisXMax = 10;
@@ -437,10 +422,6 @@ function resetAll(){
   explosionFlash = 0;
   _axisYMax = 1.5;
   _axisXMax = 10;
-  lastServerMult = 0;
-  lastServerMultAt = 0;
-  prevServerMult = 0;
-  prevServerMultAt = 0;
 }
 
 function computePlotMetrics(){
@@ -638,28 +619,30 @@ function handleWSMessage(msg){
           bettingDeadline = performance.now() + countdownLeft * 1000;
         }
       }
+      if(typeof msg.growth_rate === 'number'){
+        growthRate = msg.growth_rate;
+      }
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
+        serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
+      }
 
       if(msg.phase === "running"){
         const m = typeof msg.multiplier === 'number' ? msg.multiplier : 1.0;
-        if(m > 0){
-          prevServerMult = lastServerMult > 0 ? lastServerMult : m;
-          prevServerMultAt = lastServerMultAt > 0 ? lastServerMultAt : performance.now();
-          lastServerMult = m;
-          lastServerMultAt = performance.now();
-        }
-        if(!pathStarted){
-          pathStarted = true;
-          const nowMs = performance.now();
-          let elapsed = 0;
-          if(typeof msg.startTs === 'number' && msg.startTs > 0){
-            elapsed = Math.max(0, Date.now()/1000 - msg.startTs);
-          } else {
-            elapsed = tFromMultiplier(m);
+        if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
+          roundStartTs = msg.start_ts;
+          if(!pathStarted){
+            pathStarted = true;
+            roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
           }
-          roundStartLocalMs = nowMs - elapsed * 1000;
+        } else if(!pathStarted){
+          pathStarted = true;
+          roundStartTs = nowServerSec();
+          roundStartLocalMs = performance.now();
         }
-        displayMultiplier = m;
-        rawMultiplier = m;
+        const elapsed = Math.max(0, nowServerSec() - roundStartTs);
+        const calcM = multiplierAt(elapsed);
+        displayMultiplier = Math.max(1.0, calcM);
+        rawMultiplier = displayMultiplier;
       }
 
       if(msg.phase === 'crashed' && msg.crashPoint && !crashFrozen){
@@ -669,10 +652,6 @@ function handleWSMessage(msg){
           crashFrozen = true;
           crashFrozenM = cp;
           roundPhase = "crashed";
-          lastServerMult = cp;
-          lastServerMultAt = performance.now();
-          prevServerMult = cp;
-          prevServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -712,6 +691,12 @@ function handleWSMessage(msg){
           bettingDeadline = performance.now() + countdownLeft * 1000;
         }
       }
+      if(typeof msg.growth_rate === 'number'){
+        growthRate = msg.growth_rate;
+      }
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
+        serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
+      }
       if(msg.phase === "betting"){
         playersMap.clear();
         if(myBet && (myBet.cashed || myBet.cashedAt)){
@@ -731,8 +716,17 @@ function handleWSMessage(msg){
       if(msg.phase === "running"){
         resetAll();
         roundPhase = "running";
-        pathStarted = true;
-        roundStartLocalMs = performance.now();
+        if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
+          roundStartTs = msg.start_ts;
+          pathStarted = true;
+          roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
+        } else {
+          roundStartTs = nowServerSec();
+          pathStarted = true;
+          roundStartLocalMs = performance.now();
+        }
+        displayMultiplier = 1.0;
+        rawMultiplier = 1.0;
       }
       if(msg.phase === "crashed" && msg.crashPoint && !crashFrozen){
         const cp = Number(msg.crashPoint);
@@ -742,10 +736,6 @@ function handleWSMessage(msg){
           crashFrozenM = cp;
           roundPhase = "crashed";
           cashoutInFlight = false;
-          lastServerMult = cp;
-          lastServerMultAt = performance.now();
-          prevServerMult = cp;
-          prevServerMultAt = lastServerMultAt;
           spawnExplosion();
           document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
@@ -764,21 +754,7 @@ function handleWSMessage(msg){
       break;
 
     case "tick":
-      if(roundPhase === 'crashed' || crashFrozen) break;
-      if(typeof msg.multiplier !== 'number') break;
-      // ذخیره تیک قبلی برای درون‌یابی
-      prevServerMult = lastServerMult > 0 ? lastServerMult : 1.0;
-      prevServerMultAt = lastServerMultAt > 0 ? lastServerMultAt : performance.now();
-      lastServerMult = msg.multiplier;
-      lastServerMultAt = performance.now();
-      if(roundPhase !== 'running'){
-        roundPhase = "running";
-        if(!pathStarted){
-          pathStarted = true;
-          roundStartLocalMs = performance.now() - tFromMultiplier(msg.multiplier) * 1000;
-        }
-        renderBetButton();
-      }
+      // no-op — ticks are computed client-side from start_ts + growth_rate
       break;
 
     case "countdown":
@@ -829,10 +805,6 @@ function handleWSMessage(msg){
         cashoutInFlight = false;
         crashFrozen = true;
         crashFrozenM = cp;
-        lastServerMult = cp;
-        lastServerMultAt = performance.now();
-        prevServerMult = cp;
-        prevServerMultAt = lastServerMultAt;
       }
       spawnExplosion();
       document.getElementById('chartWrap').classList.add('crashed');
@@ -1220,26 +1192,11 @@ function startRenderLoop(){
       }
       drawFrame();
     } else if(roundPhase === 'running'){
-      if(!pathStarted || lastServerMult <= 0){
+      if(!pathStarted){
         drawFrame();
       } else {
-        // ============================================================
-        // ضریب فقط از سرور — با درون‌یابی خطی بین دو تیک آخر
-        // هرگز از آخرین تیک سرور جلو نمی‌زنیم
-        // ============================================================
-        const nowMs = performance.now();
-        let m;
-        if(lastServerMultAt > 0 && prevServerMultAt > 0 && nowMs > lastServerMultAt){
-          const tickGap = lastServerMultAt - prevServerMultAt;
-          const sinceLast = nowMs - lastServerMultAt;
-          // حداکثر به اندازه یک فاصله تیک جلو می‌ریم
-          let t = tickGap > 0 ? Math.min(1, sinceLast / tickGap) : 0;
-          m = prevServerMult + (lastServerMult - prevServerMult) * t;
-          // اگه به تیک آخر رسیدیم، همون آخرین مقدار سرور
-          if(t >= 1) m = lastServerMult;
-        } else {
-          m = lastServerMult;
-        }
+        const elapsed = Math.max(0, nowServerSec() - roundStartTs);
+        let m = multiplierAt(elapsed);
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
         if(m < 1.0) m = 1.0;
         displayMultiplier = m;
@@ -1514,7 +1471,6 @@ function onBetButtonClick(){
     _lastBetBtnDisabled = true;
     try{
       if(ws && ws.readyState === WebSocket.OPEN){
-        // cashoutAt دیگر فرستاده نمی‌شود — سرور خودش ضریب را می‌داند
         ws.send(JSON.stringify({
           type: "cashout",
           user_id: getUserId()
@@ -1737,9 +1693,7 @@ function drawFrame(){
     nowElapsed = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
     curM = displayMultiplier;
-    // زمان منحنی = زمان متناظر با ضریب نمایش‌داده‌شده (نه elapsed محلی)
-    // اینطوری نوک منحنی دقیقاً همون‌جاست که ضریب نشون می‌ده
-    nowElapsed = tFromMultiplier(displayMultiplier);
+    nowElapsed = Math.max(0, nowServerSec() - roundStartTs);
   } else {
     nowElapsed = 0;
   }
@@ -1819,12 +1773,7 @@ function drawFrame(){
   if(crashed && crashFrozen){
     curveEnd = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
-    curveEnd = tFromMultiplier(displayMultiplier);
-    // هرگز از زمان معادل آخرین تیک سرور جلو نمی‌رود
-    if(lastServerMult > 0){
-      const serverT = tFromMultiplier(lastServerMult);
-      if(curveEnd > serverT) curveEnd = serverT;
-    }
+    curveEnd = Math.max(0, nowServerSec() - roundStartTs);
   }
 
   const pts = [];
@@ -1834,12 +1783,10 @@ function drawFrame(){
     for(let t = 0; t < curveEnd; t += step){
       let m = multiplierAt(t);
       if(crashPoint > 0 && m > crashPoint) m = crashPoint;
-      if(lastServerMult > 0 && m > lastServerMult) m = lastServerMult;
       pts.push(toPxT(t, m));
     }
     let lastM = crashed && crashFrozen ? crashFrozenM : displayMultiplier;
     if(crashPoint > 0 && lastM > crashPoint) lastM = crashPoint;
-    if(lastServerMult > 0 && lastM > lastServerMult) lastM = lastServerMult;
     pts.push(toPxT(curveEnd, lastM));
   }
 
