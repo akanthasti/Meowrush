@@ -95,7 +95,7 @@ body{
 .multiplier-overlay{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
 .multiplier{
   font-size:clamp(48px,13vw,72px);
-  font-weight:700;
+  font-weight:400;
   color:#1f232b;
   direction:ltr;
   letter-spacing:-1px;
@@ -377,6 +377,7 @@ function nowServerSec(){
   return (Date.now() - serverTimeOffsetMs) / 1000;
 }
 
+// ====== نمودار — نسخه‌ی نرم و بدون لرزش ======
 let pumpedCurveEnd = 0;
 let lastPumpUpdate = 0;
 const PUMP_INTERVAL_MS = 100;
@@ -391,7 +392,8 @@ function updatePump(){
   lastPumpUpdate = now;
   const target = Math.max(0, nowServerSec() - roundStartTs);
   if(target > pumpedCurveEnd){
-    pumpedCurveEnd = target;
+    // حرکت نرم به سمت target (نه پرش کامل)
+    pumpedCurveEnd = pumpedCurveEnd + (target - pumpedCurveEnd) * 0.5;
   }
 }
 
@@ -1823,20 +1825,21 @@ function drawFrame(){
     nowElapsed = 0;
   }
 
-  // === تغییر: خط به سقف برسه ===
-  let targetYMax, targetXMax;
-  if(roundPhase === 'idle' || roundPhase === 'betting'){
-    targetYMax = 1.5;
-    targetXMax = 10;
-  } else {
-    targetYMax = Math.max(1.5, curM * 1.02);
-    targetXMax = Math.max(10, nowElapsed * 1.35);
+  // === سقف پله‌ای: فقط وقتی خط به ۹۸٪ سقف رسید، سقف جدید ===
+  if(roundPhase === 'running' && curM >= _axisYMax * 0.98){
+    _axisYMax = Math.max(_axisYMax * 1.5, curM * 1.15);
   }
 
-  _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 2);
-  if(_axisYMax < 1.5) _axisYMax = 1.5;
+  let targetXMax;
+  if(roundPhase === 'idle' || roundPhase === 'betting'){
+    targetXMax = 10;
+    _axisYMax = 1.5;
+  } else {
+    targetXMax = Math.max(10, nowElapsed * 1.35);
+  }
   _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 4);
   if(_axisXMax < 10) _axisXMax = 10;
+  if(_axisYMax < 1.5) _axisYMax = 1.5;
 
   const padL = PAD_L, padR = PAD_R, padB = PAD_B, padT = PAD_T;
   const plotW = _plotW, plotH = _plotH;
@@ -1888,9 +1891,10 @@ function drawFrame(){
   ctx.fillText('1x', padL - 7, baseY);
 
   if(roundPhase === 'idle' || roundPhase === 'betting'){
+    // فقط نقطه‌ی شروع (بدون دایره)
     ctx.fillStyle = '#d4b800';
     ctx.beginPath();
-    ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
+    ctx.arc(x0, y0, 2, 0, Math.PI * 2);
     ctx.fill();
     return;
   }
@@ -1940,9 +1944,10 @@ function drawFrame(){
     strokeLine(pts, lineColor, lineWidth);
   }
 
+  // نقطه‌ی شروع (خیلی کوچیک)
   ctx.fillStyle = crashed ? '#e23b4e' : '#d4b800';
   ctx.beginPath();
-  ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
+  ctx.arc(x0, y0, 2, 0, Math.PI * 2);
   ctx.fill();
 
   if(crashed && pts.length > 0){
