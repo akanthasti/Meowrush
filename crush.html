@@ -64,15 +64,16 @@ body{
 .entry-back{margin-top:14px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
 #gameScreen{display:none;padding:0 10px}
 #gameScreen.show{display:block}
-.game-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
-.game-topbar .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+
+.game-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 4px}
+.game-topbar .back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 3px 10px rgba(0,0,0,.05)}
 .game-topbar .back:active{transform:scale(.93)}
-.game-topbar .back svg{width:18px;height:18px}
-.bal-pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-right:auto;min-width:140px}
-.bal-pill img.coin{width:24px;height:24px;object-fit:contain}
-.bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
-.bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
-.bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:700;letter-spacing:.3px;font-family:'RadikalWP-poppins',Arial,sans-serif}
+.game-topbar .back svg{width:16px;height:16px}
+.bal-pill{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 8px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-right:auto;min-width:120px}
+.bal-pill img.coin{width:20px;height:20px;object-fit:contain}
+.bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.1;direction:ltr}
+.bal-pill .bal-col small{font-size:8px;color:var(--muted);direction:rtl;text-align:left}
+.bal-pill .bal-col strong{font-size:13px;color:var(--orange);font-weight:700;letter-spacing:.3px;font-family:'RadikalWP-poppins',Arial,sans-serif}
 
 .chart-wrap{
   position:relative;
@@ -84,7 +85,7 @@ body{
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;transform:translateZ(0)}
 .multiplier-overlay{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
 .multiplier{
-  font-size:clamp(48px,13vw,72px);
+  font-size:clamp(46px,12vw,66px);
   font-weight:400;
   color:#1f232b;
   direction:ltr;
@@ -99,15 +100,15 @@ body{
 .status-line{font-size:11px;color:var(--muted);margin-top:3px;font-weight:400;opacity:.7}
 .countdown{
   position:absolute;
-  bottom:10px;
+  bottom:8px;
   left:50%;
   transform:translateX(-50%);
   background:rgba(255,255,255,.95);
   color:var(--ink);
-  font-size:13px;
+  font-size:12px;
   font-weight:700;
-  padding:5px 16px;
-  border-radius:9px;
+  padding:4px 14px;
+  border-radius:8px;
   border:1px solid var(--line);
   direction:ltr;
   z-index:3;
@@ -115,131 +116,155 @@ body{
 }
 .countdown.hide{display:none}
 
-.bet-section{margin-top:10px;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
-.bet-label{font-size:11.5px;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.bet-label .bet-bal{font-size:11px;color:var(--orange);font-weight:700;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:3px 10px;border-radius:999px}
-.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+/* ===== بخش شرط - جمع و جور ===== */
+.bet-section{margin-top:8px;border-radius:14px;padding:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.bet-label{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.bet-label .bet-bal{font-size:10.5px;color:var(--orange);font-weight:700;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:2px 8px;border-radius:999px}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+.quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:7px 4px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
 .quick-btn:active{transform:scale(.95);background:#efece4}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
-.slider-wrap{margin:8px 0 6px}
-.slider-track{position:relative;height:14px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
+.slider-wrap{margin:4px 0 4px}
+.slider-track{position:relative;height:12px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
 .slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--orange-light));pointer-events:none}
-.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:3;pointer-events:none}
-.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:0 12px}
-.amount-input-row img.coin{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
-.amount-input-row input{flex:1;min-width:0;padding:13px 8px;border:0;background:transparent;color:var(--ink);font-size:17px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.8px}
+.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:3;pointer-events:none}
+.amount-input-row{display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.amount-input-row img.coin{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
+.amount-input-row input{flex:1;min-width:0;padding:10px 6px;border:0;background:transparent;color:var(--ink);font-size:15px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.6px}
 .amount-input-row input:disabled{opacity:.5}
 .bet-btn{
   width:100%;
   border:0;
-  border-radius:14px;
-  padding:15px;
-  font-size:16.5px;
+  border-radius:12px;
+  padding:12px;
+  font-size:15px;
   font-weight:700;
   cursor:pointer;
   font-family:inherit;
-  margin-top:10px;
+  margin-top:8px;
   position:relative;
   overflow:hidden;
   will-change:transform;
   transition:transform .1s;
 }
-.bet-btn.place{background:linear-gradient(180deg,#ffb84d,#f0930f);color:#fff;box-shadow:0 5px 0 #cc7000,0 8px 20px rgba(240,147,15,.25)}
-.bet-btn.place:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #cc7000}
-.bet-btn.cancel{background:#6b7280;color:#fff;box-shadow:0 5px 0 #3f4552,0 8px 18px rgba(0,0,0,.1)}
-.bet-btn.cashout{background:linear-gradient(180deg,#27c96a,#1fa855);color:#fff;box-shadow:0 5px 0 #157a3d,0 8px 20px rgba(31,168,85,.25);padding:11px 12px}
+.bet-btn.place{background:linear-gradient(180deg,#ffb84d,#f0930f);color:#fff;box-shadow:0 4px 0 #cc7000,0 6px 16px rgba(240,147,15,.25)}
+.bet-btn.place:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #cc7000}
+.bet-btn.cancel{background:#6b7280;color:#fff;box-shadow:0 4px 0 #3f4552,0 6px 16px rgba(0,0,0,.1)}
+.bet-btn.cashout{background:linear-gradient(180deg,#27c96a,#1fa855);color:#fff;box-shadow:0 4px 0 #157a3d,0 6px 16px rgba(31,168,85,.25);padding:9px 10px}
 .bet-btn:disabled{opacity:.5;cursor:not-allowed}
-.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;line-height:1.15}
-.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:700;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
-.bet-btn.cashout .cashout-line .co-amt{font-size:12px;font-weight:700;opacity:.95;direction:ltr}
-.bet-btn.cashout .cashout-label{font-size:14.5px;font-weight:700;margin-bottom:2px}
-.bet-msg{font-size:12px;text-align:center;margin-top:7px;min-height:14px;font-weight:700}
+.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;line-height:1.1}
+.bet-btn.cashout .cashout-line .co-mult{font-size:15px;font-weight:700;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
+.bet-btn.cashout .cashout-line .co-amt{font-size:11px;font-weight:700;opacity:.95;direction:ltr}
+.bet-btn.cashout .cashout-label{font-size:13px;font-weight:700;margin-bottom:1px}
+.bet-msg{font-size:11px;text-align:center;margin-top:5px;min-height:12px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
 
-.auto-panel{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
-.auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:10px}
-.auto-head .auto-title{color:var(--ink);font-size:12.5px;font-weight:700}
-.auto-head .auto-sub{font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
-.auto-row{display:flex;gap:8px;align-items:center}
+.auto-panel{margin-top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.auto-head .auto-title{color:var(--ink);font-size:11.5px;font-weight:700}
+.auto-head .auto-sub{font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+.auto-row{display:flex;gap:6px;align-items:center}
 .auto-input-wrap{position:relative;flex:0 0 auto}
-.auto-input-wrap::after{content:"x";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:700;color:var(--muted);pointer-events:none}
-.auto-input{width:88px;flex:0 0 auto;padding:10px 6px 10px 22px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:15.5px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.5px}
+.auto-input-wrap::after{content:"x";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11.5px;font-weight:700;color:var(--muted);pointer-events:none}
+.auto-input{width:76px;flex:0 0 auto;padding:8px 6px 8px 18px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:14px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.4px}
 .auto-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,147,15,.1)}
 .auto-slider{flex:1;min-width:0}
-.auto-track{position:relative;height:12px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
-.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--orange-light));pointer-events:none}
-.auto-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:3;pointer-events:none}
-.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.auto-quick .aq-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 2px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;direction:ltr;transition:all .15s}
+.auto-track{position:relative;height:10px;border-radius:6px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
+.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--orange),var(--orange-light));pointer-events:none}
+.auto-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 5px rgba(0,0,0,.15);z-index:3;pointer-events:none}
+.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:7px}
+.auto-quick .aq-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;direction:ltr;transition:all .15s}
 .auto-quick .aq-btn:active{transform:scale(.94);background:#efece4}
 .auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
-.auto-hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+.auto-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
 .auto-hint b{color:var(--orange);font-weight:700}
 
-/* ===== استک تاریخچه + بازیکنان ===== */
-.stack-card{
-  margin-top:12px;
+/* ===== تب عمودی: تاریخچه بالا، بازیکنان پایین، جدول کنار تب ===== */
+.vtabs{
+  margin-top:8px;
+  display:flex;
+  gap:6px;
+  align-items:stretch;
+}
+.vtabs-tabs{
+  flex:0 0 74px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.vtab-btn{
+  flex:1;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--muted);
+  border-radius:10px;
+  padding:8px 4px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  font-family:inherit;
+  transition:all .15s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  line-height:1.3;
+  min-height:44px;
+}
+.vtab-btn.active{
+  background:#fff;
+  color:var(--ink);
+  border-color:var(--orange);
+  box-shadow:0 2px 10px rgba(240,147,15,.12);
+}
+.vtabs-panel{
+  flex:1;
+  min-width:0;
   background:var(--card);
   border:1px solid var(--line);
-  border-radius:14px;
+  border-radius:12px;
   overflow:hidden;
   box-shadow:0 4px 14px rgba(0,0,0,.04);
 }
-.stack-inner{
-  max-height:380px;
+.vtabs-panel-inner{
+  max-height:220px;
   overflow-y:auto;
-  padding:12px;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
   scrollbar-color:var(--line2) transparent;
 }
-.stack-inner::-webkit-scrollbar{width:6px}
-.stack-inner::-webkit-scrollbar-track{background:transparent}
-.stack-inner::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
-.stack-title{
-  font-size:12px;
-  font-weight:700;
-  color:var(--muted);
-  margin-bottom:8px;
-  padding:0 2px;
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.stack-title::before{
-  content:"";
-  width:4px;
-  height:14px;
-  border-radius:2px;
-  background:var(--orange);
-}
+.vtabs-panel-inner::-webkit-scrollbar{width:5px}
+.vtabs-panel-inner::-webkit-scrollbar-track{background:transparent}
+.vtabs-panel-inner::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
 
-.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.rtable{width:100%;border-collapse:collapse;font-size:12.5px}
-.rtable th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:11px;padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-.rtable td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
+.rtable{width:100%;border-collapse:collapse;font-size:11.5px}
+.rtable th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:10.5px;padding:8px 3px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+.rtable td{padding:8px 3px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
 .rtable tr:last-child td{border-bottom:0}
-.rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:12px;font-family:'RadikalWP-poppins',Tahoma,Arial,sans-serif}
+.rtable td.name{direction:rtl;max-width:80px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:8px;font-family:'RadikalWP-poppins',Tahoma,Arial,sans-serif}
 .rtable td.hi{color:var(--green)}
 .rtable td.lo{color:var(--red)}
 .rtable td.me{color:var(--orange)}
 .rtable td.lost{color:var(--red);opacity:.95;font-weight:700}
-.rtable .empty{text-align:center;color:var(--muted);padding:14px 8px;font-size:12px;direction:rtl;font-weight:400}
+.rtable .empty{text-align:center;color:var(--muted);padding:16px 6px;font-size:11.5px;direction:rtl;font-weight:400}
 
 .p-gold{color:var(--orange) !important}
 .p-gold-me{color:#ffb84d !important;font-weight:700}
 .p-win{color:var(--green) !important}
 .p-lose{color:var(--red) !important}
 
+.vtab-pane{display:none}
+.vtab-pane.active{display:block}
+
 @media (max-width:380px){
-  .rtable{font-size:11.5px}
-  .rtable th{font-size:10.5px;padding:7px 2px}
-  .rtable td{padding:7px 2px}
-  .auto-input{width:78px;font-size:14px}
-  .multiplier{font-size:clamp(42px,12vw,58px)}
-  .stack-inner{max-height:340px}
+  .rtable{font-size:11px}
+  .rtable th{font-size:10px;padding:6px 2px}
+  .rtable td{padding:6px 2px}
+  .auto-input{width:66px;font-size:13px}
+  .multiplier{font-size:clamp(40px,11vw,56px)}
+  .vtabs-tabs{flex:0 0 64px}
+  .vtab-btn{font-size:10.5px}
 }
 </style>
 </head>
@@ -337,21 +362,26 @@ body{
       <div class="auto-hint">اگه دست نزنی، خودکار روی <b>2.00x</b> برداشت می‌کنه.</div>
     </div>
   </div>
-  <div class="stack-card">
-    <div class="stack-inner">
-      <div class="stack-title">تاریخچه</div>
-      <div class="table-wrap">
-        <table class="rtable">
-          <thead><tr><th>انفجار</th><th>تو</th><th>مبلغ شرط</th><th>سود</th></tr></thead>
-          <tbody id="historyBody"><tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr></tbody>
-        </table>
-      </div>
-      <div class="stack-title" style="margin-top:14px">بازیکنان</div>
-      <div class="table-wrap">
-        <table class="rtable">
-          <thead><tr><th>بازیکن</th><th>ضریب برداشت</th><th>مبلغ شرط</th><th>برداشت نهایی</th></tr></thead>
-          <tbody id="playersBody"><tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr></tbody>
-        </table>
+
+  <div class="vtabs">
+    <div class="vtabs-tabs">
+      <button class="vtab-btn active" data-vtab="history">تاریخچه</button>
+      <button class="vtab-btn" data-vtab="players">بازیکنان</button>
+    </div>
+    <div class="vtabs-panel">
+      <div class="vtabs-panel-inner">
+        <div class="vtab-pane active" id="vtabHistory">
+          <table class="rtable">
+            <thead><tr><th>انفجار</th><th>تو</th><th>مبلغ شرط</th><th>سود</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="4" class="empty">هنوز راندی ثبت نشده</td></tr></tbody>
+          </table>
+        </div>
+        <div class="vtab-pane" id="vtabPlayers">
+          <table class="rtable">
+            <thead><tr><th>بازیکن</th><th>ضریب برداشت</th><th>مبلغ شرط</th><th>برداشت نهایی</th></tr></thead>
+            <tbody id="playersBody"><tr><td colspan="4" class="empty">در انتظار بازیکنان…</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -370,7 +400,6 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-/* مطابق سرور: CRASH_GROWTH_RATE = 0.062 */
 let growthRate = 0.062;
 let roundStartTs = 0;
 let serverTimeOffsetMs = 0;
@@ -398,7 +427,6 @@ function resetCurve(){
   lastCurveEnd = 0;
 }
 
-/* ==== nice numbers برای محور Y ==== */
 function niceYMax(m){
   if(m <= 1.5) return 1.5;
   if(m <= 2) return 2;
@@ -430,7 +458,6 @@ function niceYMax(m){
   return Math.ceil(m / 1000) * 1000;
 }
 
-/* ==== nice numbers برای محور X ==== */
 function niceXMax(t){
   if(t <= 10) return 10;
   if(t <= 12) return 12;
@@ -1337,6 +1364,7 @@ function initGame(){
   updateBalanceUI();
   initBetControls();
   initAutoCashout();
+  initVTabs();
   renderHistory();
   renderBetButton();
   startRenderLoop();
@@ -1365,6 +1393,18 @@ function resizeCanvas(){
   ctx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
   computePlotMetrics();
   drawFrame();
+}
+
+/* ===== تب عمودی: تاریخچه بالا، بازیکنان پایین ===== */
+function initVTabs(){
+  document.querySelectorAll('.vtab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const tab = btn.dataset.vtab;
+      document.querySelectorAll('.vtab-btn').forEach(x=>x.classList.toggle('active', x === btn));
+      document.getElementById('vtabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('vtabPlayers').classList.toggle('active', tab === 'players');
+    });
+  });
 }
 
 function startRenderLoop(){
@@ -1891,7 +1931,6 @@ function drawFrame(){
     nowElapsed = 0;
   }
 
-  /* ==== nice numbers: محورها پله‌ای رشد می‌کنن، نه پیوسته ==== */
   let targetYMax, targetXMax;
   if(roundPhase === 'idle' || roundPhase === 'betting'){
     targetYMax = 1.5;
@@ -1901,7 +1940,6 @@ function drawFrame(){
     targetXMax = niceXMax(nowElapsed * 1.10);
   }
 
-  /* ==== lerp نامتقارن: رشد سریع‌تر، کوچک شدن کندتر ==== */
   if(targetYMax > _axisYMax){
     _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 4.5);
   } else {
