@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>Meowie • انفجار</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="font-face.css">
 <style>
 :root{
   --bg:#f7f5f0;
@@ -35,7 +36,8 @@ html,body{max-width:100%;overflow-x:hidden}
 body{
   margin:0;
   background:var(--bg);
-  font-family:'Segoe UI','Roboto','Helvetica Neue',Tahoma,Arial,sans-serif;
+  font-family:'RadikalWP-poppins',Tahoma,Arial,sans-serif;
+  font-weight:400;
   color:var(--ink);
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
@@ -44,7 +46,7 @@ body{
 #loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 #loadingScreen.hide{display:none}
 .load-logo{width:80px;height:80px;margin-bottom:16px;display:grid;place-items:center;font-size:56px}
-.load-title{font-size:18px;font-weight:800;margin-bottom:6px}
+.load-title{font-size:18px;font-weight:700;margin-bottom:6px}
 .load-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
 .load-bar-wrap{width:min(80%,300px);height:6px;background:#e9e5db;border-radius:6px;overflow:hidden}
 .load-bar{height:100%;width:0%;background:linear-gradient(90deg,#f0a500,#ffc83d);border-radius:6px;transition:width .3s ease}
@@ -53,14 +55,14 @@ body{
 #entryScreen.show{display:flex}
 .entry-card{width:min(100%,360px);border-radius:18px;padding:26px 22px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.06)}
 .entry-icon{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:38px}
-.entry-title{font-size:18px;font-weight:800;margin:0 0 8px}
+.entry-title{font-size:18px;font-weight:700;margin:0 0 8px}
 .entry-desc{font-size:12.5px;color:var(--muted);line-height:1.85;margin:0 0 16px}
 .entry-desc b{color:var(--orange);font-weight:700}
 .entry-balance{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
 .entry-balance .k{color:var(--muted);display:flex;align-items:center;gap:7px}
 .entry-balance .k img{width:18px;height:18px}
-.entry-balance .v{font-weight:800;color:var(--orange);font-size:16px;direction:ltr;letter-spacing:.3px}
-.entry-btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;background:linear-gradient(180deg,var(--orange-light),var(--orange));color:#fff;box-shadow:0 4px 0 var(--orange-dark),0 6px 16px rgba(240,147,15,.25)}
+.entry-balance .v{font-weight:700;color:var(--orange);font-size:16px;direction:ltr;letter-spacing:.3px}
+.entry-btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;background:linear-gradient(180deg,var(--orange-light),var(--orange));color:#fff;box-shadow:0 4px 0 var(--orange-dark),0 6px 16px rgba(240,147,15,.25)}
 .entry-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .entry-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--orange-dark)}
 .entry-msg{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;font-weight:700}
@@ -75,9 +77,8 @@ body{
 .bal-pill img.coin{width:24px;height:24px;object-fit:contain}
 .bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
-.bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:800;letter-spacing:.3px}
+.bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:700;letter-spacing:.3px;font-family:'RadikalWP-poppins',Arial,sans-serif}
 
-/* === نمودار === */
 .chart-wrap{
   position:relative;
   width:100%;
@@ -93,12 +94,12 @@ body{
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;transform:translateZ(0)}
 .multiplier-overlay{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
 .multiplier{
-  font-size:clamp(46px,12vw,68px);
-  font-weight:800;
+  font-size:clamp(48px,13vw,72px);
+  font-weight:700;
   color:#1f232b;
   direction:ltr;
   letter-spacing:-1px;
-  font-family:'Segoe UI','Roboto','Helvetica Neue',Arial,sans-serif;
+  font-family:'RadikalWP-poppins','Roboto',Arial,sans-serif;
   will-change:transform;
   text-shadow:0 2px 8px rgba(0,0,0,.06);
 }
@@ -115,21 +116,20 @@ body{
   background:rgba(255,255,255,.95);
   color:var(--ink);
   font-size:13px;
-  font-weight:800;
+  font-weight:700;
   padding:5px 16px;
   border-radius:9px;
   border:1px solid var(--line);
   direction:ltr;
   z-index:3;
-  font-family:'Segoe UI',Arial,sans-serif;
+  font-family:'RadikalWP-poppins',Arial,sans-serif;
   box-shadow:0 2px 8px rgba(0,0,0,.06);
 }
 .countdown.hide{display:none}
 
-/* === بخش شرط === */
 .bet-section{margin-top:10px;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
 .bet-label{font-size:11.5px;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.bet-label .bet-bal{font-size:11px;color:var(--orange);font-weight:800;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:3px 10px;border-radius:999px}
+.bet-label .bet-bal{font-size:11px;color:var(--orange);font-weight:700;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:3px 10px;border-radius:999px}
 .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
 .quick-btn:active{transform:scale(.95);background:#efece4}
@@ -140,7 +140,7 @@ body{
 .slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:3;pointer-events:none}
 .amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:0 12px}
 .amount-input-row img.coin{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
-.amount-input-row input{flex:1;min-width:0;padding:13px 8px;border:0;background:transparent;color:var(--ink);font-size:17px;font-weight:800;text-align:center;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;outline:none;letter-spacing:.8px}
+.amount-input-row input{flex:1;min-width:0;padding:13px 8px;border:0;background:transparent;color:var(--ink);font-size:17px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.8px}
 .amount-input-row input:disabled{opacity:.5}
 .bet-btn{
   width:100%;
@@ -148,7 +148,7 @@ body{
   border-radius:14px;
   padding:15px;
   font-size:16.5px;
-  font-weight:800;
+  font-weight:700;
   cursor:pointer;
   font-family:inherit;
   margin-top:10px;
@@ -176,22 +176,21 @@ body{
 }
 .bet-btn:disabled{opacity:.5;cursor:not-allowed}
 .bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;line-height:1.15}
-.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:800;direction:ltr;font-family:'Segoe UI',Arial,sans-serif}
+.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:700;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
 .bet-btn.cashout .cashout-line .co-amt{font-size:12px;font-weight:700;opacity:.95;direction:ltr}
-.bet-btn.cashout .cashout-label{font-size:14.5px;font-weight:800;margin-bottom:2px}
+.bet-btn.cashout .cashout-label{font-size:14.5px;font-weight:700;margin-bottom:2px}
 .bet-msg{font-size:12px;text-align:center;margin-top:7px;min-height:14px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
 
-/* === پنل برداشت خودکار === */
 .auto-panel{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:10px}
-.auto-head .auto-title{color:var(--ink);font-size:12.5px;font-weight:800}
+.auto-head .auto-title{color:var(--ink);font-size:12.5px;font-weight:700}
 .auto-head .auto-sub{font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
 .auto-row{display:flex;gap:8px;align-items:center}
 .auto-input-wrap{position:relative;flex:0 0 auto}
-.auto-input-wrap::after{content:"x";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:800;color:var(--muted);pointer-events:none}
-.auto-input{width:88px;flex:0 0 auto;padding:10px 6px 10px 22px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:15.5px;font-weight:800;text-align:center;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;outline:none;letter-spacing:.5px}
+.auto-input-wrap::after{content:"x";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:700;color:var(--muted);pointer-events:none}
+.auto-input{width:88px;flex:0 0 auto;padding:10px 6px 10px 22px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:15.5px;font-weight:700;text-align:center;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif;outline:none;letter-spacing:.5px}
 .auto-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,147,15,.1)}
 .auto-slider{flex:1;min-width:0}
 .auto-track{position:relative;height:12px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -202,9 +201,8 @@ body{
 .auto-quick .aq-btn:active{transform:scale(.94);background:#efece4}
 .auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
 .auto-hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
-.auto-hint b{color:var(--orange);font-weight:800}
+.auto-hint b{color:var(--orange);font-weight:700}
 
-/* === تب‌ها و جدول === */
 .tabs-section{margin-top:12px}
 .tabs-head{display:flex;gap:8px;margin-bottom:10px}
 .tab-btn{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:11px;padding:10px 6px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
@@ -212,18 +210,17 @@ body{
 .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
 .rtable{width:100%;border-collapse:collapse;font-size:12.5px}
 .rtable th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:11px;padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-.rtable td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr;font-family:'Segoe UI',Arial,sans-serif}
+.rtable td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
 .rtable tr:last-child td{border-bottom:0}
-.rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:12px;font-family:inherit}
+.rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:12px;font-family:'RadikalWP-poppins',Tahoma,Arial,sans-serif}
 .rtable td.hi{color:var(--green)}
 .rtable td.lo{color:var(--red)}
 .rtable td.me{color:var(--orange)}
-.rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
+.rtable td.lost{color:var(--red);opacity:.95;font-weight:700}
 .rtable .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;direction:rtl;font-weight:400}
 
-/* === رنگ‌های جدید جدول بازیکنان === */
 .p-gold{color:var(--orange) !important}
-.p-gold-me{color:#ffb84d !important;font-weight:800}
+.p-gold-me{color:#ffb84d !important;font-weight:700}
 .p-win{color:var(--green) !important}
 .p-lose{color:var(--red) !important}
 
@@ -232,7 +229,7 @@ body{
   .rtable th{font-size:10.5px;padding:8px 2px}
   .rtable td{padding:8px 2px}
   .auto-input{width:78px;font-size:14px}
-  .multiplier{font-size:clamp(40px,12vw,56px)}
+  .multiplier{font-size:clamp(42px,12vw,58px)}
 }
 </style>
 </head>
@@ -380,10 +377,9 @@ function nowServerSec(){
   return (Date.now() - serverTimeOffsetMs) / 1000;
 }
 
-// ====== پمپ خط نمودار ======
 let pumpedCurveEnd = 0;
 let lastPumpUpdate = 0;
-const PUMP_INTERVAL_MS = 100; // هر 100ms یه تیک
+const PUMP_INTERVAL_MS = 100;
 
 function updatePump(){
   if(roundPhase !== 'running' || !pathStarted){
@@ -395,7 +391,6 @@ function updatePump(){
   lastPumpUpdate = now;
   const target = Math.max(0, nowServerSec() - roundStartTs);
   if(target > pumpedCurveEnd){
-    // گام‌های کوچیک برای حس پمپ
     pumpedCurveEnd = target;
   }
 }
@@ -1113,21 +1108,14 @@ function renderPlayers(){
     tbody.dataset.empty = '0';
   }
 
-  // === مرتب‌سازی جدید ===
-  // ۱. کسایی که هنوز برداشت نزدن (cashed=false) → بالا، بر اساس مبلغ (بالاتر بالا)
-  // ۲. کسایی که برداشت زدن (cashed=true) → ته، بر اساس ضریب (بالاتر بالا)
-  // ۳. بازنده‌ها (بعد از انفجار) → ترتیب ثابت (همون ترتیب قبلی)
   const isCrashed = (roundPhase === 'crashed');
   arr.sort((a,b)=>{
     const aCashed = !!a.cashed;
     const bCashed = !!b.cashed;
-    // برداشت‌کننده‌ها ته
     if(aCashed !== bCashed) return aCashed ? 1 : -1;
-    // هر دو برداشت کردن → بر اساس ضریب (بالاتر بالا)
     if(aCashed && bCashed){
       return (b.cashedAt || 0) - (a.cashedAt || 0);
     }
-    // هیچ‌کدوم برداشت نکردن → بر اساس مبلغ (بالاتر بالا)
     return (b.bet || 0) - (a.bet || 0);
   });
 
@@ -1153,7 +1141,6 @@ function renderPlayers(){
     nameTd.className = 'name';
 
     if(p.cashed){
-      // برنده → سبز
       const finalAmt = Math.round((p.bet||0) * (p.cashedAt||1));
       nameTd.classList.add('p-win');
       multTd.textContent = (p.cashedAt||0).toFixed(2) + 'x';
@@ -1163,7 +1150,6 @@ function renderPlayers(){
       finalTd.textContent = fmtNum(finalAmt);
       finalTd.className = 'p-win';
     } else if(isCrashed){
-      // باخت → قرمز
       nameTd.classList.add('p-lose');
       multTd.textContent = '-';
       multTd.className = 'p-lose';
@@ -1172,8 +1158,6 @@ function renderPlayers(){
       finalTd.textContent = '-';
       finalTd.className = 'p-lose';
     } else {
-      // هنوز بازی در جریانه — همه قهوه‌ای طلایی
-      // خود پلیر → روشن‌تر
       const goldCls = me ? 'p-gold-me' : 'p-gold';
       nameTd.classList.add(goldCls);
       multTd.textContent = '-';
@@ -1839,16 +1823,17 @@ function drawFrame(){
     nowElapsed = 0;
   }
 
+  // === تغییر: خط به سقف برسه ===
   let targetYMax, targetXMax;
   if(roundPhase === 'idle' || roundPhase === 'betting'){
     targetYMax = 1.5;
     targetXMax = 10;
   } else {
-    targetYMax = Math.max(1.5, curM * 1.15);
+    targetYMax = Math.max(1.5, curM * 1.02);
     targetXMax = Math.max(10, nowElapsed * 1.35);
   }
 
-  _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 4);
+  _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 2);
   if(_axisYMax < 1.5) _axisYMax = 1.5;
   _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 4);
   if(_axisXMax < 10) _axisXMax = 10;
@@ -1868,7 +1853,7 @@ function drawFrame(){
   ctx.stroke();
 
   ctx.fillStyle = '#8a8780';
-  ctx.font = '10px "Segoe UI", Tahoma, Arial, sans-serif';
+  ctx.font = '10px "RadikalWP-poppins", Tahoma, Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   const xStep = pickTimeStep(_axisXMax);
@@ -1933,7 +1918,6 @@ function drawFrame(){
   }
 
   if(pts.length >= 2){
-    // گرادیان زیر خط
     const grd = ctx.createLinearGradient(0, 0, 0, H);
     if(crashed){
       grd.addColorStop(0, 'rgba(226,59,78,0.16)');
@@ -1951,7 +1935,6 @@ function drawFrame(){
     ctx.closePath();
     ctx.fill();
 
-    // خط
     const lineColor = crashed ? '#e23b4e' : '#d4b800';
     const lineWidth = crashed ? 4.5 : 4;
     strokeLine(pts, lineColor, lineWidth);
