@@ -17,19 +17,14 @@
   --muted:#8a8780;
   --gold:#d4b800;
   --gold-dark:#b89e00;
-  --gold-light:#f0dc00;
   --green:#1fa855;
-  --green-light:#27c96a;
   --red:#e23b4e;
-  --red-light:#ff5a6e;
   --orange:#f0930f;
   --orange-light:#ffb84d;
   --orange-dark:#d97d00;
   --panel:#ffffff;
   --panel2:#faf8f3;
   --input:#ffffff;
-  --btn-orange:#f0a500;
-  --btn-orange-dark:#cc8800;
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
@@ -79,7 +74,7 @@ body{
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
 .bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:700;letter-spacing:.3px;font-family:'RadikalWP-poppins',Arial,sans-serif}
 
-/* === نمودار ساده و تمیز (بدون قاب) === */
+/* ====== نمودار: سفید یکدست، بدون قاب ====== */
 .chart-wrap{
   position:relative;
   width:100%;
@@ -87,7 +82,6 @@ body{
   background:#ffffff;
   contain:layout paint;
 }
-.chart-wrap.crashed{ /* بدون تغییر ظاهری */ }
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;transform:translateZ(0)}
 .multiplier-overlay{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
 .multiplier{
@@ -152,23 +146,10 @@ body{
   will-change:transform;
   transition:transform .1s;
 }
-.bet-btn.place{
-  background:linear-gradient(180deg,#ffb84d,#f0930f);
-  color:#fff;
-  box-shadow:0 5px 0 #cc7000,0 8px 20px rgba(240,147,15,.25);
-}
+.bet-btn.place{background:linear-gradient(180deg,#ffb84d,#f0930f);color:#fff;box-shadow:0 5px 0 #cc7000,0 8px 20px rgba(240,147,15,.25)}
 .bet-btn.place:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #cc7000}
-.bet-btn.cancel{
-  background:#6b7280;
-  color:#fff;
-  box-shadow:0 5px 0 #3f4552,0 8px 18px rgba(0,0,0,.1);
-}
-.bet-btn.cashout{
-  background:linear-gradient(180deg,#27c96a,#1fa855);
-  color:#fff;
-  box-shadow:0 5px 0 #157a3d,0 8px 20px rgba(31,168,85,.25);
-  padding:11px 12px;
-}
+.bet-btn.cancel{background:#6b7280;color:#fff;box-shadow:0 5px 0 #3f4552,0 8px 18px rgba(0,0,0,.1)}
+.bet-btn.cashout{background:linear-gradient(180deg,#27c96a,#1fa855);color:#fff;box-shadow:0 5px 0 #157a3d,0 8px 20px rgba(31,168,85,.25);padding:11px 12px}
 .bet-btn:disabled{opacity:.5;cursor:not-allowed}
 .bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;line-height:1.15}
 .bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:700;direction:ltr;font-family:'RadikalWP-poppins',Arial,sans-serif}
@@ -355,7 +336,8 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-let growthRate = 0.065;  // کمی سریع‌تر از قبل
+// ====== growth_rate مطابق جدول مرجع: 0.0582 ======
+let growthRate = 0.0582;
 let roundStartTs = 0;
 let serverTimeOffsetMs = 0;
 
@@ -372,32 +354,16 @@ function nowServerSec(){
   return (Date.now() - serverTimeOffsetMs) / 1000;
 }
 
-// ====== نمودار: خط جدید فقط روی نقاط قبلی اضافه می‌شه ======
-let pumpedCurveEnd = 0;
-let lastPumpUpdate = 0;
-const PUMP_INTERVAL_MS = 180; // گام‌های پمپ
+// ====== نقطه‌ی شروع خط ======
+let curvePoints = [];   // {t, m} - نقاط ذخیره‌شده برای spline
+let lastCurveEnd = 0;   // آخرین زمان رسم‌شده
 
-// آرایه‌ی نقاط رسم‌شده (حفظ می‌شن)
-let drawnPoints = [];  // {t, m}  (زمان و ضریب)
-let drawnUpToT = 0;    // تا چه زمانی رسم شده
-
-function resetDrawnPoints(){
-  drawnPoints = [];
-  drawnUpToT = 0;
-}
-
-function updatePump(){
-  if(roundPhase !== 'running' || !pathStarted){
-    pumpedCurveEnd = 0;
-    return;
-  }
-  const now = performance.now();
-  if(now - lastPumpUpdate < PUMP_INTERVAL_MS) return;
-  lastPumpUpdate = now;
-  const target = Math.max(0, nowServerSec() - roundStartTs);
-  if(target > pumpedCurveEnd){
-    pumpedCurveEnd = target;
-  }
+function resetCurve(){
+  curvePoints = [];
+  lastCurveEnd = 0;
+  // نقطه‌ی شروع (0, 1.0)
+  curvePoints.push({ t: 0, m: 1.0 });
+  lastCurveEnd = 0;
 }
 
 function getUserId(){
@@ -543,9 +509,7 @@ function resetAll(){
   explosionFlash = 0;
   _axisYMax = 1.5;
   _axisXMax = 10;
-  pumpedCurveEnd = 0;
-  lastPumpUpdate = 0;
-  resetDrawnPoints();
+  resetCurve();
 }
 
 function computePlotMetrics(){
@@ -775,7 +739,6 @@ function handleWSMessage(msg){
           crashFrozenM = cp;
           roundPhase = "crashed";
           spawnExplosion();
-          document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
           finalizeRoundOnCrash();
           renderBetButton();
@@ -832,7 +795,6 @@ function handleWSMessage(msg){
         if(bettingDeadline <= performance.now()){
           bettingDeadline = performance.now() + BETTING_SECONDS * 1000;
         }
-        document.getElementById('chartWrap').classList.remove('crashed');
         schedulePlayersRender();
         renderBetButton();
       }
@@ -863,17 +825,10 @@ function handleWSMessage(msg){
           roundPhase = "crashed";
           cashoutInFlight = false;
           spawnExplosion();
-          document.getElementById('chartWrap').classList.add('crashed');
           renderMultiplier();
           finalizeRoundOnCrash();
           renderBetButton();
           refreshBalanceOnly();
-          setTimeout(()=>{
-            if(roundPhase === 'crashed'){
-              document.getElementById('chartWrap').classList.remove('crashed');
-              drawFrame();
-            }
-          }, 1800);
         }
       }
       renderState();
@@ -932,17 +887,10 @@ function handleWSMessage(msg){
         crashFrozenM = cp;
       }
       spawnExplosion();
-      document.getElementById('chartWrap').classList.add('crashed');
       renderMultiplier();
       finalizeRoundOnCrash();
       renderBetButton();
       refreshBalanceOnly();
-      setTimeout(()=>{
-        if(roundPhase === 'crashed'){
-          document.getElementById('chartWrap').classList.remove('crashed');
-          drawFrame();
-        }
-      }, 1800);
       break;
 
     case "balance":
@@ -1304,9 +1252,6 @@ function resizeCanvas(){
   canvas.height = Math.round(rect.height * _dpr);
   ctx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
   computePlotMetrics();
-  // با تغییر اندازه، نقاط رسم‌شده رو دوباره محاسبه کن
-  resetDrawnPoints();
-  drawnUpToT = pumpedCurveEnd;
   drawFrame();
 }
 
@@ -1342,8 +1287,8 @@ function startRenderLoop(){
       if(!pathStarted){
         drawFrame();
       } else {
-        updatePump();
-        const elapsed = pumpedCurveEnd;
+        // ضریب کاملاً از time - roundStartTs (بدون پمپ)
+        const elapsed = Math.max(0, nowServerSec() - roundStartTs);
         let m = multiplierAt(elapsed);
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
         if(m < 1.0) m = 1.0;
@@ -1797,6 +1742,35 @@ function fmtAxisY(v){
   return Math.round(v / 1000) + 'k x';
 }
 
+// ====== رسم منحنی نرم با Catmull-Rom ======
+function drawSmoothCurve(points, color, lineWidth){
+  if(points.length < 2) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  if(points.length === 2){
+    ctx.lineTo(points[1].x, points[1].y);
+    ctx.stroke();
+    return;
+  }
+  for(let i = 0; i < points.length - 1; i++){
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    // Catmull-Rom به Bezier مکعبی
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
+  }
+  ctx.stroke();
+}
+
 function drawFrame(){
   if(!ctx || !canvas) return;
   const W = _canvasW;
@@ -1813,28 +1787,24 @@ function drawFrame(){
     nowElapsed = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
     curM = displayMultiplier;
-    nowElapsed = pumpedCurveEnd;
+    nowElapsed = Math.max(0, nowServerSec() - roundStartTs);
   } else {
     nowElapsed = 0;
   }
 
-  // محور پله‌ای: وقتی خط به ۹۵٪ سقف رسید، سقف می‌پره
-  if(roundPhase === 'running' && curM >= _axisYMax * 0.95){
-    _axisYMax = Math.max(_axisYMax * 1.5, curM * 1.15);
-    resetDrawnPoints();  // نقاط با محور جدید بازمحاسبه می‌شن
-    drawnUpToT = Math.max(0, nowElapsed - 0.5);
-  }
-  let targetXMax;
+  // سقف نرم (بدون پرش)
+  let targetYMax, targetXMax;
   if(roundPhase === 'idle' || roundPhase === 'betting'){
+    targetYMax = 1.5;
     targetXMax = 10;
-    _axisYMax = 1.5;
-    resetDrawnPoints();
   } else {
+    targetYMax = Math.max(1.5, curM * 1.15);
     targetXMax = Math.max(10, nowElapsed * 1.35);
   }
-  _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 4);
-  if(_axisXMax < 10) _axisXMax = 10;
+  _axisYMax += (targetYMax - _axisYMax) * Math.min(1, frameDt * 2.5);
   if(_axisYMax < 1.5) _axisYMax = 1.5;
+  _axisXMax += (targetXMax - _axisXMax) * Math.min(1, frameDt * 3);
+  if(_axisXMax < 10) _axisXMax = 10;
 
   const padL = PAD_L, padR = PAD_R, padB = PAD_B, padT = PAD_T;
   const plotW = _plotW, plotH = _plotH;
@@ -1842,7 +1812,7 @@ function drawFrame(){
   const baseY = _baseY;
   const x0 = padL, y0 = baseY;
 
-  // محورها — خط‌های نازک خاکستری
+  // محورها
   ctx.strokeStyle = '#e3e0d8';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1890,53 +1860,45 @@ function drawFrame(){
     return;
   }
 
-  // ====== رسم خط: فقط خط جدید اضافه می‌شه ======
+  // ====== رسم منحنی ======
   let curveEnd = nowElapsed;
   if(crashed && crashFrozen){
     curveEnd = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
-    curveEnd = pumpedCurveEnd;
+    curveEnd = Math.max(0, nowServerSec() - roundStartTs);
   }
 
-  // نقاط جدید رو اضافه کن (فقط از drawnUpToT به بعد)
-  if(curveEnd > drawnUpToT){
-    const fromT = drawnUpToT;
+  // نقاط جدید رو اضافه کن
+  if(curvePoints.length === 0) resetCurve();
+
+  const minStep = 0.15; // هر ۱۵۰ms یه نقطه (نرم)
+  if(curveEnd > lastCurveEnd + minStep){
+    const fromT = lastCurveEnd;
     const toT = curveEnd;
-    const stepSize = Math.max(0.02, (toT - fromT) / 10); // ۱۰ نقطه در هر گام
+    const stepSize = Math.max(minStep, (toT - fromT) / 8);
     let t = fromT + stepSize;
     while(t < toT){
       let m = multiplierAt(t);
       if(crashPoint > 0 && m > crashPoint) m = crashPoint;
-      drawnPoints.push({ t, m });
+      curvePoints.push({ t, m });
       t += stepSize;
     }
     let lastM = multiplierAt(toT);
     if(crashPoint > 0 && lastM > crashPoint) lastM = crashPoint;
     if(crashed && crashFrozen) lastM = crashFrozenM;
-    drawnPoints.push({ t: toT, m: lastM });
-    drawnUpToT = toT;
+    curvePoints.push({ t: toT, m: lastM });
+    lastCurveEnd = toT;
   }
 
-  // فقط خط از نقاط رسم‌شده بکش (بدون گرادیان، بدون دایره)
-  if(drawnPoints.length >= 2){
+  // تبدیل به پیکسل و رسم
+  if(curvePoints.length >= 2){
+    const ptsPx = curvePoints.map(p => toPxT(p.t, p.m));
     const lineColor = crashed ? '#e23b4e' : '#d4b800';
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    let first = true;
-    for(let i = 0; i < drawnPoints.length; i++){
-      const p = drawnPoints[i];
-      const px = toPxT(p.t, p.m);
-      if(first){ ctx.moveTo(px.x, px.y); first = false; }
-      else ctx.lineTo(px.x, px.y);
-    }
-    ctx.stroke();
+    drawSmoothCurve(ptsPx, lineColor, 2.5);
   }
 
-  if(crashed && drawnPoints.length > 0){
-    const lastP = drawnPoints[drawnPoints.length - 1];
+  if(crashed && curvePoints.length > 0){
+    const lastP = curvePoints[curvePoints.length - 1];
     const lastPt = toPxT(lastP.t, lastP.m);
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
     ctx.beginPath();
