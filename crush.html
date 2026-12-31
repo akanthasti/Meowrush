@@ -8,129 +8,231 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#f4f5f7;--card:#ffffff;--line:#d9dce2;--line2:#c3c7d1;--ink:#1f232b;--muted:#7d8494;
-  --gold:#c9a227;--green:#1fa855;--red:#e23b4e;--orange:#e59400;--panel:#ffffff;--panel2:#f7f8fa;
-  --input:#ffffff;--btn-orange:#f0930f;
+  --bg:#f7f5f0;
+  --card:#ffffff;
+  --line:#e5e2db;
+  --line2:#d5d2cb;
+  --ink:#1f232b;
+  --muted:#8a8780;
+  --gold:#d4b800;
+  --gold-dark:#b89e00;
+  --gold-light:#f0dc00;
+  --green:#1fa855;
+  --green-light:#27c96a;
+  --red:#e23b4e;
+  --red-light:#ff5a6e;
+  --orange:#f0930f;
+  --orange-light:#ffb84d;
+  --orange-dark:#d97d00;
+  --panel:#ffffff;
+  --panel2:#faf8f3;
+  --input:#ffffff;
+  --btn-orange:#f0a500;
+  --btn-orange-dark:#cc8800;
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden}
-body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:'Segoe UI','Roboto','Helvetica Neue',Tahoma,Arial,sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
 .app{width:min(100%,520px);margin:auto;padding:0 0 16px;position:relative}
 #loadingScreen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 #loadingScreen.hide{display:none}
 .load-logo{width:80px;height:80px;margin-bottom:16px;display:grid;place-items:center;font-size:56px}
-.load-title{font-size:18px;font-weight:900;margin-bottom:6px}
+.load-title{font-size:18px;font-weight:800;margin-bottom:6px}
 .load-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
-.load-bar-wrap{width:min(80%,300px);height:6px;background:#e3e5ea;border-radius:6px;overflow:hidden}
-.load-bar{height:100%;width:0%;background:linear-gradient(90deg,#f0930f,#ffc83d);border-radius:6px;transition:width .3s ease}
+.load-bar-wrap{width:min(80%,300px);height:6px;background:#e9e5db;border-radius:6px;overflow:hidden}
+.load-bar{height:100%;width:0%;background:linear-gradient(90deg,#f0a500,#ffc83d);border-radius:6px;transition:width .3s ease}
 .load-pct{margin-top:8px;font-size:11px;color:var(--muted);font-weight:700}
 #entryScreen{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg)}
 #entryScreen.show{display:flex}
-.entry-card{width:min(100%,360px);border-radius:16px;padding:24px 20px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08)}
-.entry-icon{width:72px;height:72px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:40px}
-.entry-title{font-size:18px;font-weight:900;margin:0 0 6px}
-.entry-desc{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 14px}
-.entry-desc b{color:var(--orange)}
-.entry-balance{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;font-size:12px}
-.entry-balance .k{color:var(--muted);display:flex;align-items:center;gap:6px}
+.entry-card{width:min(100%,360px);border-radius:18px;padding:26px 22px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.entry-icon{width:72px;height:72px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:38px}
+.entry-title{font-size:18px;font-weight:800;margin:0 0 8px}
+.entry-desc{font-size:12.5px;color:var(--muted);line-height:1.85;margin:0 0 16px}
+.entry-desc b{color:var(--orange);font-weight:700}
+.entry-balance{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+.entry-balance .k{color:var(--muted);display:flex;align-items:center;gap:7px}
 .entry-balance .k img{width:18px;height:18px}
-.entry-balance .v{font-weight:900;color:var(--orange);font-size:15px;direction:ltr}
-.entry-btn{width:100%;border:0;border-radius:12px;padding:13px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;background:var(--btn-orange);color:#fff}
-.entry-btn:disabled{opacity:.45;cursor:not-allowed}
-.entry-btn:active:not(:disabled){transform:scale(.97)}
+.entry-balance .v{font-weight:800;color:var(--orange);font-size:16px;direction:ltr;letter-spacing:.3px}
+.entry-btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;background:linear-gradient(180deg,var(--orange-light),var(--orange));color:#fff;box-shadow:0 4px 0 var(--orange-dark),0 6px 16px rgba(240,147,15,.25)}
+.entry-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.entry-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--orange-dark)}
 .entry-msg{font-size:12px;color:var(--red);margin-top:10px;min-height:16px;font-weight:700}
 .entry-back{margin-top:14px;background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
 #gameScreen{display:none;padding:0 10px}
 #gameScreen.show{display:block}
 .game-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 6px}
-.game-topbar .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.game-topbar .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;box-shadow:0 3px 10px rgba(0,0,0,.05)}
 .game-topbar .back:active{transform:scale(.93)}
 .game-topbar .back svg{width:18px;height:18px}
-.bal-pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-right:auto;min-width:140px}
+.bal-pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;box-shadow:0 3px 12px rgba(0,0,0,.05);margin-right:auto;min-width:140px}
 .bal-pill img.coin{width:24px;height:24px;object-fit:contain}
 .bal-pill .bal-col{display:flex;flex-direction:column;line-height:1.15;direction:ltr}
 .bal-pill .bal-col small{font-size:9px;color:var(--muted);direction:rtl;text-align:left}
-.bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:900;letter-spacing:.3px}
-.chart-wrap{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05);contain:layout paint}
-.chart-wrap.crashed{border-color:rgba(226,59,78,.5);box-shadow:0 8px 26px rgba(226,59,78,.2)}
+.bal-pill .bal-col strong{font-size:14px;color:var(--orange);font-weight:800;letter-spacing:.3px}
+
+/* === نمودار === */
+.chart-wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/10;
+  border-radius:16px;
+  border:1px solid var(--line);
+  overflow:hidden;
+  background:#fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.04);
+  contain:layout paint;
+}
+.chart-wrap.crashed{border-color:rgba(226,59,78,.5);box-shadow:0 6px 22px rgba(226,59,78,.18)}
 #crashCanvas{width:100%;height:100%;display:block;position:relative;z-index:1;transform:translateZ(0)}
 .multiplier-overlay{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
-.multiplier{font-size:clamp(42px,11vw,62px);font-weight:900;color:#1f232b;direction:ltr;letter-spacing:0;font-family:Arial,Helvetica,sans-serif;will-change:transform}
+.multiplier{
+  font-size:clamp(46px,12vw,68px);
+  font-weight:800;
+  color:#1f232b;
+  direction:ltr;
+  letter-spacing:-1px;
+  font-family:'Segoe UI','Roboto','Helvetica Neue',Arial,sans-serif;
+  will-change:transform;
+  text-shadow:0 2px 8px rgba(0,0,0,.06);
+}
 .multiplier.cashed{color:var(--green)}
 .multiplier.crashed{color:var(--red)}
 .multiplier.bump{animation:multBump .22s ease-out}
 @keyframes multBump{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}
-.status-line{font-size:11px;color:var(--muted);margin-top:2px;font-weight:700}
-.countdown{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:var(--ink);font-size:13px;font-weight:900;padding:4px 14px;border-radius:8px;border:1px solid var(--line);direction:ltr;z-index:3;font-family:Arial,Helvetica,sans-serif}
+.status-line{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:700}
+.countdown{
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,.95);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:800;
+  padding:5px 16px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  direction:ltr;
+  z-index:3;
+  font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
 .countdown.hide{display:none}
-.bet-section{margin-top:10px;border-radius:14px;padding:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.05)}
-.bet-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.bet-label .bet-bal{font-size:10.5px;color:var(--orange);font-weight:800;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:2px 9px;border-radius:999px}
-.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-.quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 4px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}
-.quick-btn:active{transform:scale(.95)}
+
+/* === بخش شرط === */
+.bet-section{margin-top:10px;border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.bet-label{font-size:11.5px;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.bet-label .bet-bal{font-size:11px;color:var(--orange);font-weight:800;direction:ltr;background:#fff7e6;border:1px solid #f3d896;padding:3px 10px;border-radius:999px}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.quick-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:9px 4px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.quick-btn:active{transform:scale(.95);background:#efece4}
 .quick-btn:disabled{opacity:.4;cursor:not-allowed}
-.slider-wrap{margin:6px 0 4px}
-.slider-track{position:relative;height:14px;border-radius:8px;background:#e8eaee;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
-.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f0930f,#ffc83d);pointer-events:none}
-.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #f0930f;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3;pointer-events:none}
-.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.slider-wrap{margin:8px 0 6px}
+.slider-track{position:relative;height:14px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
+.slider-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--orange-light));pointer-events:none}
+.slider-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:3;pointer-events:none}
+.amount-input-row{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:0 12px}
 .amount-input-row img.coin{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
-.amount-input-row input{flex:1;min-width:0;padding:12px 6px;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.6px}
+.amount-input-row input{flex:1;min-width:0;padding:13px 8px;border:0;background:transparent;color:var(--ink);font-size:17px;font-weight:800;text-align:center;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;outline:none;letter-spacing:.8px}
 .amount-input-row input:disabled{opacity:.5}
-.bet-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:10px;position:relative;overflow:hidden;box-shadow:0 6px 0 #b06d00, 0 10px 20px rgba(0,0,0,.1);will-change:transform}
-.bet-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 4px 0 #b06d00, 0 6px 14px rgba(0,0,0,.1)}
-.bet-btn.place{background:var(--btn-orange);color:#fff}
-.bet-btn.cancel{background:#6b7280;color:#fff;box-shadow:0 6px 0 #3f4552, 0 10px 20px rgba(0,0,0,.1)}
-.bet-btn.cashout{background:#1fa855;color:#fff;box-shadow:0 6px 0 #137a3c, 0 10px 20px rgba(0,0,0,.1);padding:10px 12px}
+.bet-btn{
+  width:100%;
+  border:0;
+  border-radius:14px;
+  padding:15px;
+  font-size:16.5px;
+  font-weight:800;
+  cursor:pointer;
+  font-family:inherit;
+  margin-top:10px;
+  position:relative;
+  overflow:hidden;
+  will-change:transform;
+  transition:transform .1s;
+}
+.bet-btn.place{
+  background:linear-gradient(180deg,#ffb84d,#f0930f);
+  color:#fff;
+  box-shadow:0 5px 0 #cc7000,0 8px 20px rgba(240,147,15,.25);
+}
+.bet-btn.place:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #cc7000}
+.bet-btn.cancel{
+  background:#6b7280;
+  color:#fff;
+  box-shadow:0 5px 0 #3f4552,0 8px 18px rgba(0,0,0,.1);
+}
+.bet-btn.cashout{
+  background:linear-gradient(180deg,#27c96a,#1fa855);
+  color:#fff;
+  box-shadow:0 5px 0 #157a3d,0 8px 20px rgba(31,168,85,.25);
+  padding:11px 12px;
+}
 .bet-btn:disabled{opacity:.5;cursor:not-allowed}
-.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;line-height:1.15}
-.bet-btn.cashout .cashout-line .co-mult{font-size:16px;font-weight:900;direction:ltr}
-.bet-btn.cashout .cashout-line .co-amt{font-size:11.5px;font-weight:800;opacity:.9;direction:ltr}
-.bet-btn.cashout .cashout-label{font-size:14px;font-weight:900;margin-bottom:2px}
-.bet-msg{font-size:11.5px;text-align:center;margin-top:6px;min-height:14px;font-weight:700}
+.bet-btn.cashout .cashout-line{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;line-height:1.15}
+.bet-btn.cashout .cashout-line .co-mult{font-size:17px;font-weight:800;direction:ltr;font-family:'Segoe UI',Arial,sans-serif}
+.bet-btn.cashout .cashout-line .co-amt{font-size:12px;font-weight:700;opacity:.95;direction:ltr}
+.bet-btn.cashout .cashout-label{font-size:14.5px;font-weight:800;margin-bottom:2px}
+.bet-msg{font-size:12px;text-align:center;margin-top:7px;min-height:14px;font-weight:700}
 .bet-msg.err{color:var(--red)}
 .bet-msg.ok{color:var(--green)}
-.auto-panel{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
-.auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}
-.auto-head .auto-title{color:var(--ink);font-size:12px}
-.auto-head .auto-sub{font-size:10px;color:var(--muted);font-weight:400}
+
+/* === پنل برداشت خودکار === */
+.auto-panel{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.auto-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:10px}
+.auto-head .auto-title{color:var(--ink);font-size:12.5px;font-weight:800}
+.auto-head .auto-sub{font-size:10.5px;color:var(--muted);font-weight:400;margin-top:2px}
 .auto-row{display:flex;gap:8px;align-items:center}
 .auto-input-wrap{position:relative;flex:0 0 auto}
-.auto-input-wrap::after{content:"x";position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:var(--muted);pointer-events:none}
-.auto-input{width:86px;flex:0 0 auto;padding:9px 6px 9px 20px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:15px;font-weight:900;text-align:center;direction:ltr;font-family:inherit;outline:none;letter-spacing:.4px}
-.auto-input:focus{border-color:#f0930f}
+.auto-input-wrap::after{content:"x";position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:800;color:var(--muted);pointer-events:none}
+.auto-input{width:88px;flex:0 0 auto;padding:10px 6px 10px 22px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--orange);font-size:15.5px;font-weight:800;text-align:center;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;outline:none;letter-spacing:.5px}
+.auto-input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,147,15,.1)}
 .auto-slider{flex:1;min-width:0}
-.auto-track{position:relative;height:12px;border-radius:8px;background:#e8eaee;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
-.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#f0930f,#ffc83d);pointer-events:none}
-.auto-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #f0930f;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:3;pointer-events:none}
-.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
-.auto-quick .aq-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:6px 2px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;direction:ltr}
-.auto-quick .aq-btn:active{transform:scale(.94)}
+.auto-track{position:relative;height:12px;border-radius:8px;background:#eeeae0;border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:pointer}
+.auto-fill{position:absolute;top:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--orange),var(--orange-light));pointer-events:none}
+.auto-thumb{position:absolute;top:50%;transform:translate(50%,-50%);width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:3;pointer-events:none}
+.auto-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.auto-quick .aq-btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 2px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;direction:ltr;transition:all .15s}
+.auto-quick .aq-btn:active{transform:scale(.94);background:#efece4}
 .auto-quick .aq-btn:disabled{opacity:.4;cursor:not-allowed}
-.auto-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+.auto-hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.6}
 .auto-hint b{color:var(--orange);font-weight:800}
-.tabs-section{margin-top:10px}
-.tabs-head{display:flex;gap:8px;margin-bottom:8px}
-.tab-btn{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
-.tab-btn.active{background:#fff;color:var(--ink);border-color:#f0930f;box-shadow:0 2px 8px rgba(240,147,15,.15)}
-.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
-.rtable{width:100%;border-collapse:collapse;font-size:12px}
-.rtable th{background:var(--panel2);color:var(--muted);font-weight:800;font-size:10.5px;padding:9px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
-.rtable td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr}
+
+/* === تب‌ها و جدول === */
+.tabs-section{margin-top:12px}
+.tabs-head{display:flex;gap:8px;margin-bottom:10px}
+.tab-btn{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:11px;padding:10px 6px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.tab-btn.active{background:#fff;color:var(--ink);border-color:var(--orange);box-shadow:0 2px 10px rgba(240,147,15,.12)}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.rtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.rtable th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:11px;padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.rtable td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap;direction:ltr;font-family:'Segoe UI',Arial,sans-serif}
 .rtable tr:last-child td{border-bottom:0}
-.rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:10px}
+.rtable td.name{direction:rtl;max-width:94px;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:12px;font-family:inherit}
 .rtable td.hi{color:var(--green)}
 .rtable td.lo{color:var(--red)}
 .rtable td.me{color:var(--orange)}
 .rtable td.lost{color:var(--red);opacity:.95;font-weight:800}
-.rtable .empty{text-align:center;color:var(--muted);padding:16px 8px;font-size:12px;direction:rtl}
+.rtable .empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;direction:rtl;font-weight:400}
+
+/* === رنگ‌های جدید جدول بازیکنان === */
+.p-gold{color:var(--orange) !important}
+.p-gold-me{color:#ffb84d !important;font-weight:800}
+.p-win{color:var(--green) !important}
+.p-lose{color:var(--red) !important}
+
 @media (max-width:380px){
-  .rtable{font-size:11px}
-  .rtable th{font-size:10px;padding:6px 2px}
-  .rtable td{padding:6px 2px}
-  .auto-input{width:76px;font-size:14px}
-  .multiplier{font-size:clamp(36px,11vw,52px)}
+  .rtable{font-size:11.5px}
+  .rtable th{font-size:10.5px;padding:8px 2px}
+  .rtable td{padding:8px 2px}
+  .auto-input{width:78px;font-size:14px}
+  .multiplier{font-size:clamp(40px,12vw,56px)}
 }
 </style>
 </head>
@@ -261,7 +363,6 @@ const AUTO_DEFAULT = 2.00;
 const BETTING_SECONDS = 7;
 const MAX_GAP_MS = 1500;
 
-// ====== ضریب کاملاً از start_ts + growth_rate (سرور-محور) ======
 let growthRate = 0.062;
 let roundStartTs = 0;
 let serverTimeOffsetMs = 0;
@@ -277,6 +378,26 @@ function tFromMultiplier(m){
 }
 function nowServerSec(){
   return (Date.now() - serverTimeOffsetMs) / 1000;
+}
+
+// ====== پمپ خط نمودار ======
+let pumpedCurveEnd = 0;
+let lastPumpUpdate = 0;
+const PUMP_INTERVAL_MS = 100; // هر 100ms یه تیک
+
+function updatePump(){
+  if(roundPhase !== 'running' || !pathStarted){
+    pumpedCurveEnd = 0;
+    return;
+  }
+  const now = performance.now();
+  if(now - lastPumpUpdate < PUMP_INTERVAL_MS) return;
+  lastPumpUpdate = now;
+  const target = Math.max(0, nowServerSec() - roundStartTs);
+  if(target > pumpedCurveEnd){
+    // گام‌های کوچیک برای حس پمپ
+    pumpedCurveEnd = target;
+  }
 }
 
 function getUserId(){
@@ -422,6 +543,8 @@ function resetAll(){
   explosionFlash = 0;
   _axisYMax = 1.5;
   _axisXMax = 10;
+  pumpedCurveEnd = 0;
+  lastPumpUpdate = 0;
 }
 
 function computePlotMetrics(){
@@ -620,15 +743,18 @@ function handleWSMessage(msg){
         }
       }
       if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
-      if(typeof msg.server_ts === 'number' && msg.server_ts > 0) serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
+        const newOffset = Date.now() - msg.server_ts * 1000;
+        if(serverTimeOffsetMs === 0 || Math.abs(newOffset - serverTimeOffsetMs) > 1000){
+          serverTimeOffsetMs = newOffset;
+        }
+      }
 
       if(msg.phase === "running"){
-        if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
+        if(typeof msg.start_ts === 'number' && msg.start_ts > 0 && !pathStarted){
           roundStartTs = msg.start_ts;
-          if(!pathStarted){
-            pathStarted = true;
-            roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
-          }
+          pathStarted = true;
+          roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
         } else if(!pathStarted){
           pathStarted = true;
           roundStartTs = nowServerSec();
@@ -687,7 +813,12 @@ function handleWSMessage(msg){
         }
       }
       if(typeof msg.growth_rate === 'number') growthRate = msg.growth_rate;
-      if(typeof msg.server_ts === 'number' && msg.server_ts > 0) serverTimeOffsetMs = Date.now() - msg.server_ts * 1000;
+      if(typeof msg.server_ts === 'number' && msg.server_ts > 0){
+        const newOffset = Date.now() - msg.server_ts * 1000;
+        if(serverTimeOffsetMs === 0 || Math.abs(newOffset - serverTimeOffsetMs) > 1000){
+          serverTimeOffsetMs = newOffset;
+        }
+      }
       if(msg.phase === "betting"){
         playersMap.clear();
         if(myBet && (myBet.cashed || myBet.cashedAt)){
@@ -705,16 +836,19 @@ function handleWSMessage(msg){
         renderBetButton();
       }
       if(msg.phase === "running"){
+        const wasAlreadyRunning = (roundPhase === "running" && pathStarted);
         resetAll();
         roundPhase = "running";
-        if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
-          roundStartTs = msg.start_ts;
-          pathStarted = true;
-          roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
-        } else {
-          roundStartTs = nowServerSec();
-          pathStarted = true;
-          roundStartLocalMs = performance.now();
+        if(!wasAlreadyRunning){
+          if(typeof msg.start_ts === 'number' && msg.start_ts > 0){
+            roundStartTs = msg.start_ts;
+            pathStarted = true;
+            roundStartLocalMs = performance.now() - Math.max(0, (nowServerSec() - roundStartTs) * 1000);
+          } else {
+            roundStartTs = nowServerSec();
+            pathStarted = true;
+            roundStartLocalMs = performance.now();
+          }
         }
         displayMultiplier = 1.0;
         rawMultiplier = 1.0;
@@ -745,7 +879,6 @@ function handleWSMessage(msg){
       break;
 
     case "tick":
-      // no-op — ticks are computed client-side from start_ts + growth_rate
       break;
 
     case "countdown":
@@ -979,11 +1112,25 @@ function renderPlayers(){
     tbody.innerHTML = '';
     tbody.dataset.empty = '0';
   }
+
+  // === مرتب‌سازی جدید ===
+  // ۱. کسایی که هنوز برداشت نزدن (cashed=false) → بالا، بر اساس مبلغ (بالاتر بالا)
+  // ۲. کسایی که برداشت زدن (cashed=true) → ته، بر اساس ضریب (بالاتر بالا)
+  // ۳. بازنده‌ها (بعد از انفجار) → ترتیب ثابت (همون ترتیب قبلی)
+  const isCrashed = (roundPhase === 'crashed');
   arr.sort((a,b)=>{
-    if(!!a.cashed !== !!b.cashed) return a.cashed ? -1 : 1;
-    if(a.cashed && b.cashed) return (b.cashedAt||0) - (a.cashedAt||0);
-    return (b.bet||0) - (a.bet||0);
+    const aCashed = !!a.cashed;
+    const bCashed = !!b.cashed;
+    // برداشت‌کننده‌ها ته
+    if(aCashed !== bCashed) return aCashed ? 1 : -1;
+    // هر دو برداشت کردن → بر اساس ضریب (بالاتر بالا)
+    if(aCashed && bCashed){
+      return (b.cashedAt || 0) - (a.cashedAt || 0);
+    }
+    // هیچ‌کدوم برداشت نکردن → بر اساس مبلغ (بالاتر بالا)
+    return (b.bet || 0) - (a.bet || 0);
   });
+
   const currentIds = new Set(arr.map(p => String(p.user_id)));
   _playerRowEls.forEach((row, id)=>{
     if(!currentIds.has(id)){
@@ -1003,31 +1150,47 @@ function renderPlayers(){
     const cells = row.children;
     const nameTd = cells[0], multTd = cells[1], betTd = cells[2], finalTd = cells[3];
     nameTd.textContent = p.name || 'Player';
-    nameTd.className = 'name' + (me ? ' me' : '');
+    nameTd.className = 'name';
+
     if(p.cashed){
+      // برنده → سبز
       const finalAmt = Math.round((p.bet||0) * (p.cashedAt||1));
+      nameTd.classList.add('p-win');
       multTd.textContent = (p.cashedAt||0).toFixed(2) + 'x';
-      multTd.className = 'hi';
+      multTd.className = 'p-win';
       betTd.textContent = fmtNum(p.bet||0);
-      betTd.className = '';
+      betTd.className = 'p-win';
       finalTd.textContent = fmtNum(finalAmt);
-      finalTd.className = 'hi';
-    } else {
-      const lost = (roundPhase === 'crashed');
-      const c = lost ? 'lost' : '';
+      finalTd.className = 'p-win';
+    } else if(isCrashed){
+      // باخت → قرمز
+      nameTd.classList.add('p-lose');
       multTd.textContent = '-';
-      multTd.className = c;
+      multTd.className = 'p-lose';
       betTd.textContent = fmtNum(p.bet||0);
-      betTd.className = c;
+      betTd.className = 'p-lose';
       finalTd.textContent = '-';
-      finalTd.className = c;
+      finalTd.className = 'p-lose';
+    } else {
+      // هنوز بازی در جریانه — همه قهوه‌ای طلایی
+      // خود پلیر → روشن‌تر
+      const goldCls = me ? 'p-gold-me' : 'p-gold';
+      nameTd.classList.add(goldCls);
+      multTd.textContent = '-';
+      multTd.className = goldCls;
+      betTd.textContent = fmtNum(p.bet||0);
+      betTd.className = goldCls;
+      finalTd.textContent = '-';
+      finalTd.className = goldCls;
     }
+
     const currentAtIdx = tbody.children[idx];
     if(currentAtIdx !== row){
       tbody.insertBefore(row, currentAtIdx || null);
     }
   });
 }
+
 function renderHistory(){
   const tbody = document.getElementById('historyBody');
   if(!historyList.length){
@@ -1186,7 +1349,8 @@ function startRenderLoop(){
       if(!pathStarted){
         drawFrame();
       } else {
-        const elapsed = Math.max(0, nowServerSec() - roundStartTs);
+        updatePump();
+        const elapsed = pumpedCurveEnd;
         let m = multiplierAt(elapsed);
         if(crashPoint > 0 && m > crashPoint) m = crashPoint;
         if(m < 1.0) m = 1.0;
@@ -1600,7 +1764,7 @@ function spawnExplosion(){
       life: 0.55 + Math.random() * 0.35,
       age: 0,
       size: 2,
-      color: i % 2 === 0 ? '#e23b4e' : '#c9a227'
+      color: i % 2 === 0 ? '#e23b4e' : '#d4b800'
     });
   }
 }
@@ -1640,7 +1804,7 @@ function fmtAxisY(v){
   return Math.round(v / 1000) + 'k x';
 }
 
-function strokeSmooth(pts, color, lineWidth){
+function strokeLine(pts, color, lineWidth){
   if(pts.length < 2) return;
   ctx.strokeStyle = color;
   ctx.lineWidth = lineWidth;
@@ -1648,23 +1812,9 @@ function strokeSmooth(pts, color, lineWidth){
   ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
-  if(pts.length === 2){
-    ctx.lineTo(pts[1].x, pts[1].y);
-    ctx.stroke();
-    return;
+  for(let i = 1; i < pts.length; i++){
+    ctx.lineTo(pts[i].x, pts[i].y);
   }
-  for(let i = 1; i < pts.length - 1; i++){
-    const p0 = pts[i - 1];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const midX = (p1.x + p2.x) / 2;
-    const midY = (p1.y + p2.y) / 2;
-    const cX = p1.x + (p2.x - p0.x) / 6;
-    const cY = p1.y + (p2.y - p0.y) / 6;
-    ctx.quadraticCurveTo(cX, cY, midX, midY);
-  }
-  const n = pts.length;
-  ctx.lineTo(pts[n - 1].x, pts[n - 1].y);
   ctx.stroke();
 }
 
@@ -1684,7 +1834,7 @@ function drawFrame(){
     nowElapsed = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
     curM = displayMultiplier;
-    nowElapsed = Math.max(0, nowServerSec() - roundStartTs);
+    nowElapsed = pumpedCurveEnd;
   } else {
     nowElapsed = 0;
   }
@@ -1709,7 +1859,7 @@ function drawFrame(){
   const baseY = _baseY;
   const x0 = padL, y0 = baseY;
 
-  ctx.strokeStyle = '#e3e5ea';
+  ctx.strokeStyle = '#eeeae0';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(padL + 0.5, padT);
@@ -1717,8 +1867,8 @@ function drawFrame(){
   ctx.lineTo(W - padR, H - padB + 0.5);
   ctx.stroke();
 
-  ctx.fillStyle = '#7d8494';
-  ctx.font = '10px Tahoma, Arial, sans-serif';
+  ctx.fillStyle = '#8a8780';
+  ctx.font = '10px "Segoe UI", Tahoma, Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   const xStep = pickTimeStep(_axisXMax);
@@ -1726,7 +1876,7 @@ function drawFrame(){
   for(let i = 0; i <= xCount; i++){
     const tv = i * xStep;
     const tx = padL + (plotW * tv / _axisXMax);
-    ctx.strokeStyle = '#e3e5ea';
+    ctx.strokeStyle = '#eeeae0';
     ctx.beginPath();
     ctx.moveTo(tx + 0.5, H - padB);
     ctx.lineTo(tx + 0.5, H - padB + 4);
@@ -1741,21 +1891,21 @@ function drawFrame(){
   for(let v = startMult; v <= yMax + 0.0001; v += yStep){
     if(v < yMin) continue;
     const ty = H - padB - plotH * ((v - yMin) / (yMax - yMin));
-    ctx.strokeStyle = '#e3e5ea';
+    ctx.strokeStyle = '#eeeae0';
     ctx.beginPath();
     ctx.moveTo(padL - 4, ty + 0.5);
     ctx.lineTo(padL, ty + 0.5);
     ctx.stroke();
-    ctx.fillStyle = '#7d8494';
+    ctx.fillStyle = '#8a8780';
     ctx.fillText(fmtAxisY(v), padL - 7, ty);
   }
-  ctx.fillStyle = '#7d8494';
+  ctx.fillStyle = '#8a8780';
   ctx.fillText('1x', padL - 7, baseY);
 
   if(roundPhase === 'idle' || roundPhase === 'betting'){
-    ctx.fillStyle = '#d4a017';
+    ctx.fillStyle = '#d4b800';
     ctx.beginPath();
-    ctx.arc(x0, y0, 3, 0, Math.PI * 2);
+    ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
     ctx.fill();
     return;
   }
@@ -1764,14 +1914,15 @@ function drawFrame(){
   if(crashed && crashFrozen){
     curveEnd = tFromMultiplier(crashFrozenM);
   } else if(roundPhase === 'running'){
-    curveEnd = Math.max(0, nowServerSec() - roundStartTs);
+    curveEnd = pumpedCurveEnd;
   }
 
   const pts = [];
   if(curveEnd > 0){
-    const stepCount = 64;
-    const step = Math.max(0.05, curveEnd / stepCount);
-    for(let t = 0; t < curveEnd; t += step){
+    const stepCount = Math.max(8, Math.min(200, Math.ceil(curveEnd / 0.05)));
+    const step = curveEnd / stepCount;
+    for(let i = 0; i <= stepCount; i++){
+      const t = i * step;
       let m = multiplierAt(t);
       if(crashPoint > 0 && m > crashPoint) m = crashPoint;
       pts.push(toPxT(t, m));
@@ -1782,21 +1933,40 @@ function drawFrame(){
   }
 
   if(pts.length >= 2){
-    const lineColor = crashed ? '#e23b4e' : '#d4a017';
-    const lineWidth = crashed ? 3.5 : 3;
-    strokeSmooth(pts, lineColor, lineWidth);
+    // گرادیان زیر خط
+    const grd = ctx.createLinearGradient(0, 0, 0, H);
+    if(crashed){
+      grd.addColorStop(0, 'rgba(226,59,78,0.16)');
+      grd.addColorStop(1, 'rgba(226,59,78,0)');
+    } else {
+      grd.addColorStop(0, 'rgba(212,184,0,0.15)');
+      grd.addColorStop(1, 'rgba(212,184,0,0)');
+    }
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.lineTo(pts[pts.length-1].x, baseY);
+    ctx.lineTo(pts[0].x, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // خط
+    const lineColor = crashed ? '#e23b4e' : '#d4b800';
+    const lineWidth = crashed ? 4.5 : 4;
+    strokeLine(pts, lineColor, lineWidth);
   }
 
-  ctx.fillStyle = crashed ? '#e23b4e' : '#d4a017';
+  ctx.fillStyle = crashed ? '#e23b4e' : '#d4b800';
   ctx.beginPath();
-  ctx.arc(x0, y0, 3, 0, Math.PI * 2);
+  ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
   ctx.fill();
 
   if(crashed && pts.length > 0){
     const lastPt = pts[pts.length - 1];
     ctx.fillStyle = `rgba(226,59,78,${0.65 * explosionFlash + 0.25})`;
     ctx.beginPath();
-    ctx.arc(lastPt.x, lastPt.y, 12 * (1.2 - explosionFlash * 0.5), 0, Math.PI * 2);
+    ctx.arc(lastPt.x, lastPt.y, 14 * (1.2 - explosionFlash * 0.5), 0, Math.PI * 2);
     ctx.fill();
 
     for(let i = 0; i < explosionParticles.length; i++){
